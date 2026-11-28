@@ -501,13 +501,13 @@ export const InventoryView: React.FC<InventoryViewProps> = ({
           </p>
         </div>
 
-        {/* Action Buttons */}
-        <div className="flex flex-wrap items-center gap-2">
+        {/* Action Buttons (phones: Add first and wide, file actions as icons) */}
+        <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
           {onOpenCatalog && (
             <button
               type="button"
               onClick={onOpenCatalog}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-800 dark:text-amber-300 text-xs font-semibold border border-amber-500/30 cursor-pointer transition-colors"
+              className="flex-1 sm:flex-none justify-center flex items-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-800 dark:text-amber-300 text-xs font-semibold border border-amber-500/30 cursor-pointer transition-colors"
             >
               <BookOpen className="w-3.5 h-3.5" />
               <span>{t('catalog_open_btn')}</span>
@@ -515,34 +515,38 @@ export const InventoryView: React.FC<InventoryViewProps> = ({
           )}
 
           {/* CSV Import */}
-          <label className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold border border-slate-300 dark:border-slate-700 cursor-pointer transition-colors">
+          <label title={t('import_csv')} aria-label={t('import_csv')} className="flex items-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold border border-slate-300 dark:border-slate-700 cursor-pointer transition-colors">
             <Upload className="w-3.5 h-3.5 text-slate-500" />
-            <span>{t('import_csv')}</span>
+            <span className="hidden sm:inline">{t('import_csv')}</span>
             <input type="file" accept=".csv" onChange={handleImportCSV} className="hidden" />
           </label>
 
           {/* CSV Export */}
           <button
             onClick={handleExportCSV}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold border border-slate-300 dark:border-slate-700 transition-colors cursor-pointer"
+            title={t('export_csv')}
+            aria-label={t('export_csv')}
+            className="flex items-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold border border-slate-300 dark:border-slate-700 transition-colors cursor-pointer"
           >
             <Download className="w-3.5 h-3.5 text-slate-500" />
-            <span>{t('export_csv')}</span>
+            <span className="hidden sm:inline">{t('export_csv')}</span>
           </button>
 
           {/* PDF Export */}
           <button
             onClick={handleExportPDF}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold border border-slate-300 dark:border-slate-700 transition-colors cursor-pointer"
+            title={t('export_pdf')}
+            aria-label={t('export_pdf')}
+            className="flex items-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold border border-slate-300 dark:border-slate-700 transition-colors cursor-pointer"
           >
             <Printer className="w-3.5 h-3.5 text-slate-500" />
-            <span>{t('export_pdf')}</span>
+            <span className="hidden sm:inline">{t('export_pdf')}</span>
           </button>
 
           {/* Add Item Button */}
           <button
             onClick={onOpenAddItem}
-            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition-colors shadow-sm cursor-pointer"
+            className="order-first sm:order-none basis-full sm:basis-auto justify-center flex items-center gap-1.5 px-3.5 py-2.5 sm:py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition-colors shadow-sm cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>{t('add_item_btn')}</span>
@@ -551,7 +555,7 @@ export const InventoryView: React.FC<InventoryViewProps> = ({
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="terit-glass rounded-2xl p-3.5 space-y-3 transition-colors">
+      <div className="terit-glass rounded-2xl p-3.5 flex flex-col gap-3 transition-colors">
         <div className="flex flex-col lg:flex-row items-stretch lg:items-center gap-3">
           {/* Search Input (+ filter toggle on small screens) */}
           <div className="flex items-center gap-2 flex-1 min-w-0">
@@ -944,10 +948,10 @@ export const InventoryView: React.FC<InventoryViewProps> = ({
                   {/* Pricing & Location */}
                   <div className="flex items-center justify-between text-xs font-mono">
                     <div className="text-slate-500">
-                      {t('unit_price')}: <strong className="text-slate-900 dark:text-white">{fmt(t('barcode_etb'), [item.unitPrice.toFixed(2)])}</strong>
+                      {t('unit_price')}: <strong className="text-slate-900 dark:text-white">{fmt(t('barcode_etb'), [item.unitPrice.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })])}</strong>
                     </div>
                     <div className="text-amber-600 dark:text-amber-400 font-bold">
-                      {fmt(t('dashboard_etb'), [t('valuation'), itemValuation.toFixed(2)])}</div>
+                      {fmt(t('dashboard_etb'), [t('valuation'), itemValuation.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })])}</div>
                   </div>
 
                   {/* Batch / Expiry */}
@@ -1158,11 +1162,11 @@ export const InventoryView: React.FC<InventoryViewProps> = ({
 
                       {/* Cost */}
                       <td className="py-3 px-3 text-right font-mono text-slate-600 dark:text-slate-400 tabular-nums">
-                        {fmt(t('barcode_etb'), [item.costPrice.toFixed(2)])}</td>
+                        {fmt(t('barcode_etb'), [item.costPrice.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })])}</td>
 
                       {/* Retail Price */}
                       <td className="py-3 px-3 text-right font-mono font-bold text-slate-900 dark:text-slate-200 tabular-nums">
-                        {fmt(t('barcode_etb'), [item.unitPrice.toFixed(2)])}</td>
+                        {fmt(t('barcode_etb'), [item.unitPrice.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })])}</td>
 
                       {/* Total Valuation */}
                       <td className="py-3 px-3 text-right font-mono font-extrabold text-amber-600 dark:text-amber-400 tabular-nums">

@@ -135,7 +135,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   }, [isMoreOpen]);
 
   return (
-    <header className="sticky top-0 z-40 bg-white/88 dark:bg-slate-950/70 backdrop-blur-2xl backdrop-saturate-150 border-b border-slate-900/10 dark:border-white/12 text-slate-900 dark:text-slate-100 shadow-[0_10px_32px_-8px_rgba(15,23,42,0.08),inset_0_1px_0_rgba(255,255,255,0.95)] dark:shadow-[0_10px_32px_-8px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.08)] transition-colors">
+    <header className="sticky top-0 z-40 bg-white/97 dark:bg-slate-950/70 backdrop-blur-2xl backdrop-saturate-150 border-b border-slate-900/15 dark:border-white/12 text-slate-900 dark:text-slate-100 shadow-[0_10px_32px_-8px_rgba(15,23,42,0.08),inset_0_1px_0_rgba(255,255,255,0.95)] dark:shadow-[0_10px_32px_-8px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.08)] transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Top Row: Brand (left) | Right Controls (right) */}
         <div className="flex items-center justify-between h-16">

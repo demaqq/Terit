@@ -1320,6 +1320,14 @@ const dict: Record<string, string> = {
   "copilot_teach_placeholder": "tusaale: Sibidhka waxaan ka iibsannaa Dangote annagoo maraynna Abebe Trading, deyn 7 maalmood ah. Qandaraaslayaashu waxay helaan 3% dalabyada ka badan 100,000 ETB. Sabtidu waa maalinta ugu mashquulsan. Macaamiisha cusub deyn kuma iibinno.",
   "copilot_teach_save": "Kaydi",
   "copilot_teach_saved": "Waa la kaydiyay — Copilot ayaa isticmaali doona",
+  "reports_no_sales_period": "Muddadan iib lama diiwaangelin",
+  "reports_target_turns": "Bartilmaameed: {0}x sannadkii",
+  "reports_vs_previous": "{0} marka la barbar dhigo muddadii hore",
+  "reports_target_days": "Bartilmaameed: ≤ {0} maalmood ganacsigan",
+  "reports_skus_need_restock": "{0} alaab ayaa u baahan in la buuxiyo.",
+  "reports_last_12m_sold": "12-kii bilood ee la soo dhaafay · inta la iibiyay",
+  "reports_sales_forecast_title": "Iibka Bishii & Saadaasha",
+  "reports_velocity_ledger_desc": "Tirada la helay iyo tirada la iibiyay ama la bixiyay, laga soo qaaday diiwaanka kaydka",
 };
 
 export default dict;

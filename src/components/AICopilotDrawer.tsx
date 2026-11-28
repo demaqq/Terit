@@ -20,6 +20,7 @@ import {
 import { useInventory } from '../context/InventoryContext';
 import { ChatMessage } from '../types/inventory';
 import { loadCreditRecords, isOverdue } from '../lib/creditRecords';
+import { ledgerDirection } from '../lib/ledger';
 
 interface AICopilotDrawerProps {
   isOpen: boolean;
@@ -278,7 +279,7 @@ Ask me in **English**, **አማርኛ**, **Afaan Oromoo**, **ትግርኛ**, or 
     const lastSaleAt = new Map<string, number>();
     for (const tx of transactions) {
       const at = new Date(tx.createdAt || 0).getTime();
-      const isSale = tx.type === 'sale' || tx.referenceType === 'sale' || (tx.type === 'outbound' && tx.quantity < 0);
+      const isSale = ledgerDirection(tx) === 'out' && (tx.type === 'sale' || tx.type === 'outbound' || tx.referenceType === 'sale');
       if (!isSale) continue;
       if (nowMs - at <= 30 * DAY) sold30.set(tx.itemId, (sold30.get(tx.itemId) || 0) + Math.abs(tx.quantity));
       lastSaleAt.set(tx.itemId, Math.max(lastSaleAt.get(tx.itemId) || 0, at));

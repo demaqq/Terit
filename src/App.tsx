@@ -1,4 +1,5 @@
-import React, { Suspense, lazy, useCallback, useEffect, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
+import { PRIMARY_NAV, SECONDARY_NAV, TAB_ALIASES } from './navigation';
 import { InventoryProvider, useInventory } from './context/InventoryContext';
 import { translateStatic } from './i18n/translations';
 import { Navbar } from './components/Navbar';
@@ -30,6 +31,13 @@ const MobileSyncModal = lazy(() => import('./components/MobileSyncModal').then((
 const ETRReceiptModal = lazy(() => import('./components/ETRReceiptModal').then((m) => ({ default: m.ETRReceiptModal })));
 
 // After the first screen is up, quietly fetch what people open most, so it opens instantly.
+const KNOWN_TABS = new Set([...PRIMARY_NAV, ...SECONDARY_NAV].map((n) => n.id));
+function readTabFromUrl(): string {
+  const raw = decodeURIComponent(window.location.hash.replace(/^#\/?/, ''));
+  const tab = TAB_ALIASES[raw] || raw;
+  return KNOWN_TABS.has(tab) ? tab : 'dashboard';
+}
+
 const prefetchCommonScreens = () => {
   void import('./components/InventoryView');
   void import('./components/AddItemModal');
@@ -115,9 +123,36 @@ function AppContent() {
     };
   }, []);
 
-  const { user, authLoading, isGuestMode, hasCompletedOnboarding, items, purchaseOrders, businessType, t } = useInventory();
+  const { user, authLoading, isGuestMode, hasCompletedOnboarding, items, purchaseOrders, businessType, profile, t } = useInventory();
   const { toast } = useToast();
-  const [activeTab, setActiveTab] = useState<string>('dashboard');
+  // The open screen lives in the URL (#inventory), so a refresh keeps it and the browser's
+  // back/forward buttons move between screens.
+  const [activeTab, setActiveTabState] = useState<string>(readTabFromUrl);
+  const setActiveTab = useCallback((tab: string) => {
+    const next = TAB_ALIASES[tab] || tab;
+    setActiveTabState(next);
+    if (window.location.hash !== `#${next}`) {
+      try {
+        window.history.pushState(null, '', next === 'dashboard' ? window.location.pathname + window.location.search : `#${next}`);
+      } catch {
+        /* sandboxed frames may refuse history changes; the screen still switches */
+      }
+    }
+    window.scrollTo({ top: 0 });
+  }, []);
+  useEffect(() => {
+    const sync = () => setActiveTabState(readTabFromUrl());
+    window.addEventListener('popstate', sync);
+    window.addEventListener('hashchange', sync);
+    return () => {
+      window.removeEventListener('popstate', sync);
+      window.removeEventListener('hashchange', sync);
+    };
+  }, []);
+  // A screen this business model hides (e.g. Bundles for a pharmacy) falls back to the dashboard.
+  useEffect(() => {
+    if (profile.hiddenScreens.includes(activeTab)) setActiveTab('dashboard');
+  }, [activeTab, profile.hiddenScreens, setActiveTab]);
   const [isChatOpen, setIsChatOpen] = useState(false);
   const [chatMounted, setChatMounted] = useState(false);
   useEffect(() => {
@@ -164,7 +199,11 @@ function AppContent() {
   const [etrItem, setEtrItem] = useState<InventoryItem | null>(null);
 
   // Reset UI view & open modals whenever the active session changes (login / logout / switch account)
+  const sessionKey = `${user?.uid || ''}|${isGuestMode}`;
+  const lastSessionRef = useRef(sessionKey);
   useEffect(() => {
+    if (lastSessionRef.current === sessionKey) return; // first load: keep the screen from the URL
+    lastSessionRef.current = sessionKey;
     setActiveTab('dashboard');
     setIsChatOpen(false);
     setIsPricingOpen(false);
@@ -181,7 +220,7 @@ function AppContent() {
     setIsAddSupplierOpen(false);
     setIsAddWarehouseOpen(false);
     setIsETROpen(false);
-  }, [user?.uid, isGuestMode]);
+  }, [sessionKey, setActiveTab]);
 
   // Open Business Model onboarding automatically for new Google sign-ups and new guest sessions
   useEffect(() => {

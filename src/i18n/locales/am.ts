@@ -1320,6 +1320,14 @@ const dict: Record<string, string> = {
   "copilot_teach_placeholder": "ለምሳሌ፦ ሲሚንቶ ከዳንጎቴ በአበበ ትሬዲንግ በኩል በ7 ቀን ዱቤ እንገዛለን። ከ100,000 ብር በላይ ለሚያዙ ተቋራጮች 3% ቅናሽ። ቅዳሜ በጣም ሥራ የሚበዛበት ቀን ነው። ለአዲስ ደንበኞች በዱቤ አንሸጥም።",
   "copilot_teach_save": "አስቀምጥ",
   "copilot_teach_saved": "ተቀምጧል — ኮፓይለት ይጠቀምበታል",
+  "reports_no_sales_period": "በዚህ ጊዜ ውስጥ የተመዘገበ ሽያጭ የለም",
+  "reports_target_turns": "ዒላማ፦ በዓመት {0} ጊዜ",
+  "reports_vs_previous": "ካለፈው ጊዜ ጋር ሲነጻጸር {0}",
+  "reports_target_days": "ዒላማ፦ ለዚህ ንግድ ≤ {0} ቀናት",
+  "reports_skus_need_restock": "{0} ዕቃዎች መሞላት አለባቸው።",
+  "reports_last_12m_sold": "ያለፉት 12 ወራት · የተሸጡ",
+  "reports_sales_forecast_title": "ወርሃዊ ሽያጭና ትንበያ",
+  "reports_velocity_ledger_desc": "የገቡ እና የተሸጡ ወይም የወጡ ብዛቶች፣ ከክምችት መዝገብዎ",
 };
 
 export default dict;

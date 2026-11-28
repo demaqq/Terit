@@ -1320,6 +1320,14 @@ const dict: Record<string, string> = {
   "copilot_teach_placeholder": "e.g. We buy cement from Dangote via Abebe Trading, 7-day credit. Contractors get 3% off orders above 100,000 ETB. Saturdays are our busiest day. We don't sell on credit to new customers.",
   "copilot_teach_save": "Save",
   "copilot_teach_saved": "Saved — Copilot will use this",
+  "reports_no_sales_period": "No sales recorded in this period",
+  "reports_target_turns": "Target: {0}x a year",
+  "reports_vs_previous": "{0} vs previous period",
+  "reports_target_days": "Target: ≤ {0} days for this business",
+  "reports_skus_need_restock": "{0} items need restocking.",
+  "reports_last_12m_sold": "Last 12 months · units sold",
+  "reports_sales_forecast_title": "Monthly Sales & Forecast",
+  "reports_velocity_ledger_desc": "Units received vs units sold or issued, from your stock ledger",
 };
 
 export default dict;

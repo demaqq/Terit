@@ -37,6 +37,7 @@ import {
 import { useInventory } from '../context/InventoryContext';
 import { BUSINESS_TYPES } from '../i18n/translations';
 import { fmt } from '../i18n/fmt';
+import { ledgerDirection, signedLedgerQuantity } from '../lib/ledger';
 
 interface ReportsViewProps {
   onOpenCreatePO?: (supplierId?: string, itemId?: string) => void;
@@ -55,7 +56,7 @@ const DEMAND_LABEL_KEYS: Record<string, string> = {
 };
 
 export const ReportsView: React.FC<ReportsViewProps> = ({ onOpenCreatePO }) => {
-  const { items, businessType, theme, t, transactions } = useInventory();
+  const { items, businessType, theme, t, transactions, profile, locations } = useInventory();
   const safeItems = useMemo(() => (Array.isArray(items) ? items : []), [items]);
   const safeTransactions = useMemo(() => (Array.isArray(transactions) ? transactions : []), [transactions]);
   const safeT = typeof t === 'function' ? t : (key: string) => key;
@@ -64,18 +65,56 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ onOpenCreatePO }) => {
 
   const currentBiz = BUSINESS_TYPES.find((b) => b.id === safeBusinessType) || BUSINESS_TYPES[0] || { id: 'other', titleKey: 'biz_other_title' };
 
-  // Aggregate metrics
+  // Aggregate metrics (current stock)
   const totalValuation = safeItems.reduce((sum, i) => sum + (Number(i?.quantity) || 0) * (Number(i?.unitPrice) || 0), 0);
   const totalCost = safeItems.reduce((sum, i) => sum + (Number(i?.quantity) || 0) * (Number(i?.costPrice) || 0), 0);
   const totalUnits = safeItems.reduce((sum, i) => sum + (Number(i?.quantity) || 0), 0);
-  const lowStockCount = safeItems.filter((i) => i?.status === 'low_stock').length;
+  // Low, out of stock, or at/below the item's own alert level.
+  const lowStockCount = safeItems.filter(
+    (i) => i?.status === 'low_stock' || i?.status === 'out_of_stock' || (Number(i?.quantity) || 0) <= (Number(i?.minStockAlert) || 0)
+  ).length;
 
-  // Inventory Turnover Rate (ITR) calculation:
-  // Annualized COGS estimate / Average Inventory Value
-  // We approximate COGS based on costPrice and sales/movement velocity
-  const estimatedCOGS = totalCost * 4.2; // ~4.2x annualized turn base
-  const turnoverRatio = totalCost > 0 ? Number((estimatedCOGS / totalCost).toFixed(1)) : 5.8;
-  const daysOfSupply = turnoverRatio > 0 ? Math.round(365 / turnoverRatio) : 45;
+  // ---- Everything below comes from the stock ledger (real movements), not estimates ----
+  const DAY = 86_400_000;
+  const periodDays = timeRange === '30d' ? 30 : timeRange === '90d' ? 90 : 365;
+  const costById = useMemo(() => new Map(safeItems.map((i) => [i.id, Number(i.costPrice) || 0])), [safeItems]);
+  const categoryById = useMemo(() => new Map(safeItems.map((i) => [i.id, i.category || 'Uncategorized'])), [safeItems]);
+  // A movement out of stock to a customer (sales and credit sales); transfers and opening balances are not sales.
+  const isSale = (tx: any) =>
+    ledgerDirection(tx) === 'out' && (tx?.type === 'sale' || tx?.type === 'outbound' || tx?.referenceType === 'sale');
+  const txTime = (tx: any) => new Date(tx?.createdAt || 0).getTime();
+  const saleCost = (tx: any) => Math.abs(Number(tx?.quantity) || 0) * (Number(tx?.unitCost) || costById.get(tx?.itemId) || 0);
+
+  const salesStats = useMemo(() => {
+    const now = Date.now();
+    let cogs = 0;
+    let prevCogs = 0;
+    const byCategory = new Map<string, number>();
+    for (const tx of safeTransactions) {
+      if (!isSale(tx)) continue;
+      const age = now - txTime(tx);
+      if (age < 0) continue;
+      if (age <= periodDays * DAY) {
+        const c = saleCost(tx);
+        cogs += c;
+        const cat = categoryById.get(tx.itemId) || 'Uncategorized';
+        byCategory.set(cat, (byCategory.get(cat) || 0) + c);
+      } else if (age <= 2 * periodDays * DAY) {
+        prevCogs += saleCost(tx);
+      }
+    }
+    return { cogs, prevCogs, byCategory };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [safeTransactions, periodDays, costById, categoryById]);
+
+  const dailyCogs = salesStats.cogs / periodDays;
+  // Turnover = cost of goods sold per year / stock held at cost. Days of supply = stock at cost / daily COGS.
+  const turnoverRatio = totalCost > 0 && dailyCogs > 0 ? Number(((dailyCogs * 365) / totalCost).toFixed(1)) : 0;
+  const daysOfSupply = dailyCogs > 0 ? Math.round(totalCost / dailyCogs) : null;
+  const turnoverChangePct = salesStats.prevCogs > 0 ? ((salesStats.cogs - salesStats.prevCogs) / salesStats.prevCogs) * 100 : null;
+  // Target: hold no more than lead time + cover days of stock for this business model.
+  const targetDays = profile.reorder.defaultLeadTimeDays + profile.reorder.coverDays;
+  const targetTurns = Number((365 / Math.max(1, targetDays)).toFixed(1));
 
   // Chart Colors (harmonious palette that shines on both white and dark themes)
   const isDark = theme === 'dark';
@@ -93,114 +132,94 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ onOpenCreatePO }) => {
 
   const turnoverTooltipFmt = useCallback((val: any, name: any) => [`${val}x turns`, name === 'turnoverRate' ? 'Actual Turnover' : 'Industry Benchmark'], []);
   const turnoverLegendFmt = useCallback((value: any) => (value === 'turnoverRate' ? 'Actual Turnover Rate' : 'Benchmark Target'), []);
-  const seasonalTooltipFmt = useCallback((val: any, name: any) => [`${val} units`, name === 'actualDemand' ? 'Historical / Actual' : name === 'forecastedDemand' ? 'Seasonal Forecast' : 'Safety Stock Buffer'], []);
-  const seasonalLegendFmt = useCallback((value: any) => (value === 'actualDemand' ? 'Actual Demand' : value === 'forecastedDemand' ? 'Seasonal Forecast' : 'Safety Buffer'), []);
+  const seasonalTooltipFmt = useCallback((val: any, name: any) => [`${val} units`, name === 'actualDemand' ? 'Historical / Actual' : name === 'forecastedDemand' ? 'Forecast (3-month average)' : 'Safety Stock Buffer'], []);
+  const seasonalLegendFmt = useCallback((value: any) => (value === 'actualDemand' ? 'Actual Demand' : value === 'forecastedDemand' ? 'Forecast (3-month avg)' : 'Safety Buffer'), []);
   const velocityTooltipFmt = useCallback((val: any, name: any) => [`${val} units`, name === 'inbound' ? 'Inbound Received' : 'Outbound Sold'], []);
   const velocityLegendFmt = useCallback((value: any) => (value === 'inbound' ? 'Inbound Receipts' : 'Outbound Dispatches'), []);
   const valuationTooltipFmt = useCallback((val: any) => [`${Number(val || 0).toLocaleString()} ETB`, 'Valuation'], []);
   const supermarketTooltipFmt = useCallback((val: any) => [`${val} units sold`, 'Volume'], []);
-  const storeUtilTooltipFmt = useCallback((val: any, name: any) => [name === 'capacityPct' ? `${val}%` : `${val} bays`, name === 'capacityPct' ? 'Bay Utilization %' : 'Bays Occupied'], []);
+  const storeUtilTooltipFmt = useCallback((val: any, name: any) => [name === 'capacityPct' ? `${val}%` : `${val} units`, name === 'capacityPct' ? 'Capacity used %' : 'Units in stock'], []);
 
 
-  // 1. Turnover by Category Data
+  // 1. Turnover by category, from sales in the selected period
   const turnoverByCategory = useMemo(() => {
-    const catMap: Record<string, { totalQty: number; costVal: number; count: number }> = {};
+    const stockCost = new Map<string, number>();
     safeItems.forEach((item) => {
-      const category = item?.category || 'Uncategorized';
-      if (!catMap[category]) {
-        catMap[category] = { totalQty: 0, costVal: 0, count: 0 };
-      }
-      catMap[category].totalQty += Number(item?.quantity) || 0;
-      catMap[category].costVal += (Number(item?.quantity) || 0) * (Number(item?.costPrice) || 0);
-      catMap[category].count += 1;
+      const c = item?.category || 'Uncategorized';
+      stockCost.set(c, (stockCost.get(c) || 0) + (Number(item?.quantity) || 0) * (Number(item?.costPrice) || 0));
     });
-
-    const data = Object.entries(catMap).map(([category, data], index) => {
-      // Industry tailored turnover multipliers
-      let baseTurnover = 5.2;
-      if (safeBusinessType === 'supermarket') baseTurnover = 14.5;
-      else if (safeBusinessType === 'pharmacy') baseTurnover = 8.8;
-      else if (safeBusinessType === 'minimarket') baseTurnover = 12.0;
-      else if (safeBusinessType === 'building') baseTurnover = 7.6;
-      else if (safeBusinessType === 'store') baseTurnover = 4.5;
-      else if (safeBusinessType === 'shop') baseTurnover = 6.2;
-
-      const variance = ((index * 1.7) % 4) - 1.5;
-      const turnRate = Number(Math.max(2.1, baseTurnover + variance).toFixed(1));
-      const targetBenchmark = Number((turnRate * 1.15).toFixed(1));
-
+    const data = Array.from(stockCost.entries()).map(([category, cost]) => {
+      const sold = salesStats.byCategory.get(category) || 0;
+      const turnRate = cost > 0 ? Number((((sold / periodDays) * 365) / cost).toFixed(1)) : 0;
       return {
         category: category.length > 15 ? category.slice(0, 14) + '…' : category,
         fullCategory: category,
         turnoverRate: turnRate,
-        benchmark: targetBenchmark,
-        daysSales: Math.round(365 / turnRate),
+        benchmark: targetTurns,
+        daysSales: turnRate > 0 ? Math.round(365 / turnRate) : 0,
       };
     });
     return data.length > 0
       ? data
       : [{ category: 'No Data', fullCategory: 'No Data', turnoverRate: 0, benchmark: 0, daysSales: 0 }];
-  }, [safeItems, safeBusinessType]);
+  }, [safeItems, salesStats, periodDays, targetTurns]);
 
-  // 2. Seasonal Demand Trends (12 Months)
-  // Generates 12-month curve reflecting real-world seasonal shifts by industry (incl. Ethiopian Kiremt construction & Meskel/Genna cycles)
+  // Month buckets ending with the current month.
+  const monthBuckets = (count: number) => {
+    const now = new Date();
+    return Array.from({ length: count }, (_, k) => {
+      const d = new Date(now.getFullYear(), now.getMonth() - (count - 1 - k), 1);
+      return { key: `${d.getFullYear()}-${d.getMonth()}`, month: d.toLocaleString(undefined, { month: 'short' }) };
+    });
+  };
+  const monthKey = (tx: any) => {
+    const d = new Date(tx?.createdAt || 0);
+    return `${d.getFullYear()}-${d.getMonth()}`;
+  };
+
+  // 2. Demand trend: units sold per month for the last 12 months, a 3-month moving-average
+  //    forecast, and the safety buffer this business model keeps.
   const seasonalDemandData = useMemo(() => {
-    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-
-    const getMultiplier = (mIndex: number) => {
-      if (safeBusinessType === 'pharmacy') {
-        return [1.35, 1.25, 1.05, 0.95, 0.9, 1.15, 1.32, 1.28, 1.05, 1.15, 1.25, 1.38][mIndex];
-      }
-      if (safeBusinessType === 'building') {
-        // High dry-season construction (Oct–May), dip during Kiremt heavy rains (Jul–Aug)
-        return [1.38, 1.42, 1.45, 1.32, 1.22, 0.92, 0.68, 0.65, 1.05, 1.35, 1.48, 1.4][mIndex];
-      }
-      if (safeBusinessType === 'supermarket') {
-        return [1.15, 0.95, 1.1, 1.35, 1.05, 1.0, 1.12, 1.15, 1.38, 1.1, 1.28, 1.48][mIndex];
-      }
-      if (safeBusinessType === 'minimarket') {
-        return [1.1, 1.0, 1.08, 1.22, 1.05, 1.02, 1.08, 1.12, 1.26, 1.08, 1.18, 1.32][mIndex];
-      }
-      if (safeBusinessType === 'shop') {
-        return [1.25, 0.9, 1.1, 1.35, 1.15, 1.0, 0.95, 1.1, 1.45, 1.2, 1.42, 1.6][mIndex];
-      }
-      if (safeBusinessType === 'store') {
-        return [1.05, 0.95, 1.2, 1.15, 1.1, 1.05, 1.0, 1.15, 1.4, 1.45, 1.3, 1.15][mIndex];
-      }
-      return [1.0, 0.95, 1.05, 1.1, 1.0, 1.05, 1.1, 1.15, 1.05, 1.1, 1.25, 1.35][mIndex];
-    };
-
-    const baseVolume = Math.max(120, totalUnits);
-
-    return months.map((month, idx) => {
-      const mult = getMultiplier(idx);
-      const actualDemand = Math.round(baseVolume * 0.18 * mult);
-      const forecastedDemand = Math.round(baseVolume * 0.19 * mult * 1.06);
-      const safetyStock = Math.round(actualDemand * 0.35);
-
+    const buckets = monthBuckets(12);
+    const sold = new Map<string, number>();
+    for (const tx of safeTransactions) {
+      if (!isSale(tx)) continue;
+      const k = monthKey(tx);
+      sold.set(k, (sold.get(k) || 0) + Math.abs(Number(tx.quantity) || 0));
+    }
+    const actual = buckets.map((b) => sold.get(b.key) || 0);
+    return buckets.map((b, idx) => {
+      const window = actual.slice(Math.max(0, idx - 3), idx);
+      const forecast = window.length ? Math.round(window.reduce((x, y) => x + y, 0) / window.length) : actual[idx];
       return {
-        month,
-        actualDemand,
-        forecastedDemand,
-        safetyStock,
+        month: b.month,
+        actualDemand: actual[idx],
+        forecastedDemand: forecast,
+        safetyStock: Math.round(forecast * profile.reorder.safetyFactor),
       };
     });
-  }, [totalUnits, safeBusinessType]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [safeTransactions, profile.reorder.safetyFactor]);
 
-  // 3. Movement Velocity (Inbound vs Outbound past 6 months)
+  // 3. Units received vs units sent out, per month for the last 6 months (transfers and opening balances excluded).
   const movementVelocityData = useMemo(() => {
-    const recentMonths = ['Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar'];
-    return recentMonths.map((m, idx) => {
-      const inbound = Math.round((totalUnits * 0.22) * (1 + (idx * 0.08)));
-      const outbound = Math.round((totalUnits * 0.20) * (1 + (idx * 0.07)));
-      return {
-        month: m,
-        inbound,
-        outbound,
-        netChange: inbound - outbound,
-      };
+    const buckets = monthBuckets(6);
+    const inb = new Map<string, number>();
+    const outb = new Map<string, number>();
+    for (const tx of safeTransactions) {
+      if (tx?.type === 'transfer' || tx?.type === 'initial' || tx?.referenceType === 'initial') continue;
+      const q = signedLedgerQuantity(tx);
+      const k = monthKey(tx);
+      if (q > 0) inb.set(k, (inb.get(k) || 0) + q);
+      else if (q < 0) outb.set(k, (outb.get(k) || 0) - q);
+    }
+    return buckets.map((b) => {
+      const inbound = Math.round(inb.get(b.key) || 0);
+      const outbound = Math.round(outb.get(b.key) || 0);
+      return { month: b.month, inbound, outbound, netChange: inbound - outbound };
     });
-  }, [totalUnits]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [safeTransactions]);
 
   // 4. Category Valuation Distribution
   const categoryValuationData = useMemo(() => {
@@ -268,16 +287,33 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ onOpenCreatePO }) => {
     });
   }, [safeTransactions]);
 
+  // Stock held at each month end (units) against the total capacity of all locations.
   const storeBayUtilizationHistory = useMemo(() => {
-    return [
-      { month: 'Oct', baysOccupied: 110, totalWeightTons: 32.5, capacityPct: 64 },
-      { month: 'Nov', baysOccupied: 125, totalWeightTons: 37.8, capacityPct: 73 },
-      { month: 'Dec', baysOccupied: 148, totalWeightTons: 44.2, capacityPct: 87 },
-      { month: 'Jan', baysOccupied: 130, totalWeightTons: 38.6, capacityPct: 76 },
-      { month: 'Feb', baysOccupied: 136, totalWeightTons: 40.1, capacityPct: 80 },
-      { month: 'Mar', baysOccupied: 142, totalWeightTons: 42.8, capacityPct: 84 },
-    ];
-  }, []);
+    const buckets = monthBuckets(6);
+    const capacity = (Array.isArray(locations) ? locations : []).reduce((s2, l) => s2 + (Number(l?.capacity) || 0), 0);
+    const nowUnits = safeItems.reduce((s2, i) => s2 + (Number(i?.quantity) || 0), 0);
+    // Walk back from today's stock, undoing movements after each month end.
+    const sorted = [...safeTransactions].filter((tx) => tx?.type !== 'transfer').sort((x, y) => txTime(y) - txTime(x));
+    let units = nowUnits;
+    let idx = 0;
+    const closing: number[] = [];
+    for (let k = buckets.length - 1; k >= 0; k--) {
+      const [yy, mm] = buckets[k].key.split('-').map(Number);
+      const monthEnd = new Date(yy, mm + 1, 1).getTime();
+      while (idx < sorted.length && txTime(sorted[idx]) >= monthEnd) {
+        units -= signedLedgerQuantity(sorted[idx]);
+        idx++;
+      }
+      closing[k] = Math.max(0, Math.round(units));
+    }
+    return buckets.map((b, k) => ({
+      month: b.month,
+      baysOccupied: closing[k],
+      totalWeightTons: 0,
+      capacityPct: capacity > 0 ? Math.round((closing[k] / capacity) * 100) : 0,
+    }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [safeItems, safeTransactions, locations]);
 
   const shopSizeSellThrough = useMemo(() => {
     // Live-derived: aggregate real inventory SKUs by size variant.
@@ -397,8 +433,18 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ onOpenCreatePO }) => {
           <div className="mt-2 text-2xl sm:text-3xl font-black font-mono tracking-tight text-slate-900 dark:text-white tabular-nums">
             {turnoverRatio}x <span className="text-xs font-normal text-slate-500">/ {safeT('per_year_short')}</span>
           </div>
-          <div className="mt-1 flex items-center gap-1 text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold truncate">
-            <span>+12.4%</span>
+          <div
+            className={`mt-1 flex items-center gap-1 text-[11px] font-semibold truncate ${
+              turnoverChangePct === null ? 'text-slate-500' : turnoverChangePct >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'
+            }`}
+          >
+            <span>
+              {salesStats.cogs === 0
+                ? safeT('reports_no_sales_period')
+                : turnoverChangePct === null
+                  ? fmt(safeT('reports_target_turns'), [targetTurns])
+                  : fmt(safeT('reports_vs_previous'), [`${turnoverChangePct >= 0 ? '+' : ''}${turnoverChangePct.toFixed(1)}%`])}
+            </span>
           </div>
         </div>
 
@@ -411,10 +457,14 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ onOpenCreatePO }) => {
             </div>
           </div>
           <div className="mt-2 text-2xl sm:text-3xl font-black font-mono tracking-tight text-slate-900 dark:text-white tabular-nums">
-            {daysOfSupply} <span className="text-xs font-normal text-slate-500">{safeT('reports_days_unit')}</span>
+            {daysOfSupply ?? '—'} <span className="text-xs font-normal text-slate-500">{safeT('reports_days_unit')}</span>
           </div>
-          <div className="mt-1 text-[11px] text-slate-500 dark:text-slate-400 truncate">
-            {safeT('reports_optimal_target')}
+          <div
+            className={`mt-1 text-[11px] truncate ${
+              daysOfSupply !== null && daysOfSupply > targetDays * 1.5 ? 'text-amber-700 dark:text-amber-400 font-semibold' : 'text-slate-500 dark:text-slate-400'
+            }`}
+          >
+            {fmt(safeT('reports_target_days'), [targetDays])}
           </div>
         </div>
 
@@ -445,7 +495,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ onOpenCreatePO }) => {
             {lowStockCount}{' '}
             <span className="text-xs font-normal text-slate-500">{safeT('reports_at_risk')}</span>
           </div>
-          <div className="mt-1 text-[11px] text-amber-600 dark:text-amber-400 font-semibold truncate">
+          <div className={`mt-1 text-[11px] font-semibold truncate ${lowStockCount > 0 ? 'text-rose-700 dark:text-rose-400' : 'text-emerald-700 dark:text-emerald-400'}`}>
             {lowStockCount > 0 ? safeT('requires_restock') : safeT('all_items_safe')}
           </div>
         </div>
@@ -495,14 +545,14 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ onOpenCreatePO }) => {
             <div>
               <h3 className="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-2">
                 <Calendar className="w-4 h-4 text-emerald-500" />
-                <span>{safeT('reports_chart_seasonal_title')}</span>
+                <span>{safeT('reports_sales_forecast_title')}</span>
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 {safeT(currentBiz.titleKey)}
               </p>
             </div>
             <span className="text-[11px] font-mono text-emerald-600 dark:text-emerald-400 font-bold">
-              {safeT('reports_12_months_projected')}
+              {safeT('reports_last_12m_sold')}
             </span>
           </div>
 
@@ -547,7 +597,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ onOpenCreatePO }) => {
                 <span>{safeT('reports_chart_velocity_title')}</span>
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                {safeT('reports_chart_velocity_desc')}
+                {safeT('reports_velocity_ledger_desc')}
               </p>
             </div>
             <span className="text-[11px] font-mono text-slate-400">{safeT('reports_past_6_months')}</span>
@@ -752,7 +802,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ onOpenCreatePO }) => {
                   formatter={storeUtilTooltipFmt}
                 />
                 <Area isAnimationActive={false} type="monotone" dataKey="capacityPct" stroke="#3b82f6" fill="#3b82f6" fillOpacity={0.2} strokeWidth={2} />
-                <Area isAnimationActive={false} type="monotone" dataKey="totalWeightTons" stroke="#f59e0b" fill="#f59e0b" fillOpacity={0.1} strokeWidth={2} />
+                <Area isAnimationActive={false} type="monotone" dataKey="baysOccupied" stroke="#f59e0b" fill="#f59e0b" fillOpacity={0.1} strokeWidth={2} />
               </AreaChart>
             </ResponsiveContainer>
             </div>
@@ -798,7 +848,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ onOpenCreatePO }) => {
         {safeBusinessType === 'other' && (
           <div className="p-4 rounded-2xl terit-glass-sub space-y-2 text-xs">
             <h4 className="font-bold text-slate-900 dark:text-white">{t('reports_commercial_enterprise_inventory_health_index')}</h4>
-            <p className="text-slate-700 dark:text-slate-300 leading-relaxed text-[11px]">{t('reports_active_stock_valuation_across_branches')}{' '}<span className="font-mono font-bold text-slate-900 dark:text-white">{fmt(t('barcode_etb'), [totalValuation.toLocaleString()])}</span> ({totalUnits.toLocaleString()}{' '}{t('reports_units')}{' '}{lowStockCount > 0 ? `${lowStockCount} SKUs require safety-buffer PO replenishment.` : t('reports_all_tracked_skus_meet_minimum')}
+            <p className="text-slate-700 dark:text-slate-300 leading-relaxed text-[11px]">{t('reports_active_stock_valuation_across_branches')}{' '}<span className="font-mono font-bold text-slate-900 dark:text-white">{fmt(t('barcode_etb'), [totalValuation.toLocaleString()])}</span> ({totalUnits.toLocaleString()}{' '}{t('reports_units')}{' '}{lowStockCount > 0 ? fmt(t('reports_skus_need_restock'), [lowStockCount]) : t('reports_all_tracked_skus_meet_minimum')}
             </p>
           </div>
         )}
