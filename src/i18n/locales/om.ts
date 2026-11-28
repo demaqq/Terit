@@ -1320,6 +1320,14 @@ const dict: Record<string, string> = {
   "copilot_teach_placeholder": "fkn. Simintoo Dangote irraa karaa Abebe Trading liqii guyyaa 7n bitanna. Kontiraaktaroonni ajaja ETB 100,000 ol irratti hir'ina 3% argatu. Sanbatni guyyaa hojiin itti baay'atuudha. Maamiltoota haaraaf liqiin hin gurgurru.",
   "copilot_teach_save": "Olkaa'i",
   "copilot_teach_saved": "Olkaa'ameera — Copilot itti fayyadama",
+  "reports_no_sales_period": "Yeroo kana keessatti gurgurtaan galmaa'e hin jiru",
+  "reports_target_turns": "Galma: waggaatti {0}x",
+  "reports_vs_previous": "Yeroo darbe waliin {0}",
+  "reports_target_days": "Galma: daldala kanaaf ≤ guyyaa {0}",
+  "reports_skus_need_restock": "Meeshaaleen {0} guutamuu qabu.",
+  "reports_last_12m_sold": "Ji'oota 12 darban · kan gurgurame",
+  "reports_sales_forecast_title": "Gurgurtaa Ji'aa fi Tilmaama",
+  "reports_velocity_ledger_desc": "Baay'ina seene fi kan gurgurame ykn ba'e, galmee kuusaa keessan irraa",
 };
 
 export default dict;

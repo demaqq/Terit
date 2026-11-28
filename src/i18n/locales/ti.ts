@@ -1320,6 +1320,14 @@ const dict: Record<string, string> = {
   "copilot_teach_placeholder": "ንኣብነት፦ ሲሚንቶ ካብ ዳንጎተ ብኣበበ ትሬዲንግ ብ7 መዓልቲ ልቓሕ ንዕድግ። ልዕሊ 100,000 ብር ንዝእዝዙ ኮንትራክተራት 3% ቅናሽ። ቀዳም እቲ ዝበዝሖ መዓልቲ እዩ። ንሓደስቲ ዓማዊል ብልቓሕ ኣይንሸጥን።",
   "copilot_teach_save": "ዓቅብ",
   "copilot_teach_saved": "ተዓቂቡ — ኮፓይለት ክጥቀመሉ እዩ",
+  "reports_no_sales_period": "ኣብዚ እዋን ዝተመዝገበ መሸጣ የለን",
+  "reports_target_turns": "ዕላማ፦ ብዓመት {0} ግዜ",
+  "reports_vs_previous": "ምስ ዝሓለፈ እዋን {0}",
+  "reports_target_days": "ዕላማ፦ ነዚ ንግዲ ≤ {0} መዓልቲ",
+  "reports_skus_need_restock": "{0} ኣቑሑ ክምልኡ ኣለዎም።",
+  "reports_last_12m_sold": "ዝሓለፉ 12 ኣዋርሕ · ዝተሸጡ",
+  "reports_sales_forecast_title": "ወርሓዊ መሸጣን ትንቢትን",
+  "reports_velocity_ledger_desc": "ዝኣተዉን ዝተሸጡ ወይ ዝወጹን ብዝሒ፣ ካብ መዝገብ ክምችትኹም",
 };
 
 export default dict;
