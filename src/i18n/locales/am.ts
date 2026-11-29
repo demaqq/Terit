@@ -390,7 +390,7 @@ const dict: Record<string, string> = {
   "create_po_notes_placeholder": "ለምሳሌ፦ በ30 ቀን ክፍያ፣ ቦሌ ላይ ርክክብ፣ የጥራት ማረጋገጫ ይያያዝ...",
   "create_po_option_stock": "{name} ({sku}) · በክምችት {qty}",
   "create_po_order_units_label": "የሚታዘዝ ብዛት",
-  "create_po_ref_label": "የትዕዛዝ ቁጥር *",
+  "create_po_ref_label": "የትዕዛዝ ቁጥር",
   "create_po_remove_line_btn": "ዕቃውን አስወግድ",
   "create_po_status_draft": "እንደ ረቂቅ አስቀምጥ",
   "create_po_status_label": "የመጀመሪያ ሁኔታ፦",
@@ -1328,6 +1328,13 @@ const dict: Record<string, string> = {
   "reports_last_12m_sold": "ያለፉት 12 ወራት · የተሸጡ",
   "reports_sales_forecast_title": "ወርሃዊ ሽያጭና ትንበያ",
   "reports_velocity_ledger_desc": "የገቡ እና የተሸጡ ወይም የወጡ ብዛቶች፣ ከክምችት መዝገብዎ",
+  "reports_sales_in_period": "በዚህ ጊዜ በ{0} ብር ሽያጭ ላይ",
+  "reports_margin_on_stock": "በአሁኑ ክምችት የሚጠበቅ፦ {0} ብር",
+  "payment_cash": "ጥሬ ገንዘብ",
+  "payment_bank_transfer": "የባንክ ዝውውር",
+  "payment_reference_label": "ማጣቀሻ / ማስታወሻ",
+  "payment_reference_ph": "ለምሳሌ፦ የቴሌብር ግብይት መለያ፣ የቼክ ቁጥር፣ የከፈለው ሰው",
+  "optional_label": "አማራጭ",
 };
 
 export default dict;

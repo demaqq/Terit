@@ -92,6 +92,9 @@ export const getBusinessTypeForPlan = (plan: PlanTier): BusinessType => {
   }
 };
 
+/** 'sale': goods sold to a customer. 'receipt': goods received into stock. Anything else is an adjustment. */
+export type StockMoveKind = 'sale' | 'receipt';
+
 interface InventoryContextType {
   user: User | null;
   authLoading: boolean;
@@ -143,8 +146,9 @@ interface InventoryContextType {
   recordSale: (itemId: string, locationId: string, quantity: number, unitPrice: number, reason?: string, referenceId?: string) => Promise<boolean>;
   recordPurchaseReceipt: (itemId: string, locationId: string, quantity: number, unitCost: number, reason?: string, referenceId?: string, poId?: string) => Promise<boolean>;
   transferStock: (itemId: string, sourceLocationId: string, targetLocationId: string, quantity: number, reason?: string) => Promise<boolean>;
-  adjustStock: (itemId: string, locationId: string, delta: number, reason: string, referenceNumber?: string) => Promise<boolean>;
-  quickAdjustStock: (id: string, delta: number, reason: string, referenceNumber?: string) => Promise<boolean>;
+  adjustStock: (itemId: string, locationId: string, delta: number, reason: string, referenceNumber?: string, kind?: StockMoveKind) => Promise<boolean>;
+  /** kind 'sale' records the reduction as a sale (counted in reports); otherwise it is an adjustment. */
+  quickAdjustStock: (id: string, delta: number, reason: string, referenceNumber?: string, kind?: StockMoveKind) => Promise<boolean>;
   // Bundle actions
   assembleBundle: (bundleItemId: string, locationId: string, quantity: number) => Promise<boolean>;
   disassembleBundle: (bundleItemId: string, locationId: string, quantity: number) => Promise<boolean>;
@@ -1445,20 +1449,21 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     id: string,
     delta: number,
     reason: string,
-    referenceNumber?: string
+    referenceNumber?: string,
+    kind?: StockMoveKind
   ): Promise<boolean> => {
     const item = items.find((i) => i.id === id);
     if (!item) return false;
     const defaultLoc = locations.find((l) => l.isDefault);
     const locId = item.locationId || defaultLoc?.id || 'loc-default';
-    return adjustStock(item.id, locId, delta, reason, referenceNumber);
+    return adjustStock(item.id, locId, delta, reason, referenceNumber, kind);
   };
 
   const recordSale = async (
     itemId: string,
     locationId: string,
     quantity: number,
-    unitPrice: number,
+    _unitPrice: number,
     reason?: string,
     referenceId?: string
   ): Promise<boolean> => {
@@ -1480,7 +1485,7 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         itemId,
         itemName: item.name,
         sku: item.sku,
-        type: 'outbound',
+        type: 'sale',
         quantity,
         sourceLocationId: locationId,
         sourceLocationName: locations.find((l) => l.id === locationId)?.name || locationId,
@@ -1570,7 +1575,8 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     locationId: string,
     delta: number,
     reason: string,
-    referenceNumber?: string
+    referenceNumber?: string,
+    kind?: StockMoveKind
   ): Promise<boolean> => {
     const item = items.find((i) => i.id === itemId);
     if (!item) return false;
@@ -1581,7 +1587,9 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       itemId,
       itemName: item.name,
       sku: item.sku,
-      type: delta >= 0 ? 'inbound' : 'outbound',
+      // Sales are tagged as sales so reports count revenue; other reductions (write-offs,
+      // count corrections, internal use) are adjustments and are not counted as sales.
+      type: delta < 0 ? (kind === 'sale' ? 'sale' : 'adjustment') : kind === 'receipt' ? 'inbound' : 'adjustment',
       quantity: Math.abs(delta),
       sourceLocationId: delta < 0 ? locationId : undefined,
       sourceLocationName: delta < 0 ? locations.find((l) => l.id === locationId)?.name : undefined,
@@ -1589,7 +1597,7 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       destinationLocationName: delta > 0 ? locations.find((l) => l.id === locationId)?.name : undefined,
       unitCost: item.costPrice,
       totalCost: Math.abs(delta) * item.costPrice,
-      referenceType: 'stock_adjustment',
+      referenceType: kind === 'sale' && delta < 0 ? 'sale' : 'stock_adjustment',
       referenceId: referenceNumber,
       reason,
     });

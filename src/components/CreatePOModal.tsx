@@ -335,7 +335,7 @@ export const CreatePOModal: React.FC<CreatePOModalProps> = ({
                   <div className="pt-1.5 border-t border-slate-200 dark:border-slate-850 flex items-center justify-between text-xs font-mono">
                     <span className="text-slate-500 text-[11px]">{t('create_po_line_total_label')}</span>
                     <span className="font-extrabold text-amber-600 dark:text-amber-400">
-                      {fmt(t('barcode_etb'), [line.totalCost.toFixed(2)])}</span>
+                      {fmt(t('barcode_etb'), [line.totalCost.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })])}</span>
                   </div>
                 </div>
               ))}
@@ -393,7 +393,7 @@ export const CreatePOModal: React.FC<CreatePOModalProps> = ({
                           />
                         </td>
                         <td className="py-2 px-3 text-right font-mono font-bold text-amber-600 dark:text-amber-400 whitespace-nowrap">
-                          {fmt(t('barcode_etb'), [line.totalCost.toFixed(2)])}</td>
+                          {fmt(t('barcode_etb'), [line.totalCost.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })])}</td>
                         <td className="py-2 px-2 text-center">
                           <button
                             type="button"

@@ -390,7 +390,7 @@ const dict: Record<string, string> = {
   "create_po_notes_placeholder": "e.g. Net 30 terms, FOB Bole Destination, include certificate of conformance...",
   "create_po_option_stock": "{name} ({sku}) · {qty} in stock",
   "create_po_order_units_label": "Order Units",
-  "create_po_ref_label": "PO Reference # *",
+  "create_po_ref_label": "PO Reference #",
   "create_po_remove_line_btn": "Remove Item",
   "create_po_status_draft": "Save as Draft",
   "create_po_status_label": "Initial Status:",
@@ -1328,6 +1328,13 @@ const dict: Record<string, string> = {
   "reports_last_12m_sold": "Last 12 months · units sold",
   "reports_sales_forecast_title": "Monthly Sales & Forecast",
   "reports_velocity_ledger_desc": "Units received vs units sold or issued, from your stock ledger",
+  "reports_sales_in_period": "On {0} ETB of sales in this period",
+  "reports_margin_on_stock": "Expected on current stock: {0} ETB",
+  "payment_cash": "Cash",
+  "payment_bank_transfer": "Bank transfer",
+  "payment_reference_label": "Reference / note",
+  "payment_reference_ph": "e.g. telebirr transaction ID, cheque no., who paid",
+  "optional_label": "optional",
 };
 
 export default dict;

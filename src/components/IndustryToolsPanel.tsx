@@ -215,7 +215,8 @@ export const IndustryToolsPanel: React.FC<IndustryToolsPanelProps> = ({
         cementItem.id,
         -dispatchCementQty,
         `Site Dispatch: ${siteLabel}${plateSuffix}`,
-        `PASS-${Math.floor(1000 + Math.random() * 9000)}`
+        `PASS-${Math.floor(1000 + Math.random() * 9000)}`,
+        'sale'
       );
     }
 
@@ -224,7 +225,8 @@ export const IndustryToolsPanel: React.FC<IndustryToolsPanelProps> = ({
         blockItem.id,
         -dispatchBlockQty,
         `Site Dispatch: ${siteLabel}${plateSuffix}`,
-        `PASS-${Math.floor(1000 + Math.random() * 9000)}`
+        `PASS-${Math.floor(1000 + Math.random() * 9000)}`,
+        'sale'
       );
     }
 
@@ -247,7 +249,8 @@ export const IndustryToolsPanel: React.FC<IndustryToolsPanelProps> = ({
         rebarItem.id,
         -totalRebarBars,
         `Rebar cutting list deduction (${rebarDiameter}mm x ${totalRebarBars} bars)`,
-        `REBAR-${Math.floor(1000 + Math.random() * 9000)}`
+        `REBAR-${Math.floor(1000 + Math.random() * 9000)}`,
+        'sale'
       );
       setRebarDeductSuccess(
         `Deducted ${totalRebarBars} bars (${totalRebarWeightKg} kg) of ${rebarDiameter}mm rebar from yard stock!`
@@ -398,7 +401,8 @@ export const IndustryToolsPanel: React.FC<IndustryToolsPanelProps> = ({
       item.id,
       delta,
       `Daily fast replenishment (+${delta})`,
-      'RESTOCK-' + Math.floor(1000 + Math.random() * 9000)
+      'RESTOCK-' + Math.floor(1000 + Math.random() * 9000),
+      'receipt'
     );
   };
 

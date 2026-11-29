@@ -1,6 +1,5 @@
 import React, { useState, useMemo } from 'react';
 import {
-  Package,
   PackageCheck,
   PackageMinus,
   AlertCircle,

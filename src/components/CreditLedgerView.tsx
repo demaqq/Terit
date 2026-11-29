@@ -14,6 +14,8 @@ import {
   UserCheck,
   X,
   Receipt,
+  Banknote,
+  Landmark,
 } from 'lucide-react';
 import { useInventory } from '../context/InventoryContext';
 import { CreditRecord, DebtStatus, PaymentMethod } from '../types/inventory';
@@ -55,7 +57,7 @@ export const CreditLedgerView: React.FC = () => {
 
   // Settlement Form State
   const [settleAmount, setSettleAmount] = useState<number>(0);
-  const [settleMethod, setSettleMethod] = useState<PaymentMethod>('telebirr');
+  const [settleMethod, setSettleMethod] = useState<PaymentMethod>('cash');
   const [settleNote, setSettleNote] = useState('');
 
   // New Credit Form State
@@ -91,7 +93,8 @@ export const CreditLedgerView: React.FC = () => {
   const handleOpenSettle = (record: CreditRecord) => {
     setSelectedRecord(record);
     setSettleAmount(record.remainingAmount);
-    setSettleMethod('telebirr');
+    setSettleMethod('cash');
+    setSettleNote('');
     setIsSettleOpen(true);
   };
 
@@ -121,7 +124,7 @@ export const CreditLedgerView: React.FC = () => {
               status: newStatus,
               paymentMethod: settleMethod,
               settledAt: newRemaining === 0 ? new Date().toISOString().split('T')[0] : r.settledAt,
-              notes: settleNote ? `${r.notes || ''} | Settled: ${settleNote}` : r.notes,
+              notes: settleNote.trim() ? [r.notes, `${t('payment_reference_label')}: ${settleNote.trim()}`].filter(Boolean).join(' | ') : r.notes,
             }
           : r
       )
@@ -172,7 +175,7 @@ export const CreditLedgerView: React.FC = () => {
     const invoiceNumber = `INV-${new Date().getFullYear()}-${Date.now().toString().slice(-6)}`;
 
     // The goods leave the shelf now, even though payment comes later.
-    await quickAdjustStock(newItem.id, -qty, `${t('credit_sale_reason')} ${invoiceNumber} · ${newCustName.trim()}`, invoiceNumber);
+    await quickAdjustStock(newItem.id, -qty, `${t('credit_sale_reason')} ${invoiceNumber} · ${newCustName.trim()}`, invoiceNumber, 'sale');
 
     const newRec: CreditRecord = {
       id: `cr-${Date.now()}`,
@@ -515,31 +518,31 @@ export const CreditLedgerView: React.FC = () => {
                 <label className="block font-semibold text-slate-600 dark:text-slate-400 mb-1">
                   {t('payment_method_received')}
                 </label>
-                <div className="grid grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setSettleMethod('telebirr')}
-                    className={`p-2.5 rounded-xl border text-center font-bold flex items-center justify-center gap-2 transition-all ${
-                      settleMethod === 'telebirr'
-                        ? 'bg-amber-500 border-amber-500 text-slate-950'
-                        : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'
-                    }`}
-                  >
-                    <Smartphone className="w-4 h-4" />
-                    <span>{t('telebirr_gateway')}</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setSettleMethod('cbe_birr')}
-                    className={`p-2.5 rounded-xl border text-center font-bold flex items-center justify-center gap-2 transition-all ${
-                      settleMethod === 'cbe_birr'
-                        ? 'bg-purple-600 border-purple-600 text-white'
-                        : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'
-                    }`}
-                  >
-                    <Building className="w-4 h-4" />
-                    <span>{t('cbe_birr_gateway')}</span>
-                  </button>
+                <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label={t('payment_method_received')}>
+                  {(
+                    [
+                      ['cash', Banknote, t('payment_cash')],
+                      ['telebirr', Smartphone, t('telebirr_gateway')],
+                      ['cbe_birr', Building, t('cbe_birr_gateway')],
+                      ['bank_transfer', Landmark, t('payment_bank_transfer')],
+                    ] as const
+                  ).map(([method, Icon, label]) => (
+                    <button
+                      key={method}
+                      type="button"
+                      role="radio"
+                      aria-checked={settleMethod === method}
+                      onClick={() => setSettleMethod(method)}
+                      className={`p-2.5 rounded-xl border text-center font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${
+                        settleMethod === method
+                          ? 'bg-amber-500 border-amber-500 text-slate-950'
+                          : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:border-amber-500'
+                      }`}
+                    >
+                      <Icon className="w-4 h-4" />
+                      <span>{label}</span>
+                    </button>
+                  ))}
                 </div>
               </div>
 
@@ -556,6 +559,21 @@ export const CreditLedgerView: React.FC = () => {
                   value={settleAmount}
                   onChange={(e) => setSettleAmount(Number(e.target.value))}
                   className="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 font-mono text-sm font-bold"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="settle-reference" className="block font-semibold text-slate-600 dark:text-slate-400 mb-1">
+                  {t('payment_reference_label')} <span className="font-normal text-slate-500">({t('optional_label')})</span>
+                </label>
+                <input
+                  id="settle-reference"
+                  type="text"
+                  maxLength={120}
+                  value={settleNote}
+                  onChange={(e) => setSettleNote(e.target.value)}
+                  placeholder={t('payment_reference_ph')}
+                  className="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm"
                 />
               </div>
 

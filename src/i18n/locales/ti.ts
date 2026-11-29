@@ -390,7 +390,7 @@ const dict: Record<string, string> = {
   "create_po_notes_placeholder": "ንኣብነት፦ ክፍሊት ኣብ 30 መዓልቲ፣ ኣብ ቦሌ ርክክብ፣ ምስክር ብቕዓት ይተሓሓዝ...",
   "create_po_option_stock": "{name} ({sku}) · ኣብ ክምችት {qty}",
   "create_po_order_units_label": "ዝእዘዝ ብዝሒ",
-  "create_po_ref_label": "ቁጽሪ ትእዛዝ *",
+  "create_po_ref_label": "ቁጽሪ ትእዛዝ",
   "create_po_remove_line_btn": "ዕቃ ኣልግስ",
   "create_po_status_draft": "ከም ረቂቕ ዓቅብ",
   "create_po_status_label": "መጀመርታ ኩነታት፦",
@@ -1328,6 +1328,13 @@ const dict: Record<string, string> = {
   "reports_last_12m_sold": "ዝሓለፉ 12 ኣዋርሕ · ዝተሸጡ",
   "reports_sales_forecast_title": "ወርሓዊ መሸጣን ትንቢትን",
   "reports_velocity_ledger_desc": "ዝኣተዉን ዝተሸጡ ወይ ዝወጹን ብዝሒ፣ ካብ መዝገብ ክምችትኹም",
+  "reports_sales_in_period": "ኣብ {0} ብር መሸጣ ናይዚ እዋን",
+  "reports_margin_on_stock": "ኣብ ናይ ሕጂ ክምችት ዝጽበ፦ {0} ብር",
+  "payment_cash": "ጥረ ገንዘብ",
+  "payment_bank_transfer": "ናይ ባንክ ምትሕልላፍ",
+  "payment_reference_label": "መወከሲ / መዘኻኸሪ",
+  "payment_reference_ph": "ንኣብነት፦ መለለዪ ምንቅስቓስ ቴሌብር፣ ቁጽሪ ቼክ፣ ዝኸፈለ ሰብ",
+  "optional_label": "ኣማራጺ",
 };
 
 export default dict;

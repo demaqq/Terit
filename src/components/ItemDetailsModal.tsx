@@ -117,7 +117,7 @@ export const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
             <div className="text-lg font-bold font-mono text-amber-700 dark:text-amber-400 mt-0.5">
               {item.unitPrice.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} <span className="text-xs font-normal">{t('currency_etb')}</span>
             </div>
-            <span className="text-[10px] text-slate-600 dark:text-slate-400 font-mono">{fmt(t('dashboard_etb'), [t('item_details_cost_label'), item.costPrice.toFixed(2)])}</span>
+            <span className="text-[10px] text-slate-600 dark:text-slate-400 font-mono">{fmt(t('dashboard_etb'), [t('item_details_cost_label'), item.costPrice.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })])}</span>
           </div>
 
           <div className="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-2xl p-3">
@@ -125,7 +125,7 @@ export const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
             <div className="text-lg font-bold font-mono text-emerald-700 dark:text-emerald-400 mt-0.5">
               {unitMargin.toFixed(1)}%
             </div>
-            <span className="text-[10px] text-slate-600 dark:text-slate-400 font-mono">{fmt(t('item_details_etb'), [(item.unitPrice - item.costPrice).toFixed(2), t('per_unit')])}</span>
+            <span className="text-[10px] text-slate-600 dark:text-slate-400 font-mono">{fmt(t('item_details_etb'), [(item.unitPrice - item.costPrice).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }), t('per_unit')])}</span>
           </div>
 
           <div className="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-2xl p-3">

@@ -390,7 +390,7 @@ const dict: Record<string, string> = {
   "create_po_notes_placeholder": "tusaale: Shuruudaha Net 30, keenista Bole, ku dar shahaadada tayada...",
   "create_po_option_stock": "{name} ({sku}) · {qty} kaydka ku jira",
   "create_po_order_units_label": "Tirada Dalabka",
-  "create_po_ref_label": "Tixraaca PO # *",
+  "create_po_ref_label": "Tixraaca PO #",
   "create_po_remove_line_btn": "Ka saar Alaabta",
   "create_po_status_draft": "U Kaydi Qabyo ahaan",
   "create_po_status_label": "Xaaladda Bilowga:",
@@ -1328,6 +1328,13 @@ const dict: Record<string, string> = {
   "reports_last_12m_sold": "12-kii bilood ee la soo dhaafay · inta la iibiyay",
   "reports_sales_forecast_title": "Iibka Bishii & Saadaasha",
   "reports_velocity_ledger_desc": "Tirada la helay iyo tirada la iibiyay ama la bixiyay, laga soo qaaday diiwaanka kaydka",
+  "reports_sales_in_period": "Iibka {0} ETB ee muddadan",
+  "reports_margin_on_stock": "Waxa laga filayo kaydka hadda: {0} ETB",
+  "payment_cash": "Lacag caddaan ah",
+  "payment_bank_transfer": "Wareejin bangi",
+  "payment_reference_label": "Tixraac / qoraal",
+  "payment_reference_ph": "tusaale: aqoonsiga telebirr, lambarka jeegga, cidda bixisay",
+  "optional_label": "ikhtiyaari",
 };
 
 export default dict;

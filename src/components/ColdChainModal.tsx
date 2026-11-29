@@ -9,7 +9,7 @@ interface ColdChainModalProps {
 }
 
 export const ColdChainModal: React.FC<ColdChainModalProps> = ({ isOpen, onClose }) => {
-  const { companyProfile, setCompanyProfile, businessType, t } = useInventory();
+  const { companyProfile, setCompanyProfile, t } = useInventory();
   const [temp, setTemp] = useState<string>(
     companyProfile?.coldChainTempC != null ? String(companyProfile.coldChainTempC) : ''
   );

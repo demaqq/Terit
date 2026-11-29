@@ -78,6 +78,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ onOpenCreatePO }) => {
   const DAY = 86_400_000;
   const periodDays = timeRange === '30d' ? 30 : timeRange === '90d' ? 90 : 365;
   const costById = useMemo(() => new Map(safeItems.map((i) => [i.id, Number(i.costPrice) || 0])), [safeItems]);
+  const priceById = useMemo(() => new Map(safeItems.map((i) => [i.id, Number(i.unitPrice) || 0])), [safeItems]);
   const categoryById = useMemo(() => new Map(safeItems.map((i) => [i.id, i.category || 'Uncategorized'])), [safeItems]);
   // A movement out of stock to a customer (sales and credit sales); transfers and opening balances are not sales.
   const isSale = (tx: any) =>
@@ -88,6 +89,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ onOpenCreatePO }) => {
   const salesStats = useMemo(() => {
     const now = Date.now();
     let cogs = 0;
+    let revenue = 0;
     let prevCogs = 0;
     const byCategory = new Map<string, number>();
     for (const tx of safeTransactions) {
@@ -97,15 +99,17 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ onOpenCreatePO }) => {
       if (age <= periodDays * DAY) {
         const c = saleCost(tx);
         cogs += c;
+        // Revenue at the item's current selling price (sale prices are not stored per sale).
+        revenue += Math.abs(Number(tx?.quantity) || 0) * (priceById.get(tx?.itemId) || 0);
         const cat = categoryById.get(tx.itemId) || 'Uncategorized';
         byCategory.set(cat, (byCategory.get(cat) || 0) + c);
       } else if (age <= 2 * periodDays * DAY) {
         prevCogs += saleCost(tx);
       }
     }
-    return { cogs, prevCogs, byCategory };
+    return { cogs, revenue, prevCogs, byCategory };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [safeTransactions, periodDays, costById, categoryById]);
+  }, [safeTransactions, periodDays, costById, priceById, categoryById]);
 
   const dailyCogs = salesStats.cogs / periodDays;
   // Turnover = cost of goods sold per year / stock held at cost. Days of supply = stock at cost / daily COGS.
@@ -477,10 +481,18 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ onOpenCreatePO }) => {
             </div>
           </div>
           <div className="mt-2 text-2xl sm:text-3xl font-black font-mono tracking-tight text-slate-900 dark:text-white tabular-nums">
-            {totalValuation > 0 ? (((totalValuation - totalCost) / totalValuation) * 100).toFixed(1) : 0}%
+            {salesStats.revenue > 0
+              ? (((salesStats.revenue - salesStats.cogs) / salesStats.revenue) * 100).toFixed(1)
+              : totalValuation > 0
+                ? (((totalValuation - totalCost) / totalValuation) * 100).toFixed(1)
+                : 0}
+            %
           </div>
-          <div className="mt-1 text-[11px] text-slate-600 dark:text-slate-400 truncate font-mono">
-            {fmt(t('barcode_etb'), [(totalValuation - totalCost).toLocaleString(undefined, { maximumFractionDigits: 0 })])}</div>
+          <div className="mt-1 text-[11px] text-slate-600 dark:text-slate-400 truncate">
+            {salesStats.revenue > 0
+              ? fmt(safeT('reports_sales_in_period'), [Math.round(salesStats.revenue).toLocaleString()])
+              : fmt(safeT('reports_margin_on_stock'), [Math.round(totalValuation - totalCost).toLocaleString()])}
+          </div>
         </div>
 
         {/* Stockout Risk Level */}
@@ -652,7 +664,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ onOpenCreatePO }) => {
                   paddingAngle={3}
                   dataKey="value"
                 >
-                  {categoryValuationData.map((entry, index) => (
+                  {categoryValuationData.map((_entry, index) => (
                     <Cell key={`cell-${index}`} fill={PIE_COLORS[index % PIE_COLORS.length]} />
                   ))}
                 </Pie>

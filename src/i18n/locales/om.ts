@@ -390,7 +390,7 @@ const dict: Record<string, string> = {
   "create_po_notes_placeholder": "fkn. kaffaltii guyyaa 30, Boolee irratti harka walii kennuu, ragaa qulqullinaa dabaluu...",
   "create_po_option_stock": "{name} ({sku}) · kuusaa keessa {qty}",
   "create_po_order_units_label": "Baay'ina ajajamu",
-  "create_po_ref_label": "Lakkoofsa ajajaa *",
+  "create_po_ref_label": "Lakkoofsa ajajaa",
   "create_po_remove_line_btn": "Meeshaa haqi",
   "create_po_status_draft": "Akka wixineetti olkaa'i",
   "create_po_status_label": "Haala jalqabaa:",
@@ -1328,6 +1328,13 @@ const dict: Record<string, string> = {
   "reports_last_12m_sold": "Ji'oota 12 darban · kan gurgurame",
   "reports_sales_forecast_title": "Gurgurtaa Ji'aa fi Tilmaama",
   "reports_velocity_ledger_desc": "Baay'ina seene fi kan gurgurame ykn ba'e, galmee kuusaa keessan irraa",
+  "reports_sales_in_period": "Gurgurtaa ETB {0} yeroo kanaa irratti",
+  "reports_margin_on_stock": "Kuusaa ammaa irratti kan eegamu: ETB {0}",
+  "payment_cash": "Maallaqa callaa",
+  "payment_bank_transfer": "Dabarsa baankii",
+  "payment_reference_label": "Wabii / yaadannoo",
+  "payment_reference_ph": "fkn. ID daldala telebirr, lakk. cheekii, nama kaffale",
+  "optional_label": "filannoo",
 };
 
 export default dict;
