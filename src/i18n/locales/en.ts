@@ -1391,6 +1391,8 @@ const dict: Record<string, string> = {
   "it_dispatch_pass": "SITE DELIVERY DISPATCH PASS\nProject site: {0}\nClient: {1}\nVehicle: {2} ({3})\nItems dispatched:\n- Cement: {4} bags (50kg)\n- Blocks: {5} pcs (breakage allowance +{6})\nGross weight: {7} tons\nGate clearance: APPROVED",
   "rp_batch_one": "batch",
   "rp_batch_many": "batches",
+  "dash_all_stocked": "All items above their alert level",
+  "dashboard_attention_one": "1 item needs restocking",
 };
 
 export default dict;

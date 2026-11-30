@@ -1391,6 +1391,8 @@ const dict: Record<string, string> = {
   "it_dispatch_pass": "HAYYAMA ERGAA SAAYITII\nSaayitii pirojektii: {0}\nMaamila: {1}\nKonkolaataa: {2} ({3})\nMeeshaalee ergaman:\n- Simintoo: kuntaala {4} (50kg)\n- Bulookeetii: {5} (dabalata cabbii +{6})\nUlfaatina waliigalaa: toonii {7}\nHayyama karraa: MIRKANEESSAME",
   "rp_batch_one": "baachii",
   "rp_batch_many": "baachiiwwan",
+  "dash_all_stocked": "Meeshaaleen hundi sadarkaa akeekkachiisaa ol jiru",
+  "dashboard_attention_one": "Meeshaan 1 guutamuu qaba",
 };
 
 export default dict;

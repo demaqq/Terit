@@ -1391,6 +1391,8 @@ const dict: Record<string, string> = {
   "it_dispatch_pass": "OGGOLAANSHAHA DIRISTA GOOBTA\nGoobta mashruuca: {0}\nMacmiilka: {1}\nGaariga: {2} ({3})\nAlaabta la diray:\n- Sibidh: {4} kiish (50kg)\n- Bulookyo: {5} (dheeraad jabka +{6})\nMiisaanka guud: {7} tan\nOggolaanshaha albaabka: LA ANSIXIYAY",
   "rp_batch_one": "dufcad",
   "rp_batch_many": "dufcado",
+  "dash_all_stocked": "Dhammaan alaabtu way ka sarreeyaan heerka digniinta",
+  "dashboard_attention_one": "1 alaab ayaa u baahan in la buuxiyo",
 };
 
 export default dict;

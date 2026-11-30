@@ -18,7 +18,6 @@ import {
   Scale,
   Grid,
   TrendingDown,
-  ShieldCheck,
   Zap,
   Building2,
   HardHat,
@@ -499,19 +498,11 @@ export const IndustryToolsPanel: React.FC<IndustryToolsPanelProps> = ({
                 {businessType === 'building' && t('biz_panel_building')}
                 {businessType === 'other' && t('biz_panel_other')}
               </h2>
-              <span className="text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-800 dark:text-amber-300 border border-amber-500/30 whitespace-nowrap">
-                {t('custom_toolset_badge')}
-              </span>
             </div>
             <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
               {t('industry_tools_desc')}
             </p>
           </div>
-        </div>
-
-        <div className="text-xs text-slate-600 dark:text-slate-400 flex items-center gap-1.5 self-start sm:self-center font-mono">
-          <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-          <span>{t('industry_profile_active')}</span>
         </div>
       </div>
 

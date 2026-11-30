@@ -335,8 +335,8 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
           title={t('copilot_btn')}
         >
           <div className="relative flex items-center justify-center">
-            <div className="w-6 h-6 rounded-lg bg-gradient-to-tr from-amber-500 to-amber-600 flex items-center justify-center text-slate-950 shadow-xs shadow-amber-500/30 group-hover:scale-105 transition-transform">
-              <BotMessageSquare className="w-3.5 h-3.5 text-slate-950" />
+            <div className="w-6 h-6 rounded-lg bg-[#E8590C] flex items-center justify-center text-white shadow-xs shadow-amber-500/30 group-hover:scale-105 transition-transform">
+              <BotMessageSquare className="w-3.5 h-3.5 text-white" />
             </div>
           </div>
           <span className="text-[9.5px] font-bold text-amber-800 dark:text-amber-300 mt-0.5 truncate max-w-full">

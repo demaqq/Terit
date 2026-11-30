@@ -1391,6 +1391,8 @@ const dict: Record<string, string> = {
   "it_dispatch_pass": "የሳይት ማድረሻ መውጫ ፈቃድ\nየፕሮጀክት ሳይት፦ {0}\nደንበኛ፦ {1}\nተሽከርካሪ፦ {2} ({3})\nየወጡ ዕቃዎች፦\n- ሲሚንቶ፦ {4} ኩንታል (50ኪ.ግ)\n- ብሎኬት፦ {5} (የስብራት ተጨማሪ +{6})\nጠቅላላ ክብደት፦ {7} ቶን\nየበር ፈቃድ፦ ጸድቋል",
   "rp_batch_one": "ባች",
   "rp_batch_many": "ባቾች",
+  "dash_all_stocked": "ሁሉም ዕቃዎች ከማስጠንቀቂያ በላይ ናቸው",
+  "dashboard_attention_one": "1 ዕቃ መሞላት አለበት",
 };
 
 export default dict;

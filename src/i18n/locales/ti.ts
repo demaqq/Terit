@@ -1391,6 +1391,8 @@ const dict: Record<string, string> = {
   "it_dispatch_pass": "ፍቓድ ምውጻእ ናብ ሳይት\nሳይት ፕሮጀክት፦ {0}\nዓሚል፦ {1}\nተሽከርካሪ፦ {2} ({3})\nዝወጹ ኣቑሑ፦\n- ሲሚንቶ፦ {4} ኩንታል (50ኪ.ግ)\n- ብሎኬት፦ {5} (ተወሳኺ ስብራት +{6})\nጠቕላላ ክብደት፦ {7} ቶን\nፍቓድ ማዕጾ፦ ጸዲቑ",
   "rp_batch_one": "ባች",
   "rp_batch_many": "ባቻት",
+  "dash_all_stocked": "ኩሎም ኣቑሑ ልዕሊ ደረጃ መጠንቀቕታ እዮም",
+  "dashboard_attention_one": "1 ኣቕሓ ክምላእ ኣለዎ",
 };
 
 export default dict;

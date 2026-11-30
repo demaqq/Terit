@@ -189,7 +189,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               >
                 <Globe className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
                 <span className="font-semibold text-[11px]">
-                  <span className="sm:hidden uppercase font-mono">{language}</span>
+                  <span className="sm:hidden">{language.toUpperCase()}</span>
                   <span className="hidden sm:inline">{currentLang.native}</span>
                 </span>
                 <ChevronDown className="w-3 h-3 text-slate-500 dark:text-slate-400" />

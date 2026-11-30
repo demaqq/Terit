@@ -425,12 +425,12 @@ function AppContent() {
       <button
         data-copilot-toggle=""
         onClick={() => setIsChatOpen((open) => !open)}
-        className="hidden lg:flex fixed bottom-6 right-6 z-30 p-3.5 rounded-full bg-gradient-to-r from-amber-500 to-amber-400 text-slate-950 font-bold shadow-xl shadow-amber-500/20 hover:scale-105 transition-all items-center gap-2 group cursor-pointer"
+        className="hidden lg:flex fixed bottom-6 right-6 z-30 p-3.5 rounded-full bg-[#E8590C] hover:bg-[#C2410C] text-white font-bold shadow-xl shadow-amber-500/20 hover:scale-105 transition-all items-center gap-2 group cursor-pointer"
         title={t('copilot_open_title')}
       >
-        <BotMessageSquare className="w-5 h-5 text-slate-950" />
+        <BotMessageSquare className="w-5 h-5 text-white" />
         <span className="text-xs font-bold pr-1">{t('copilot_btn')}</span>
-        <Sparkles className="w-3.5 h-3.5 text-slate-900 group-hover:rotate-12 transition-transform" />
+        <Sparkles className="w-3.5 h-3.5 text-white" />
       </button>
 
       {/* Cold-Chain Log Quick Button (Pharmacy only) */}
