@@ -9,7 +9,8 @@ import { AuthGateView } from './components/AuthGateView';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { BarcodeScannerListener } from './lib/posHardware';
 import { InventoryItem, Supplier, PurchaseOrder } from './types/inventory';
-import { BotMessageSquare, Boxes, Sparkles, Thermometer, Tag, Ship } from 'lucide-react';
+import { BotMessageSquare, Sparkles, Thermometer, Tag, Ship } from 'lucide-react';
+import { TeritMark } from './components/TeritLogo';
 
 // Popups load on first open (and the common ones are prefetched when the page is idle).
 const AddItemModal = lazy(() => import('./components/AddItemModal').then((m) => ({ default: m.AddItemModal })));
@@ -313,9 +314,7 @@ function AppContent() {
   if (authLoading) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center gap-3 p-6 text-slate-900 dark:text-slate-100">
-        <div className="w-12 h-12 rounded-2xl bg-amber-500 flex items-center justify-center shadow-lg shadow-amber-500/25 animate-pulse">
-          <Boxes className="w-6 h-6 text-white" />
-        </div>
+        <TeritMark className="w-12 h-12 animate-pulse" />
         <div className="text-sm font-bold">{t('app_name')}</div>
         <div className="text-xs text-slate-500 dark:text-slate-400">{t('auth_loading_label')}</div>
       </div>
