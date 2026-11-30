@@ -18,7 +18,7 @@ export const CreatePOModal: React.FC<CreatePOModalProps> = ({
   preselectedSupplierId,
   preselectedItemId,
 }) => {
-  const { suppliers, items, createPurchaseOrder, t } = useInventory();
+  const { suppliers, items, createPurchaseOrder, t, getReorderRecommendations } = useInventory();
 
   const [supplierId, setSupplierId] = useState(preselectedSupplierId || suppliers[0]?.id || '');
   const [poNumber, setPoNumber] = useState('PO-' + new Date().getFullYear() + '-' + Math.floor(100 + Math.random() * 900));
@@ -44,14 +44,20 @@ export const CreatePOModal: React.FC<CreatePOModalProps> = ({
       setPoNumber('PO-' + new Date().getFullYear() + '-' + Math.floor(100 + Math.random() * 900));
       const targetItem = preselectedItemId ? items.find((i) => i.id === preselectedItemId) : items[0];
       if (targetItem) {
+        // Use the reorder engine's suggestion when it has one; otherwise top up to twice the alert level.
+        const rec = getReorderRecommendations().find((r) => r.itemId === targetItem.id);
+        const suggested = Math.max(
+          1,
+          Math.ceil(rec?.recommendedOrderQuantity || Math.max(targetItem.minStockAlert * 2 - Math.max(0, targetItem.quantity), targetItem.minStockAlert, 1))
+        );
         setLineItems([
           {
             itemId: targetItem.id,
             name: targetItem.name,
             sku: targetItem.sku,
-            quantity: Math.max(10, targetItem.minStockAlert * 2),
+            quantity: suggested,
             unitCost: targetItem.costPrice,
-            totalCost: Math.max(10, targetItem.minStockAlert * 2) * targetItem.costPrice,
+            totalCost: suggested * targetItem.costPrice,
           },
         ]);
       } else {

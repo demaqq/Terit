@@ -1393,6 +1393,16 @@ const dict: Record<string, string> = {
   "rp_batch_many": "baachiiwwan",
   "dash_all_stocked": "Meeshaaleen hundi sadarkaa akeekkachiisaa ol jiru",
   "dashboard_attention_one": "Meeshaan 1 guutamuu qaba",
+  "sr_out": "Kuusaan dhumeera",
+  "sr_low": "Gadi aanaa — {0} {1} ajajaa",
+  "sr_over": "Baay'ee kuufame · kuusaa guyyaa {0}",
+  "sr_slow": "Guyyaa 30 keessatti gurgurtaan hin jiru",
+  "sr_ok_days": "Fayyaa · kuusaa guyyaa {0} naannoo",
+  "sr_ok": "Fayyaa",
+  "sr_broken": "Tarreen hammaa cabeera: {0} dhumeera",
+  "sr_markdown_btn": "Gatii hir'isi",
+  "sr_sizes": "Hamma {0}",
+  "sr_sold_30": "Guyyoota 30 darban keessa {0} gurgurame",
 };
 
 export default dict;

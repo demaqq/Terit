@@ -32,6 +32,7 @@ import { useToast } from '../components/Toast';
 import { TabButton } from './IndustryTools/TabButton';
 import { StatCard } from './IndustryTools/StatCard';
 import { SuccessBanner } from './IndustryTools/SuccessBanner';
+import { ShopSizeRun } from './IndustryTools/ShopSizeRun';
 import { fmt } from '../i18n/fmt';
 
 interface IndustryToolsPanelProps {
@@ -1306,67 +1307,11 @@ export const IndustryToolsPanel: React.FC<IndustryToolsPanelProps> = ({
               <p className="text-xs text-slate-600 dark:text-slate-400">
                 {t('boutique_sizes_desc')}
               </p>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
-                {items.map((item) => {
-                  const statusTone =
-                    item.quantity <= item.minStockAlert
-                      ? 'bg-rose-50 dark:bg-rose-950/20 border-rose-300 dark:border-rose-800'
-                      : item.quantity >= item.minStockAlert * 2.5
-                      ? 'bg-amber-50 dark:bg-amber-950/20 border-amber-300 dark:border-amber-800'
-                      : 'bg-white dark:bg-slate-950/60 border-slate-200 dark:border-slate-800';
-                  return (
-                    <div
-                      key={item.id}
-                      className={`p-3.5 rounded-2xl border ${statusTone} flex flex-col justify-between gap-2`}
-                    >
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="min-w-0">
-                          <div className="font-bold text-slate-900 dark:text-white truncate">{item.name}</div>
-                          <div className="text-[10px] font-mono text-slate-500 mt-0.5">
-                            {item.sku} · {item.location}
-                          </div>
-                        </div>
-                        <span className="font-mono font-bold text-amber-700 dark:text-amber-400 shrink-0">
-                          {fmt(t('barcode_etb'), [item.unitPrice.toLocaleString()])}</span>
-                      </div>
-
-                      <div className="flex items-center justify-between pt-2 border-t border-slate-200/80 dark:border-slate-800">
-                        <div>
-                          <span className="text-lg font-bold font-mono text-slate-900 dark:text-white">
-                            {item.quantity}
-                          </span>{' '}
-                          <span className="text-[11px] text-slate-500">{item.unitOfMeasure}</span>
-                          <span
-                            className={`ml-2 text-[10px] font-bold ${
-                              item.quantity <= item.minStockAlert
-                                ? 'text-rose-600 dark:text-rose-400'
-                                : item.quantity >= item.minStockAlert * 2.5
-                                ? 'text-amber-700 dark:text-amber-400'
-                                : 'text-emerald-700 dark:text-emerald-400'
-                            }`}
-                          >
-                            {item.quantity <= item.minStockAlert
-                              ? t('status_critical_low')
-                              : item.quantity >= item.minStockAlert * 2.5
-                              ? t('status_overstocked')
-                              : t('status_healthy')}
-                          </span>
-                        </div>
-                        <button
-                          onClick={() =>
-                            item.quantity <= item.minStockAlert
-                              ? onOpenCreatePO(item.supplierId, item.id)
-                              : onOpenQuickAdjust(item.id)
-                          }
-                          className="px-2.5 py-1 rounded-lg bg-slate-900 dark:bg-white text-white dark:text-slate-950 font-bold text-[10px] cursor-pointer"
-                        >
-                          {item.quantity <= item.minStockAlert ? t('nav_reorder') : t('industry_tools_adjust')}
-                        </button>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
+              <ShopSizeRun
+                onReorder={onOpenCreatePO}
+                onAdjust={(id) => onOpenQuickAdjust(id)}
+                onMarkdown={() => setActiveShopTab('markdown')}
+              />
             </div>
           )}
 

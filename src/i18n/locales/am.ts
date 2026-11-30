@@ -1393,6 +1393,16 @@ const dict: Record<string, string> = {
   "rp_batch_many": "ባቾች",
   "dash_all_stocked": "ሁሉም ዕቃዎች ከማስጠንቀቂያ በላይ ናቸው",
   "dashboard_attention_one": "1 ዕቃ መሞላት አለበት",
+  "sr_out": "አልቋል",
+  "sr_low": "ዝቅተኛ — {0} {1} ይዘዙ",
+  "sr_over": "ከመጠን በላይ · ለ{0} ቀን የሚበቃ",
+  "sr_slow": "በ30 ቀን ውስጥ ሽያጭ የለም",
+  "sr_ok_days": "ጤናማ · ለ{0} ቀን ያህል የሚበቃ",
+  "sr_ok": "ጤናማ",
+  "sr_broken": "የመጠን ቅደም ተከተል ተሰብሯል፦ {0} አልቋል",
+  "sr_markdown_btn": "ቅናሽ አድርግ",
+  "sr_sizes": "{0} መጠኖች",
+  "sr_sold_30": "ባለፉት 30 ቀናት {0} ተሽጧል",
 };
 
 export default dict;

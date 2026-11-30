@@ -1393,6 +1393,16 @@ const dict: Record<string, string> = {
   "rp_batch_many": "ባቻት",
   "dash_all_stocked": "ኩሎም ኣቑሑ ልዕሊ ደረጃ መጠንቀቕታ እዮም",
   "dashboard_attention_one": "1 ኣቕሓ ክምላእ ኣለዎ",
+  "sr_out": "ተወዲኡ",
+  "sr_low": "ትሑት — {0} {1} እዘዙ",
+  "sr_over": "ልዕሊ መጠን · ን{0} መዓልቲ ዝኣክል",
+  "sr_slow": "ኣብ 30 መዓልቲ መሸጣ የለን",
+  "sr_ok_days": "ጥዑይ · ን{0} መዓልቲ ዝኣክል",
+  "sr_ok": "ጥዑይ",
+  "sr_broken": "ተኸታታሊ መጠን ተሰቢሩ፦ {0} ተወዲኡ",
+  "sr_markdown_btn": "ዋጋ ኣንክይ",
+  "sr_sizes": "{0} መጠናት",
+  "sr_sold_30": "ኣብ ዝሓለፈ 30 መዓልቲ {0} ተሸጢሱ",
 };
 
 export default dict;
