@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { X, Ship, CheckCircle2, AlertTriangle, Calculator } from 'lucide-react';
 import { useInventory } from '../context/InventoryContext';
-import { InventoryItem } from '../types/inventory';
 import { fmt } from '../i18n/fmt';
 import { backdrop } from '../lib/dismiss';
 
@@ -11,7 +10,7 @@ interface LandedCostModalProps {
 }
 
 export const LandedCostModal: React.FC<LandedCostModalProps> = ({ isOpen, onClose }) => {
-  const { items, updateItem, businessType, t } = useInventory();
+  const { items, updateItem, t } = useInventory();
   const [selectedId, setSelectedId] = useState<string>('');
   const [freight, setFreight] = useState<number>(0);
   const [customs, setCustoms] = useState<number>(0);

@@ -83,7 +83,13 @@ export const QuickAdjustModal: React.FC<QuickAdjustModalProps> = ({
     }
 
     const localizedReason = REASON_KEY_MAP[reason] ? t(REASON_KEY_MAP[reason]) : reason;
-    await quickAdjustStock(selectedItemId, delta, localizedReason, referenceNumber.trim() || undefined);
+    const kind =
+      adjustType === 'out' && reason === 'Sales Order Dispatch'
+        ? 'sale'
+        : adjustType === 'in' && reason === 'Stock Inbound Receipt'
+          ? 'receipt'
+          : undefined;
+    await quickAdjustStock(selectedItemId, delta, localizedReason, referenceNumber.trim() || undefined, kind);
     onClose();
   };
 

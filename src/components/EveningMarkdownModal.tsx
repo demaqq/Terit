@@ -12,7 +12,7 @@ interface EveningMarkdownModalProps {
 }
 
 export const EveningMarkdownModal: React.FC<EveningMarkdownModalProps> = ({ isOpen, onClose, targetItem }) => {
-  const { items, updateItem, businessType, t } = useInventory();
+  const { items, updateItem, t } = useInventory();
   const [selectedId, setSelectedId] = useState<string>(targetItem?.id || '');
   const [pct, setPct] = useState<number>(20);
   const [error, setError] = useState<string | null>(null);

@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useCallback, useState, useMemo, ReactNode, useEffect } from 'react';
+import React, { createContext, useContext, useCallback, useState, useMemo, ReactNode } from 'react';
 import { CheckCircle2, AlertCircle, Info, X } from 'lucide-react';
 import { translateStatic } from '../i18n/translations';
 

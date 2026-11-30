@@ -859,7 +859,7 @@ export const InventoryView: React.FC<InventoryViewProps> = ({
       {/* Main Table Card */}
       <div className="terit-glass rounded-2xl overflow-hidden transition-colors">
         {/* Mobile Touch-Optimized Cards View (Visible on mobile screens) */}
-        <div className="sm:hidden divide-y divide-slate-100 dark:divide-slate-800">
+        <div className="lg:hidden grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 divide-slate-100 dark:divide-slate-800">
           {filteredItems.length === 0 ? (
             <div className="py-8 text-center text-slate-500 text-xs">
               {t('inv_empty_state')}
@@ -871,7 +871,7 @@ export const InventoryView: React.FC<InventoryViewProps> = ({
                 <div
                   key={item.id}
                   onClick={() => onViewItemDetails(item)}
-                  className="p-4 space-y-3 active:bg-slate-50 dark:active:bg-slate-800/60 transition-colors"
+                  className="p-4 space-y-3 active:bg-slate-50 dark:active:bg-slate-800/60 transition-colors sm:border-b sm:odd:border-r border-slate-900/10 dark:border-white/10"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="space-y-0.5">
@@ -992,10 +992,10 @@ export const InventoryView: React.FC<InventoryViewProps> = ({
         </div>
 
         {/* Desktop Data Table (Hidden on Mobile) */}
-        <div className="hidden sm:block overflow-x-auto">
+        <div className="hidden lg:block overflow-x-auto">
           <table className="w-full text-left border-collapse text-sm">
             <thead>
-              <tr className="bg-slate-50 dark:bg-slate-950/60 border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
+              <tr className="bg-slate-100/80 dark:bg-slate-950/60 border-b border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 text-[11px] uppercase tracking-wide whitespace-nowrap">
                 <th
                   onClick={() => toggleSort('name')}
                   className="py-3 px-4 font-bold cursor-pointer hover:text-slate-900 dark:hover:text-white transition-colors"
@@ -1005,8 +1005,7 @@ export const InventoryView: React.FC<InventoryViewProps> = ({
                     <ArrowUpDown className="w-3 h-3 text-slate-400" />
                   </div>
                 </th>
-                <th className="py-3 px-3 font-bold">{t('category')}</th>
-                <th className="py-3 px-3 font-bold">{t('location')}</th>
+                <th className="py-3 px-3 font-bold">{t('category')} · {t('location')}</th>
                 {businessType === 'pharmacy' && (
                   <th className="py-3 px-3 font-bold text-center">{t('inv_batch_expiry_col')}</th>
                 )}
@@ -1022,7 +1021,7 @@ export const InventoryView: React.FC<InventoryViewProps> = ({
                 <th className="py-3 px-3 font-bold text-center">{t('status')}</th>
                 <th
                   onClick={() => toggleSort('costPrice')}
-                  className="py-3 px-3 font-bold text-right cursor-pointer hover:text-slate-900 dark:hover:text-white transition-colors"
+                  className="hidden xl:table-cell py-3 px-3 font-bold text-right cursor-pointer hover:text-slate-900 dark:hover:text-white transition-colors"
                 >
                   {t('cost_price')}
                 </th>
@@ -1039,7 +1038,7 @@ export const InventoryView: React.FC<InventoryViewProps> = ({
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
               {filteredItems.length === 0 ? (
                 <tr>
-                  <td colSpan={businessType === 'pharmacy' ? 10 : 9} className="py-12 text-center text-slate-500">
+                  <td colSpan={businessType === 'pharmacy' ? 9 : 8} className="py-12 text-center text-slate-500">
                     {t('inv_empty_state')}
                   </td>
                 </tr>
@@ -1053,15 +1052,19 @@ export const InventoryView: React.FC<InventoryViewProps> = ({
                       onClick={() => onViewItemDetails(item)}
                     >
                       {/* Name & SKU */}
-                      <td className="py-3 px-4">
+                      <td className="py-3 px-4 min-w-[220px] max-w-[340px]">
                         <div className="space-y-0.5">
                           <div className="font-bold text-slate-900 dark:text-slate-200 group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">
                             {item.name}
                           </div>
-                          <div className="text-[11px] font-mono text-slate-500 dark:text-slate-400 flex items-center gap-2">
-                            <span>{item.sku}</span>
-                            <span className="text-slate-300 dark:text-slate-600">·</span>
-                            <span className="text-slate-400 dark:text-slate-500">{item.barcode}</span>
+                          <div className="text-[11px] font-mono text-slate-500 dark:text-slate-400 flex items-center gap-2 whitespace-nowrap min-w-0">
+                            <span className="truncate" title={item.sku}>{item.sku}</span>
+                            {item.barcode && (
+                              <>
+                                <span className="hidden xl:inline text-slate-300 dark:text-slate-600">·</span>
+                                <span className="hidden xl:inline text-slate-400 dark:text-slate-500 truncate">{item.barcode}</span>
+                              </>
+                            )}
                           </div>
                           {(item.color || item.size || item.specs) && (
                             <div className="flex flex-wrap items-center gap-1 pt-0.5">
@@ -1086,14 +1089,15 @@ export const InventoryView: React.FC<InventoryViewProps> = ({
                       </td>
 
                       {/* Category */}
-                      <td className="py-3 px-3 text-slate-700 dark:text-slate-300">
+                      <td className="py-3 px-3 text-slate-700 dark:text-slate-300 min-w-[110px]">
                         <span className="text-xs">{item.category}</span>
+                        {item.location && (
+                          <span className="block text-[11px] text-slate-500 dark:text-slate-400 truncate max-w-[160px]" title={item.location}>
+                            {item.location}
+                          </span>
+                        )}
                       </td>
 
-                      {/* Location */}
-                      <td className="py-3 px-3 text-slate-600 dark:text-slate-400">
-                        <span className="text-[11px] truncate block max-w-[140px]">{item.location}</span>
-                      </td>
 
                       {/* Batch & Expiry (Pharmacy specialty) */}
                       {businessType === 'pharmacy' && (
@@ -1133,7 +1137,7 @@ export const InventoryView: React.FC<InventoryViewProps> = ({
                             <Plus className="w-3 h-3" />
                           </button>
                         </div>
-                        <div className="text-[10px] text-slate-500 font-mono text-right mt-0.5">
+                        <div className="text-[10px] text-slate-500 font-mono text-right mt-0.5 whitespace-nowrap">
                           {t('min_alert')}: {item.minStockAlert} {item.unitOfMeasure}
                         </div>
                       </td>
@@ -1141,19 +1145,19 @@ export const InventoryView: React.FC<InventoryViewProps> = ({
                       {/* Status */}
                       <td className="py-3 px-3 text-center">
                         {item.status === 'in_stock' && (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+                          <span className="inline-flex items-center gap-1 whitespace-nowrap px-2 py-0.5 rounded-full bg-emerald-500/10 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
                             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                             {t('in_stock')}
                           </span>
                         )}
                         {item.status === 'low_stock' && (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-600 dark:text-amber-400">
+                          <span className="inline-flex items-center gap-1 whitespace-nowrap px-2 py-0.5 rounded-full bg-amber-500/10 text-[11px] font-semibold text-amber-700 dark:text-amber-400">
                             <span className="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
                             {t('low_stock')}
                           </span>
                         )}
                         {item.status === 'out_of_stock' && (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-rose-600 dark:text-rose-400">
+                          <span className="inline-flex items-center gap-1 whitespace-nowrap px-2 py-0.5 rounded-full bg-rose-500/10 text-[11px] font-semibold text-rose-700 dark:text-rose-400">
                             <span className="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
                             {t('out_of_stock')}
                           </span>
@@ -1161,15 +1165,15 @@ export const InventoryView: React.FC<InventoryViewProps> = ({
                       </td>
 
                       {/* Cost */}
-                      <td className="py-3 px-3 text-right font-mono text-slate-600 dark:text-slate-400 tabular-nums">
+                      <td className="hidden xl:table-cell py-3 px-3 text-right font-mono text-slate-600 dark:text-slate-400 tabular-nums whitespace-nowrap">
                         {fmt(t('barcode_etb'), [item.costPrice.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })])}</td>
 
                       {/* Retail Price */}
-                      <td className="py-3 px-3 text-right font-mono font-bold text-slate-900 dark:text-slate-200 tabular-nums">
+                      <td className="py-3 px-3 text-right font-mono font-bold text-slate-900 dark:text-slate-200 tabular-nums whitespace-nowrap">
                         {fmt(t('barcode_etb'), [item.unitPrice.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })])}</td>
 
                       {/* Total Valuation */}
-                      <td className="py-3 px-3 text-right font-mono font-extrabold text-amber-600 dark:text-amber-400 tabular-nums">
+                      <td className="py-3 px-3 text-right font-mono font-extrabold text-amber-700 dark:text-amber-400 tabular-nums whitespace-nowrap">
                         {fmt(t('barcode_etb'), [itemValuation.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })])}</td>
 
                       {/* Actions */}

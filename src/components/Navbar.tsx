@@ -8,15 +8,9 @@ import {
   Sun,
   Moon,
   ChevronDown,
-  TrendingUp,
-  CreditCard,
-  Users,
   Bell,
   User,
-  Receipt,
-  Package,
-  Truck,
-  Target,
+  Smartphone,
 } from 'lucide-react';
 import { useInventory } from '../context/InventoryContext';
 import { PRIMARY_NAV, SECONDARY_NAV } from '../navigation';
@@ -41,7 +35,6 @@ interface NavbarProps {
 export const Navbar: React.FC<NavbarProps> = ({
   activeTab,
   setActiveTab,
-  setIsChatOpen,
   setIsPricingOpen,
   onOpenOnboarding,
   onOpenAlerts,
@@ -317,6 +310,19 @@ export const Navbar: React.FC<NavbarProps> = ({
                     <Crown className="w-4 h-4 text-amber-500" />
                     <span>{tierLabel} · {t('manage_plan_btn')}</span>
                   </button>
+                  {onOpenSyncGuide && (
+                    <button
+                      onClick={() => {
+                        setIsProfileMenuOpen(false);
+                        onOpenSyncGuide();
+                      }}
+                      role="menuitem"
+                      className="w-full flex items-center gap-2.5 px-3.5 py-2.5 text-left text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                    >
+                      <Smartphone className="w-4 h-4 text-emerald-600" />
+                      {t('android_sync_label')}
+                    </button>
+                  )}
                   <div className="border-t border-slate-100 dark:border-slate-800" />
                   {user ? (
                     <button

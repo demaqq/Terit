@@ -141,9 +141,9 @@ export const PODetailsModal: React.FC<PODetailsModalProps> = ({
                         {line.quantity}
                       </td>
                       <td className="py-2 px-3 text-right font-mono text-slate-600 dark:text-slate-400">
-                        {fmt(t('barcode_etb'), [line.unitCost.toFixed(2)])}</td>
+                        {fmt(t('barcode_etb'), [line.unitCost.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })])}</td>
                       <td className="py-2 px-3 text-right font-mono font-bold text-amber-600 dark:text-amber-400">
-                        {fmt(t('barcode_etb'), [line.totalCost.toFixed(2)])}</td>
+                        {fmt(t('barcode_etb'), [line.totalCost.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })])}</td>
                     </tr>
                   ))}
                 </tbody>

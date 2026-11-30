@@ -92,6 +92,9 @@ export const getBusinessTypeForPlan = (plan: PlanTier): BusinessType => {
   }
 };
 
+/** 'sale': goods sold to a customer. 'receipt': goods received into stock. Anything else is an adjustment. */
+export type StockMoveKind = 'sale' | 'receipt';
+
 interface InventoryContextType {
   user: User | null;
   authLoading: boolean;
@@ -143,8 +146,9 @@ interface InventoryContextType {
   recordSale: (itemId: string, locationId: string, quantity: number, unitPrice: number, reason?: string, referenceId?: string) => Promise<boolean>;
   recordPurchaseReceipt: (itemId: string, locationId: string, quantity: number, unitCost: number, reason?: string, referenceId?: string, poId?: string) => Promise<boolean>;
   transferStock: (itemId: string, sourceLocationId: string, targetLocationId: string, quantity: number, reason?: string) => Promise<boolean>;
-  adjustStock: (itemId: string, locationId: string, delta: number, reason: string, referenceNumber?: string) => Promise<boolean>;
-  quickAdjustStock: (id: string, delta: number, reason: string, referenceNumber?: string) => Promise<boolean>;
+  adjustStock: (itemId: string, locationId: string, delta: number, reason: string, referenceNumber?: string, kind?: StockMoveKind) => Promise<boolean>;
+  /** kind 'sale' records the reduction as a sale (counted in reports); otherwise it is an adjustment. */
+  quickAdjustStock: (id: string, delta: number, reason: string, referenceNumber?: string, kind?: StockMoveKind) => Promise<boolean>;
   // Bundle actions
   assembleBundle: (bundleItemId: string, locationId: string, quantity: number) => Promise<boolean>;
   disassembleBundle: (bundleItemId: string, locationId: string, quantity: number) => Promise<boolean>;
@@ -1205,7 +1209,7 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
           unitCost: item.costPrice,
           totalCost: item.quantity * item.costPrice,
           referenceType: 'initial',
-          reason: 'Opening stock balance',
+          reason: t('lr_opening_balance'),
         });
       } else {
         baselinedItemsRef.current.add(entryData.itemId);
@@ -1334,7 +1338,7 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         unitCost: newItem.costPrice,
         totalCost: newItem.quantity * newItem.costPrice,
         referenceType: 'initial',
-        reason: 'Initial item creation',
+        reason: t('lr_initial_item'),
       });
     }
 
@@ -1445,20 +1449,21 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     id: string,
     delta: number,
     reason: string,
-    referenceNumber?: string
+    referenceNumber?: string,
+    kind?: StockMoveKind
   ): Promise<boolean> => {
     const item = items.find((i) => i.id === id);
     if (!item) return false;
     const defaultLoc = locations.find((l) => l.isDefault);
     const locId = item.locationId || defaultLoc?.id || 'loc-default';
-    return adjustStock(item.id, locId, delta, reason, referenceNumber);
+    return adjustStock(item.id, locId, delta, reason, referenceNumber, kind);
   };
 
   const recordSale = async (
     itemId: string,
     locationId: string,
     quantity: number,
-    unitPrice: number,
+    _unitPrice: number,
     reason?: string,
     referenceId?: string
   ): Promise<boolean> => {
@@ -1480,7 +1485,7 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         itemId,
         itemName: item.name,
         sku: item.sku,
-        type: 'outbound',
+        type: 'sale',
         quantity,
         sourceLocationId: locationId,
         sourceLocationName: locations.find((l) => l.id === locationId)?.name || locationId,
@@ -1490,7 +1495,7 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         totalCost: item.costPrice * quantity,
         referenceType: 'sale',
         referenceId,
-        reason: reason || `Sale: ${item.name}`,
+        reason: reason || fmt(t('lr_sale'), [item.name]),
       });
     }
     return true;
@@ -1522,7 +1527,7 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       totalCost: quantity * unitCost,
       referenceType: poId ? 'purchase_order' : 'initial',
       referenceId: poId || referenceId,
-      reason: reason || `Purchase receipt: ${item.name}`,
+      reason: reason || fmt(t('lr_purchase'), [item.name]),
     });
     return true;
   };
@@ -1560,7 +1565,7 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       unitCost: item.costPrice,
       totalCost: quantity * item.costPrice,
       referenceType: 'transfer',
-      reason: reason || `Transfer from ${sourceLoc?.name} to ${targetLoc?.name}`,
+      reason: reason || fmt(t('lr_transfer'), [sourceLoc?.name || '', targetLoc?.name || '']),
     });
     return true;
   };
@@ -1570,7 +1575,8 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     locationId: string,
     delta: number,
     reason: string,
-    referenceNumber?: string
+    referenceNumber?: string,
+    kind?: StockMoveKind
   ): Promise<boolean> => {
     const item = items.find((i) => i.id === itemId);
     if (!item) return false;
@@ -1581,7 +1587,9 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       itemId,
       itemName: item.name,
       sku: item.sku,
-      type: delta >= 0 ? 'inbound' : 'outbound',
+      // Sales are tagged as sales so reports count revenue; other reductions (write-offs,
+      // count corrections, internal use) are adjustments and are not counted as sales.
+      type: delta < 0 ? (kind === 'sale' ? 'sale' : 'adjustment') : kind === 'receipt' ? 'inbound' : 'adjustment',
       quantity: Math.abs(delta),
       sourceLocationId: delta < 0 ? locationId : undefined,
       sourceLocationName: delta < 0 ? locations.find((l) => l.id === locationId)?.name : undefined,
@@ -1589,7 +1597,7 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       destinationLocationName: delta > 0 ? locations.find((l) => l.id === locationId)?.name : undefined,
       unitCost: item.costPrice,
       totalCost: Math.abs(delta) * item.costPrice,
-      referenceType: 'stock_adjustment',
+      referenceType: kind === 'sale' && delta < 0 ? 'sale' : 'stock_adjustment',
       referenceId: referenceNumber,
       reason,
     });
@@ -1641,7 +1649,7 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         totalCost: (bundleItem.costPrice / bundleItem.bundleComponents.length) * comp.quantity * quantity,
         referenceType: 'bundle_assembly',
         referenceId: bundleItemId,
-        reason: `Bundle assembly: ${bundleItem.name}`,
+        reason: fmt(t('lr_bundle_assembly'), [bundleItem.name]),
       });
     }
 
@@ -1660,7 +1668,7 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       totalCost: bundleItem.costPrice * quantity,
       referenceType: 'bundle_assembly',
       referenceId: bundleItemId,
-      reason: `Bundle assembly: ${bundleItem.name}`,
+      reason: fmt(t('lr_bundle_assembly'), [bundleItem.name]),
     });
 
     return true;
@@ -1691,7 +1699,7 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       totalCost: bundleItem.costPrice * quantity,
       referenceType: 'bundle_disassembly',
       referenceId: bundleItemId,
-      reason: `Bundle disassembly: ${bundleItem.name}`,
+      reason: fmt(t('lr_bundle_disassembly'), [bundleItem.name]),
     });
 
     // Add components
@@ -1710,7 +1718,7 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         totalCost: (bundleItem.costPrice / (bundleItem.bundleComponents?.length || 1)) * comp.quantity * quantity,
         referenceType: 'bundle_disassembly',
         referenceId: bundleItemId,
-        reason: `Bundle disassembly: ${bundleItem.name}`,
+        reason: fmt(t('lr_bundle_disassembly'), [bundleItem.name]),
       });
     }
 
