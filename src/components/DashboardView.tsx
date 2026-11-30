@@ -238,6 +238,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         onOpenCreatePO={onOpenCreatePO}
         onOpenQuickAdjust={onOpenQuickAdjust}
         onOpenBarcode={onOpenBarcode}
+        onNavigate={onNavigate}
       />
 
       {/* Main Grid: Left Urgent Stock / Right Live Feed */}

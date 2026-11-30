@@ -2,12 +2,12 @@ import React, { useMemo } from 'react';
 import { AlertTriangle } from 'lucide-react';
 import { useInventory } from '../../context/InventoryContext';
 import type { InventoryItem } from '../../types/inventory';
-import { isSaleEntry } from '../../lib/ledger';
+import { isSaleEntry, ledgerDirection } from '../../lib/ledger';
 import { roundToPack } from '../../data/businessProfiles';
 import { fmt } from '../../i18n/fmt';
 
-type SizeStatus = 'out' | 'low' | 'over' | 'slow' | 'ok';
-const RANK: Record<SizeStatus, number> = { out: 0, low: 1, over: 2, slow: 3, ok: 4 };
+type SizeStatus = 'out' | 'low' | 'ordered' | 'over' | 'slow' | 'ok';
+const RANK: Record<SizeStatus, number> = { out: 0, low: 1, ordered: 2, over: 3, slow: 4, ok: 5 };
 const DAY = 86_400_000;
 
 interface SizeRow {
@@ -17,6 +17,9 @@ interface SizeRow {
   sold30: number;
   daysCover: number | null;
   suggestedOrder: number;
+  onOrder: number;
+  arrives?: string;
+  poNumber?: string;
 }
 
 /**
@@ -28,18 +31,39 @@ export const ShopSizeRun: React.FC<{
   onReorder: (supplierId?: string, itemId?: string) => void;
   onAdjust: (itemId: string) => void;
   onMarkdown: () => void;
-}> = ({ onReorder, onAdjust, onMarkdown }) => {
-  const { items, transactions, suppliers, profile, t } = useInventory();
+  /** Opens the Purchase Orders screen (to send or receive an order). */
+  onViewOrders?: () => void;
+}> = ({ onReorder, onAdjust, onMarkdown, onViewOrders }) => {
+  const { items, transactions, suppliers, purchaseOrders, profile, t } = useInventory();
 
   const groups = useMemo(() => {
     const now = Date.now();
     const sold = new Map<string, number>();
     const lastSale = new Map<string, number>();
+    const lastIn = new Map<string, number>();
     for (const tx of transactions) {
+      if (ledgerDirection(tx) === 'in') {
+        const t0 = new Date(tx.createdAt).getTime();
+        lastIn.set(tx.itemId, Math.max(lastIn.get(tx.itemId) || 0, t0));
+      }
       if (!isSaleEntry(tx)) continue;
       const at = new Date(tx.createdAt).getTime();
       if (now - at <= 30 * DAY) sold.set(tx.itemId, (sold.get(tx.itemId) || 0) + Math.abs(tx.quantity));
       lastSale.set(tx.itemId, Math.max(lastSale.get(tx.itemId) || 0, at));
+    }
+    // Ordered (sent or draft) but not yet received.
+    const open = new Map<string, { qty: number; arrives?: string; poNumber?: string }>();
+    for (const po of purchaseOrders) {
+      if (po.status !== 'ordered' && po.status !== 'draft') continue;
+      for (const line of po.items || []) {
+        const cur = open.get(line.itemId) || { qty: 0 };
+        cur.qty += Number(line.quantity) || 0;
+        if (!cur.arrives || (po.expectedDate && po.expectedDate < cur.arrives)) {
+          cur.arrives = po.expectedDate;
+          cur.poNumber = po.poNumber;
+        }
+        open.set(line.itemId, cur);
+      }
     }
     const map = new Map<string, { title: string; rows: SizeRow[] }>();
     for (const item of items) {
@@ -56,7 +80,8 @@ export const ShopSizeRun: React.FC<{
       const lead = suppliers.find((s) => s.id === item.supplierId)?.leadTimeDays || profile.reorder.defaultLeadTimeDays;
       const targetDays = lead + profile.reorder.coverDays;
       const daysCover = perDay > 0 ? Math.round(item.quantity / perDay) : null;
-      const noRecentSale = now - (lastSale.get(item.id) || 0) > 30 * DAY;
+      // Slow = stock has sat unsold for 30 days, counted from the last sale or delivery.
+      const noRecentSale = now - Math.max(lastSale.get(item.id) || 0, lastIn.get(item.id) || 0) > 30 * DAY;
 
       let status: SizeStatus = 'ok';
       if (item.quantity <= 0) status = 'out';
@@ -66,10 +91,15 @@ export const ShopSizeRun: React.FC<{
 
       // Enough for lead time + cover days (or twice the alert level without sales), minus what is on hand.
       const need = perDay > 0 ? perDay * targetDays * (1 + profile.reorder.safetyFactor) : item.minStockAlert * 2;
-      const suggestedOrder = roundToPack(Math.max(1, Math.ceil(need - Math.max(0, item.quantity))), item.packSize, profile);
+      const pending = open.get(item.id);
+      const onOrder = pending?.qty || 0;
+      const shortfall = Math.ceil(need - Math.max(0, item.quantity) - onOrder);
+      const suggestedOrder = roundToPack(Math.max(1, shortfall), item.packSize, profile);
+      // A shortage that an open order already covers is "on order", not something to reorder again.
+      if ((status === 'out' || status === 'low') && onOrder > 0 && shortfall <= 0) status = 'ordered';
 
       const g = map.get(key) || { title: color ? `${base} · ${color}` : base, rows: [] };
-      g.rows.push({ item, size, status, sold30, daysCover, suggestedOrder });
+      g.rows.push({ item, size, status, sold30, daysCover, suggestedOrder, onOrder, arrives: pending?.arrives, poNumber: pending?.poNumber });
       map.set(key, g);
     }
     return Array.from(map.values())
@@ -80,14 +110,20 @@ export const ShopSizeRun: React.FC<{
         return { ...g, worst, brokenSizes };
       })
       .sort((a, b) => RANK[a.worst.status] - RANK[b.worst.status]);
-  }, [items, transactions, suppliers, profile]);
+  }, [items, transactions, suppliers, purchaseOrders, profile]);
 
   const statusText = (r: SizeRow) => {
     switch (r.status) {
       case 'out':
         return t('sr_out');
       case 'low':
-        return fmt(t('sr_low'), [r.suggestedOrder, r.item.unitOfMeasure]);
+        return r.onOrder > 0
+          ? fmt(t('sr_low_more'), [r.onOrder, r.suggestedOrder, r.item.unitOfMeasure])
+          : fmt(t('sr_low'), [r.suggestedOrder, r.item.unitOfMeasure]);
+      case 'ordered':
+        return r.arrives
+          ? fmt(t('sr_on_order_eta'), [r.onOrder, r.item.unitOfMeasure, r.arrives])
+          : fmt(t('sr_on_order'), [r.onOrder, r.item.unitOfMeasure]);
       case 'over':
         return fmt(t('sr_over'), [r.daysCover]);
       case 'slow':
@@ -98,6 +134,7 @@ export const ShopSizeRun: React.FC<{
   };
   const tone: Record<SizeStatus, { card: string; text: string; chip: string }> = {
     out: { card: 'border-rose-300 dark:border-rose-800', text: 'text-rose-700 dark:text-rose-400', chip: 'bg-rose-500/12 text-rose-700 dark:text-rose-300 border-rose-500/30' },
+    ordered: { card: 'border-sky-300 dark:border-sky-800', text: 'text-sky-700 dark:text-sky-400', chip: 'bg-sky-500/10 text-sky-800 dark:text-sky-300 border-sky-500/25' },
     low: { card: 'border-rose-300 dark:border-rose-800', text: 'text-rose-700 dark:text-rose-400', chip: 'bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/25' },
     over: { card: 'border-amber-300 dark:border-amber-800', text: 'text-amber-800 dark:text-amber-400', chip: 'bg-amber-500/12 text-amber-800 dark:text-amber-300 border-amber-500/30' },
     slow: { card: 'border-amber-300 dark:border-amber-800', text: 'text-amber-800 dark:text-amber-400', chip: 'bg-amber-500/12 text-amber-800 dark:text-amber-300 border-amber-500/30' },
@@ -115,7 +152,11 @@ export const ShopSizeRun: React.FC<{
         const action =
           w.status === 'out' || w.status === 'low'
             ? { label: t('nav_reorder'), run: () => onReorder(w.item.supplierId, w.item.id) }
-            : w.status === 'over' || w.status === 'slow'
+            : w.status === 'ordered'
+              ? onViewOrders
+                ? { label: fmt(t('sr_view_order'), [w.poNumber || '']), run: onViewOrders }
+                : { label: t('industry_tools_adjust'), run: () => onAdjust(w.item.id) }
+              : w.status === 'over' || w.status === 'slow'
               ? { label: t('sr_markdown_btn'), run: onMarkdown }
               : { label: t('industry_tools_adjust'), run: () => onAdjust(w.item.id) };
         return (

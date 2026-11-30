@@ -1403,6 +1403,10 @@ const dict: Record<string, string> = {
   "sr_markdown_btn": "Gatii hir'isi",
   "sr_sizes": "Hamma {0}",
   "sr_sold_30": "Guyyoota 30 darban keessa {0} gurgurame",
+  "sr_on_order": "Ajajameera: {0} {1}",
+  "sr_on_order_eta": "Ajajameera: {0} {1} · ni ga'a {2}",
+  "sr_low_more": "Gadi aanaa — {0} ajajameera, {1} {2} dabalataa ajajaa",
+  "sr_view_order": "Ajaja {0} ilaali",
 };
 
 export default dict;

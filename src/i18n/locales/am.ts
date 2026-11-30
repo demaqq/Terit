@@ -1403,6 +1403,10 @@ const dict: Record<string, string> = {
   "sr_markdown_btn": "ቅናሽ አድርግ",
   "sr_sizes": "{0} መጠኖች",
   "sr_sold_30": "ባለፉት 30 ቀናት {0} ተሽጧል",
+  "sr_on_order": "ታዟል፦ {0} {1}",
+  "sr_on_order_eta": "ታዟል፦ {0} {1} · የሚደርስበት {2}",
+  "sr_low_more": "ዝቅተኛ — {0} ታዟል፣ ተጨማሪ {1} {2} ይዘዙ",
+  "sr_view_order": "ትዕዛዝ {0} ይመልከቱ",
 };
 
 export default dict;

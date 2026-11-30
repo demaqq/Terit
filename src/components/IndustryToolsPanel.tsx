@@ -39,12 +39,15 @@ interface IndustryToolsPanelProps {
   onOpenCreatePO: (supplierId?: string, itemId?: string) => void;
   onOpenQuickAdjust: (itemId?: string) => void;
   onOpenBarcode: (item: InventoryItem) => void;
+  /** Switch to another screen (e.g. Purchase Orders). */
+  onNavigate?: (tab: string) => void;
 }
 
 export const IndustryToolsPanel: React.FC<IndustryToolsPanelProps> = ({
   onOpenCreatePO,
   onOpenQuickAdjust,
   onOpenBarcode,
+  onNavigate,
 }) => {
   const {
     items,
@@ -1311,6 +1314,7 @@ export const IndustryToolsPanel: React.FC<IndustryToolsPanelProps> = ({
                 onReorder={onOpenCreatePO}
                 onAdjust={(id) => onOpenQuickAdjust(id)}
                 onMarkdown={() => setActiveShopTab('markdown')}
+                onViewOrders={onNavigate ? () => onNavigate('procurement') : undefined}
               />
             </div>
           )}

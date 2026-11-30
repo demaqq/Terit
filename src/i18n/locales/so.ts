@@ -1403,6 +1403,10 @@ const dict: Record<string, string> = {
   "sr_markdown_btn": "Qiimo dhimis",
   "sr_sizes": "{0} cabbir",
   "sr_sold_30": "{0} ayaa la iibiyay 30-kii maalmood ee la soo dhaafay",
+  "sr_on_order": "La dalbay: {0} {1}",
+  "sr_on_order_eta": "La dalbay: {0} {1} · wuxuu imanayaa {2}",
+  "sr_low_more": "Hooseeya — {0} la dalbay, dalbo {1} {2} oo kale",
+  "sr_view_order": "Eeg dalabka {0}",
 };
 
 export default dict;

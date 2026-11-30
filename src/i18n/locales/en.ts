@@ -1403,6 +1403,10 @@ const dict: Record<string, string> = {
   "sr_markdown_btn": "Mark down",
   "sr_sizes": "{0} sizes",
   "sr_sold_30": "{0} sold in the last 30 days",
+  "sr_on_order": "On order: {0} {1}",
+  "sr_on_order_eta": "On order: {0} {1} · arrives {2}",
+  "sr_low_more": "Low — {0} on order, order {1} {2} more",
+  "sr_view_order": "View order {0}",
 };
 
 export default dict;

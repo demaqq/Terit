@@ -1735,6 +1735,14 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     const windowDays = 90;
     const windowStart = nowMs - windowDays * 24 * 60 * 60 * 1000;
 
+    // Units already ordered (sent or draft) but not yet received: they count toward the
+    // stock position so the same shortage is not ordered twice.
+    const onOrderByItem = new Map<string, number>();
+    for (const po of purchaseOrders) {
+      if (po.status !== 'ordered' && po.status !== 'draft') continue;
+      for (const line of po.items || []) onOrderByItem.set(line.itemId, (onOrderByItem.get(line.itemId) || 0) + (Number(line.quantity) || 0));
+    }
+
     for (const item of items) {
       if (item.isBundle) continue;
 
@@ -1767,15 +1775,17 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       const safetyStock = leadTimeDemand * profile.reorder.safetyFactor;
       const reorderPoint = Math.max(leadTimeDemand + safetyStock, minAlert);
 
-      if (qtyOnHand > reorderPoint) continue;
-      if (reorderPoint <= 0 && qtyOnHand > 0) continue;
+      const onOrder = onOrderByItem.get(item.id) || 0;
+      const position = qtyOnHand + onOrder;
+      if (position > reorderPoint) continue;
+      if (reorderPoint <= 0 && position > 0) continue;
 
       // Order up to: lead-time demand + safety + the business's cover period (e.g. 7 days for
       // a minimarket, 45 for a warehouse), or twice the minimum level when there is no sales
       // history; then round up to whole packs where the business buys by the carton/pallet.
       const coverDemand = avgDailyVelocity * profile.reorder.coverDays;
       const targetLevel = Math.max(Math.ceil(leadTimeDemand + safetyStock + coverDemand), minAlert * 2, 1);
-      const recommendedQty = roundToPack(Math.max(targetLevel - qtyOnHand, 1), item.packSize, profile);
+      const recommendedQty = roundToPack(Math.max(targetLevel - position, 1), item.packSize, profile);
       const urgency: ReorderRecommendation['urgency'] =
         qtyOnHand <= 0 ? 'critical' : qtyOnHand <= reorderPoint * 0.5 ? 'high' : qtyOnHand <= reorderPoint * 0.8 ? 'medium' : 'low';
       const location = locations.find((l) => l.id === item.locationId) || defaultLoc;
@@ -1804,7 +1814,7 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
 
     const urgencyOrder = { critical: 0, high: 1, medium: 2, low: 3 };
     return recommendations.sort((a, b) => urgencyOrder[a.urgency] - urgencyOrder[b.urgency]);
-  }, [items, ledgerEntries, locations, suppliers, profile]);
+  }, [items, ledgerEntries, locations, suppliers, profile, purchaseOrders]);
 
   // --- Supplier actions ---
   const addSupplier = async (
