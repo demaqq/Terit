@@ -134,15 +134,15 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ onOpenCreatePO }) => {
   const chartMarginTall = useMemo(() => ({ top: 10, right: 10, left: -20, bottom: 20 }), []);
   const chartMargin = useMemo(() => ({ top: 10, right: 10, left: -20, bottom: 5 }), []);
 
-  const turnoverTooltipFmt = useCallback((val: any, name: any) => [`${val}x turns`, name === 'turnoverRate' ? 'Actual Turnover' : 'Industry Benchmark'], []);
-  const turnoverLegendFmt = useCallback((value: any) => (value === 'turnoverRate' ? 'Actual Turnover Rate' : 'Benchmark Target'), []);
-  const seasonalTooltipFmt = useCallback((val: any, name: any) => [`${val} units`, name === 'actualDemand' ? 'Historical / Actual' : name === 'forecastedDemand' ? 'Forecast (3-month average)' : 'Safety Stock Buffer'], []);
-  const seasonalLegendFmt = useCallback((value: any) => (value === 'actualDemand' ? 'Actual Demand' : value === 'forecastedDemand' ? 'Forecast (3-month avg)' : 'Safety Buffer'), []);
-  const velocityTooltipFmt = useCallback((val: any, name: any) => [`${val} units`, name === 'inbound' ? 'Inbound Received' : 'Outbound Sold'], []);
-  const velocityLegendFmt = useCallback((value: any) => (value === 'inbound' ? 'Inbound Receipts' : 'Outbound Dispatches'), []);
-  const valuationTooltipFmt = useCallback((val: any) => [`${Number(val || 0).toLocaleString()} ETB`, 'Valuation'], []);
-  const supermarketTooltipFmt = useCallback((val: any) => [`${val} units sold`, 'Volume'], []);
-  const storeUtilTooltipFmt = useCallback((val: any, name: any) => [name === 'capacityPct' ? `${val}%` : `${val} units`, name === 'capacityPct' ? 'Capacity used %' : 'Units in stock'], []);
+  const turnoverTooltipFmt = useCallback((val: any, name: any) => [fmt(safeT('rp_turns_value'), [val]), name === 'turnoverRate' ? safeT('rp_actual_turnover') : safeT('rp_target_turnover')], [safeT]);
+  const turnoverLegendFmt = useCallback((value: any) => (value === 'turnoverRate' ? safeT('rp_actual_turnover') : safeT('rp_target_turnover')), [safeT]);
+  const seasonalTooltipFmt = useCallback((val: any, name: any) => [fmt(safeT('rp_units_value'), [val]), name === 'actualDemand' ? safeT('rp_units_sold') : name === 'forecastedDemand' ? safeT('rp_forecast') : safeT('rp_safety_buffer')], [safeT]);
+  const seasonalLegendFmt = useCallback((value: any) => (value === 'actualDemand' ? safeT('rp_units_sold') : value === 'forecastedDemand' ? safeT('rp_forecast') : safeT('rp_safety_buffer')), [safeT]);
+  const velocityTooltipFmt = useCallback((val: any, name: any) => [fmt(safeT('rp_units_value'), [val]), name === 'inbound' ? safeT('rp_units_received') : safeT('rp_units_out')], [safeT]);
+  const velocityLegendFmt = useCallback((value: any) => (value === 'inbound' ? safeT('rp_units_received') : safeT('rp_units_out')), [safeT]);
+  const valuationTooltipFmt = useCallback((val: any) => [`${Number(val || 0).toLocaleString()} ETB`, safeT('rp_stock_value')], [safeT]);
+  const supermarketTooltipFmt = useCallback((val: any) => [fmt(safeT('rp_units_sold_value'), [val]), safeT('rp_volume')], [safeT]);
+  const storeUtilTooltipFmt = useCallback((val: any, name: any) => [name === 'capacityPct' ? `${val}%` : fmt(safeT('rp_units_value'), [val]), name === 'capacityPct' ? safeT('rp_capacity_used') : safeT('rp_units_in_stock')], [safeT]);
 
 
   // 1. Turnover by category, from sales in the selected period
@@ -165,8 +165,8 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ onOpenCreatePO }) => {
     });
     return data.length > 0
       ? data
-      : [{ category: 'No Data', fullCategory: 'No Data', turnoverRate: 0, benchmark: 0, daysSales: 0 }];
-  }, [safeItems, salesStats, periodDays, targetTurns]);
+      : [{ category: safeT('rp_no_data'), fullCategory: safeT('rp_no_data'), turnoverRate: 0, benchmark: 0, daysSales: 0 }];
+  }, [safeItems, salesStats, periodDays, targetTurns, safeT]);
 
   // Month buckets ending with the current month.
   const monthBuckets = (count: number) => {
@@ -237,18 +237,18 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ onOpenCreatePO }) => {
       value: Math.round(value),
     }));
     const total = data.reduce((sum, d) => sum + d.value, 0);
-    return data.length > 0 && total > 0 ? data : [{ name: 'No Data', value: 1 }];
-  }, [safeItems]);
+    return data.length > 0 && total > 0 ? data : [{ name: safeT('rp_no_data'), value: 1 }];
+  }, [safeItems, safeT]);
 
   // 5. Industry-Specific Deep Analytics
   const pharmacyExpiryTiers = useMemo(() => {
     const nowMs = Date.now();
     const tiers = [
-      { tier: '< 30 Days (Critical)', count: 0, atRiskVal: 0, color: '#ef4444' },
-      { tier: '31–60 Days (Warning)', count: 0, atRiskVal: 0, color: '#f59e0b' },
-      { tier: '61–90 Days (Attention)', count: 0, atRiskVal: 0, color: '#3b82f6' },
-      { tier: '91–180 Days (Safe)', count: 0, atRiskVal: 0, color: '#10b981' },
-      { tier: '> 180 Days (Long-term)', count: 0, atRiskVal: 0, color: '#8b5cf6' },
+      { tier: safeT('rp_exp_30'), count: 0, atRiskVal: 0, color: '#ef4444' },
+      { tier: safeT('rp_exp_60'), count: 0, atRiskVal: 0, color: '#f59e0b' },
+      { tier: safeT('rp_exp_90'), count: 0, atRiskVal: 0, color: '#3b82f6' },
+      { tier: safeT('rp_exp_180'), count: 0, atRiskVal: 0, color: '#10b981' },
+      { tier: safeT('rp_exp_long'), count: 0, atRiskVal: 0, color: '#8b5cf6' },
     ];
     safeItems.forEach((item) => {
       if (!item?.expiryDate) return;
@@ -272,7 +272,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ onOpenCreatePO }) => {
       }
     });
     return tiers;
-  }, [safeItems]);
+  }, [safeItems, safeT]);
 
   const supermarketDayDemand = useMemo(() => {
     const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -347,11 +347,11 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ onOpenCreatePO }) => {
 
   const minimarketPeakHours = useMemo(() => {
     const slots = [
-      { slot: '06:00 - 09:00 (Breakfast)', range: [6, 9], count: 0, topItems: {} as Record<string, number> },
-      { slot: '09:00 - 12:00 (Morning)', range: [9, 12], count: 0, topItems: {} as Record<string, number> },
-      { slot: '12:00 - 14:00 (Lunch)', range: [12, 14], count: 0, topItems: {} as Record<string, number> },
-      { slot: '14:00 - 17:00 (Afternoon)', range: [14, 17], count: 0, topItems: {} as Record<string, number> },
-      { slot: '17:00 - 21:00 (Evening Rush)', range: [17, 21], count: 0, topItems: {} as Record<string, number> },
+      { slot: safeT('rp_slot_breakfast'), range: [6, 9], count: 0, topItems: {} as Record<string, number> },
+      { slot: safeT('rp_slot_morning'), range: [9, 12], count: 0, topItems: {} as Record<string, number> },
+      { slot: safeT('rp_slot_lunch'), range: [12, 14], count: 0, topItems: {} as Record<string, number> },
+      { slot: safeT('rp_slot_afternoon'), range: [14, 17], count: 0, topItems: {} as Record<string, number> },
+      { slot: safeT('rp_slot_evening'), range: [17, 21], count: 0, topItems: {} as Record<string, number> },
     ];
     safeTransactions.forEach((tx: any) => {
       const d = tx?.createdAt ? new Date(tx.createdAt) : null;
@@ -727,7 +727,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ onOpenCreatePO }) => {
                   <div className="text-xl font-black font-mono tabular-nums" style={{ color: tier.color }}>
                     {fmt(t('barcode_etb'), [tier.atRiskVal.toLocaleString()])}</div>
                   <div className="text-[11px] text-slate-600 dark:text-slate-400 font-mono">
-                    {fmt(t('reports_affected'), [tier.count, tier.count === 1 ? 'batch' : 'batches'])}</div>
+                    {fmt(t('reports_affected'), [tier.count, tier.count === 1 ? t('rp_batch_one') : t('rp_batch_many')])}</div>
                 </div>
               ))}
             </div>

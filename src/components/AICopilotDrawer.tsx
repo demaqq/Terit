@@ -443,9 +443,9 @@ Ask me in **English**, **አማርኛ**, **Afaan Oromoo**, **ትግርኛ**, or 
     } catch (err: any) {
       console.error('Chat error:', err);
       const claudeHint: Record<string, string> = {
-        not_granted: 'Claude access was not allowed for this page.',
-        rate_limited: 'Too many requests right now. Try again in a minute.',
-        sampling_disabled: 'Claude is not available for this account.',
+        not_granted: t('copilot_err_not_granted'),
+        rate_limited: t('copilot_err_rate_limited'),
+        sampling_disabled: t('copilot_err_unavailable'),
       };
       const detail = (err?.code && claudeHint[err.code]) || err?.message;
       const errorReply: ChatMessage = {

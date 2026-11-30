@@ -214,7 +214,7 @@ export const IndustryToolsPanel: React.FC<IndustryToolsPanelProps> = ({
       await quickAdjustStock(
         cementItem.id,
         -dispatchCementQty,
-        `Site Dispatch: ${siteLabel}${plateSuffix}`,
+        fmt(t('it_site_dispatch'), [`${siteLabel}${plateSuffix}`]),
         `PASS-${Math.floor(1000 + Math.random() * 9000)}`,
         'sale'
       );
@@ -224,7 +224,7 @@ export const IndustryToolsPanel: React.FC<IndustryToolsPanelProps> = ({
       await quickAdjustStock(
         blockItem.id,
         -dispatchBlockQty,
-        `Site Dispatch: ${siteLabel}${plateSuffix}`,
+        fmt(t('it_site_dispatch'), [`${siteLabel}${plateSuffix}`]),
         `PASS-${Math.floor(1000 + Math.random() * 9000)}`,
         'sale'
       );
@@ -248,12 +248,12 @@ export const IndustryToolsPanel: React.FC<IndustryToolsPanelProps> = ({
       await quickAdjustStock(
         rebarItem.id,
         -totalRebarBars,
-        `Rebar cutting list deduction (${rebarDiameter}mm x ${totalRebarBars} bars)`,
+        fmt(t('it_rebar_deduct_reason'), [rebarDiameter, totalRebarBars]),
         `REBAR-${Math.floor(1000 + Math.random() * 9000)}`,
         'sale'
       );
       setRebarDeductSuccess(
-        `Deducted ${totalRebarBars} bars (${totalRebarWeightKg} kg) of ${rebarDiameter}mm rebar from yard stock!`
+        fmt(t('it_rebar_deducted'), [totalRebarBars, totalRebarWeightKg, rebarDiameter])
       );
       setTimeout(() => setRebarDeductSuccess(null), 4000);
     } else {
@@ -326,7 +326,7 @@ export const IndustryToolsPanel: React.FC<IndustryToolsPanelProps> = ({
     const deductUnits = selectedMed.unitOfMeasure.toLowerCase().includes('box') ? boxesRequested : stripsRequested;
     if (selectedMed.quantity < deductUnits) {
       toast(
-        `Insufficient stock for ${selectedMed.name}: need ${deductUnits} ${selectedMed.unitOfMeasure}, have ${selectedMed.quantity}.`,
+        fmt(t('it_rx_insufficient'), [selectedMed.name, deductUnits, selectedMed.unitOfMeasure, selectedMed.quantity]),
         'error'
       );
       return;
@@ -339,7 +339,7 @@ export const IndustryToolsPanel: React.FC<IndustryToolsPanelProps> = ({
     );
     if (ok) {
       setDispenseNotice(
-        `Dispensed ${deductUnits} ${selectedMed.unitOfMeasure} of ${selectedMed.name} (${estimatedRxTotalETB.toLocaleString()} ETB).`
+        fmt(t('it_rx_dispensed'), [deductUnits, selectedMed.unitOfMeasure, selectedMed.name, estimatedRxTotalETB.toLocaleString()])
       );
       setTimeout(() => setDispenseNotice(null), 4000);
     }
@@ -352,11 +352,11 @@ export const IndustryToolsPanel: React.FC<IndustryToolsPanelProps> = ({
       { name: string; location: string; count: number; totalUnits: number; valueETB: number; needsRestock: boolean; firstItem?: InventoryItem }
     > = {};
     items.forEach((item) => {
-      const key = item.category || 'General Grocery';
+      const key = item.category || t('it_general_grocery');
       if (!map[key]) {
         map[key] = {
           name: key,
-          location: item.location || 'Main Floor',
+          location: item.location || t('it_main_floor'),
           count: 0,
           totalUnits: 0,
           valueETB: 0,
@@ -385,12 +385,12 @@ export const IndustryToolsPanel: React.FC<IndustryToolsPanelProps> = ({
     const success = await quickAdjustStock(
       item.id,
       -expressCheckoutQty,
-      `Express counter sale (${expressCheckoutQty}x · ${saleTotal.toLocaleString()} ETB)`,
+      fmt(t('it_express_sale_reason'), [expressCheckoutQty, saleTotal.toLocaleString()]),
       'RECEIPT-' + Math.floor(1000 + Math.random() * 9000)
     );
     if (success) {
       setExpressNotice(
-        `Sold ${expressCheckoutQty}x ${item.name} — ${saleTotal.toLocaleString()} ETB. Stock updated!`
+        fmt(t('it_express_sold'), [expressCheckoutQty, item.name, saleTotal.toLocaleString()])
       );
       setTimeout(() => setExpressNotice(null), 3500);
     }
@@ -400,7 +400,7 @@ export const IndustryToolsPanel: React.FC<IndustryToolsPanelProps> = ({
     await quickAdjustStock(
       item.id,
       delta,
-      `Daily fast replenishment (+${delta})`,
+      fmt(t('it_fast_restock_reason'), [delta]),
       'RESTOCK-' + Math.floor(1000 + Math.random() * 9000),
       'receipt'
     );
@@ -455,11 +455,11 @@ export const IndustryToolsPanel: React.FC<IndustryToolsPanelProps> = ({
       sourceLoc.id,
       destLoc.id,
       Math.max(1, transferQty),
-      `Inter-branch stock requisition (${sourceLoc.name} -> ${destLoc.name})`
+      fmt(t('it_requisition_reason'), [sourceLoc.name, destLoc.name])
     );
     if (ok) {
       setTransferNotice(
-        `Transferred ${transferQty} ${transferItem.unitOfMeasure} of ${transferItem.name} from ${sourceLoc.name} to ${destLoc.name}.`
+        fmt(t('it_transferred'), [transferQty, transferItem.unitOfMeasure, transferItem.name, sourceLoc.name, destLoc.name])
       );
       setTimeout(() => setTransferNotice(null), 4000);
     }
@@ -657,7 +657,7 @@ export const IndustryToolsPanel: React.FC<IndustryToolsPanelProps> = ({
                 <StatCard
                   title={t('industry_tools_monitored_cold_chain_skus')}
                   value={`${coldChainItems.length} SKUs`}
-                  subtitle={`${coldChainItems.reduce((s, i) => s + i.quantity, 0)} units in 2–8°C control`}
+                  subtitle={fmt(t('it_cold_units'), [coldChainItems.reduce((s, i) => s + i.quantity, 0)])}
                 />
               </div>
 
@@ -800,7 +800,7 @@ export const IndustryToolsPanel: React.FC<IndustryToolsPanelProps> = ({
               active={activeSupermarketTab === 'aisles'}
               onClick={() => setActiveSupermarketTab('aisles')}
               icon={<Grid className="w-3.5 h-3.5" />}
-              label={`Department Aisle Restock (${supermarketDepartments.length})`}
+              label={fmt(t('it_aisle_restock'), [supermarketDepartments.length])}
             />
             <TabButton
               active={activeSupermarketTab === 'shelftags'}
@@ -832,7 +832,7 @@ export const IndustryToolsPanel: React.FC<IndustryToolsPanelProps> = ({
                         <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-800 dark:text-amber-400 font-bold shrink-0">
                           {fmt(t('barcode_etb'), [item.unitPrice.toLocaleString()])}</span>
                       </div>
-                      <div className="text-[11px] text-slate-600 dark:text-slate-400">{fmt(t('industry_tools_aisle'), [item.location || 'Main Floor'])}
+                      <div className="text-[11px] text-slate-600 dark:text-slate-400">{fmt(t('industry_tools_aisle'), [item.location || t('it_main_floor')])}
                       </div>
                       <div className="text-[11px] text-slate-600 dark:text-slate-400">{t('industry_tools_current_stock')}{' '}<strong className="text-slate-900 dark:text-white">{item.quantity} {item.unitOfMeasure}</strong>
                       </div>
@@ -847,7 +847,7 @@ export const IndustryToolsPanel: React.FC<IndustryToolsPanelProps> = ({
                         onClick={() => {
                           const discounted = (item.unitPrice * 0.75).toFixed(2);
                           toast(
-                            `Evening Markdown: Promo sticker set for ${item.name} at 25% OFF (${discounted} ETB).`,
+                            fmt(t('it_markdown_done'), [item.name, discounted]),
                             'success'
                           );
                         }}
@@ -1146,7 +1146,7 @@ export const IndustryToolsPanel: React.FC<IndustryToolsPanelProps> = ({
                 <StatCard
                   title={t('industry_tools_live_depot_stock_load')}
                   value={`${totalDepotUnits.toLocaleString()} / ${totalDepotCapacity.toLocaleString()}`}
-                  subtitle={`${depotUtilizationPct.toFixed(1)}% capacity occupied across ${warehouses.length} hubs`}
+                  subtitle={fmt(t('it_capacity_hubs'), [depotUtilizationPct.toFixed(1), warehouses.length])}
                   valueColor="amber"
                 />
                 <StatCard
@@ -1158,7 +1158,7 @@ export const IndustryToolsPanel: React.FC<IndustryToolsPanelProps> = ({
                 <StatCard
                   title={t('industry_tools_pending_inbound_freight_pos')}
                   value={`${inboundOrderedPOs.length} Shipments`}
-                  subtitle={inboundOrderedPOs[0]?.expectedDate ? `Next ETA: ${inboundOrderedPOs[0].expectedDate}` : t('industry_tools_no_delayed_shipments')}
+                  subtitle={inboundOrderedPOs[0]?.expectedDate ? fmt(t('it_next_eta'), [inboundOrderedPOs[0].expectedDate]) : t('industry_tools_no_delayed_shipments')}
                   valueColor="emerald"
                 />
               </div>
@@ -1803,7 +1803,7 @@ export const IndustryToolsPanel: React.FC<IndustryToolsPanelProps> = ({
                     <button
                       type="button"
                       onClick={() => {
-                        const passContent = `CONSTRUCTION SITE DELIVERY DISPATCH PASS\nProject Site: ${dispatchSite}\nClient: ${dispatchClient}\nVehicle: ${dispatchPlate} (${dispatchTruck.toUpperCase()})\nItems Dispatched:\n- Cement: ${dispatchCementQty} Bags (50kg)\n- Blocks: ${dispatchBlockQty} Pcs (Breakage allowance +${recommendedBreakageBlocks})\nGross Weight: ${(totalPayloadWeightKg / 1000).toFixed(2)} Tons\nGate Clearance: APPROVED`;
+                        const passContent = fmt(t('it_dispatch_pass'), [dispatchSite, dispatchClient, dispatchPlate, dispatchTruck.toUpperCase(), dispatchCementQty, dispatchBlockQty, recommendedBreakageBlocks, (totalPayloadWeightKg / 1000).toFixed(2)]);
                         navigator.clipboard.writeText(passContent);
                         setCopiedPass(true);
                         setTimeout(() => setCopiedPass(false), 3000);
@@ -2098,7 +2098,7 @@ export const IndustryToolsPanel: React.FC<IndustryToolsPanelProps> = ({
                   valueColor="amber"
                 />
                 <StatCard
-                  title={`Target Retail (${landedMarginPct}% Margin)`}
+                  title={fmt(t('it_target_retail'), [landedMarginPct])}
                   value={`${Math.ceil(suggestedRetailETB).toLocaleString()} ETB`}
                   subtitle="Recommended selling price"
                   valueColor="emerald"

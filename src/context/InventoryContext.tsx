@@ -1209,7 +1209,7 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
           unitCost: item.costPrice,
           totalCost: item.quantity * item.costPrice,
           referenceType: 'initial',
-          reason: 'Opening stock balance',
+          reason: t('lr_opening_balance'),
         });
       } else {
         baselinedItemsRef.current.add(entryData.itemId);
@@ -1338,7 +1338,7 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         unitCost: newItem.costPrice,
         totalCost: newItem.quantity * newItem.costPrice,
         referenceType: 'initial',
-        reason: 'Initial item creation',
+        reason: t('lr_initial_item'),
       });
     }
 
@@ -1495,7 +1495,7 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         totalCost: item.costPrice * quantity,
         referenceType: 'sale',
         referenceId,
-        reason: reason || `Sale: ${item.name}`,
+        reason: reason || fmt(t('lr_sale'), [item.name]),
       });
     }
     return true;
@@ -1527,7 +1527,7 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       totalCost: quantity * unitCost,
       referenceType: poId ? 'purchase_order' : 'initial',
       referenceId: poId || referenceId,
-      reason: reason || `Purchase receipt: ${item.name}`,
+      reason: reason || fmt(t('lr_purchase'), [item.name]),
     });
     return true;
   };
@@ -1565,7 +1565,7 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       unitCost: item.costPrice,
       totalCost: quantity * item.costPrice,
       referenceType: 'transfer',
-      reason: reason || `Transfer from ${sourceLoc?.name} to ${targetLoc?.name}`,
+      reason: reason || fmt(t('lr_transfer'), [sourceLoc?.name || '', targetLoc?.name || '']),
     });
     return true;
   };
@@ -1649,7 +1649,7 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         totalCost: (bundleItem.costPrice / bundleItem.bundleComponents.length) * comp.quantity * quantity,
         referenceType: 'bundle_assembly',
         referenceId: bundleItemId,
-        reason: `Bundle assembly: ${bundleItem.name}`,
+        reason: fmt(t('lr_bundle_assembly'), [bundleItem.name]),
       });
     }
 
@@ -1668,7 +1668,7 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       totalCost: bundleItem.costPrice * quantity,
       referenceType: 'bundle_assembly',
       referenceId: bundleItemId,
-      reason: `Bundle assembly: ${bundleItem.name}`,
+      reason: fmt(t('lr_bundle_assembly'), [bundleItem.name]),
     });
 
     return true;
@@ -1699,7 +1699,7 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       totalCost: bundleItem.costPrice * quantity,
       referenceType: 'bundle_disassembly',
       referenceId: bundleItemId,
-      reason: `Bundle disassembly: ${bundleItem.name}`,
+      reason: fmt(t('lr_bundle_disassembly'), [bundleItem.name]),
     });
 
     // Add components
@@ -1718,7 +1718,7 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         totalCost: (bundleItem.costPrice / (bundleItem.bundleComponents?.length || 1)) * comp.quantity * quantity,
         referenceType: 'bundle_disassembly',
         referenceId: bundleItemId,
-        reason: `Bundle disassembly: ${bundleItem.name}`,
+        reason: fmt(t('lr_bundle_disassembly'), [bundleItem.name]),
       });
     }
 
