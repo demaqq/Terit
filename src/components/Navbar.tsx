@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import {
-  Boxes,
   LogOut,
   LogIn,
   Crown,
@@ -21,6 +20,7 @@ const NAV_IDLE =
   'text-[#111625] dark:text-slate-300 hover:text-[#D45B25] dark:hover:text-white border-transparent hover:bg-white/50 dark:hover:bg-white/8';
 import { SupportedLanguage, BUSINESS_TYPES } from '../i18n/translations';
 import { useClickOutside } from '../lib/dismiss';
+import { TeritMark } from './TeritLogo';
 
 interface NavbarProps {
   activeTab: string;
@@ -139,9 +139,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               aria-label={`${t('app_name')} dashboard`}
               className="flex min-w-0 items-center gap-2 sm:gap-2.5 text-left group cursor-pointer"
             >
-              <span className="w-9 h-9 sm:w-10 sm:h-10 rounded-[var(--terit-radius)] bg-amber-500 flex items-center justify-center text-white font-bold shadow-sm shadow-amber-500/25 group-hover:scale-105 transition-transform shrink-0">
-                <Boxes className="w-5 h-5 text-white" />
-              </span>
+              <TeritMark className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 drop-shadow-sm" />
               <span className="min-w-0">
                 <span className="block truncate font-bold text-base sm:text-lg tracking-tight text-slate-900 dark:text-white">
                   {t('app_name')}
@@ -189,7 +187,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               >
                 <Globe className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
                 <span className="font-semibold text-[11px]">
-                  <span className="sm:hidden uppercase font-mono">{language}</span>
+                  <span className="sm:hidden">{language.toUpperCase()}</span>
                   <span className="hidden sm:inline">{currentLang.native}</span>
                 </span>
                 <ChevronDown className="w-3 h-3 text-slate-500 dark:text-slate-400" />

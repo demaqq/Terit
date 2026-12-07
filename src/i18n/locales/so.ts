@@ -1391,6 +1391,22 @@ const dict: Record<string, string> = {
   "it_dispatch_pass": "OGGOLAANSHAHA DIRISTA GOOBTA\nGoobta mashruuca: {0}\nMacmiilka: {1}\nGaariga: {2} ({3})\nAlaabta la diray:\n- Sibidh: {4} kiish (50kg)\n- Bulookyo: {5} (dheeraad jabka +{6})\nMiisaanka guud: {7} tan\nOggolaanshaha albaabka: LA ANSIXIYAY",
   "rp_batch_one": "dufcad",
   "rp_batch_many": "dufcado",
+  "dash_all_stocked": "Dhammaan alaabtu way ka sarreeyaan heerka digniinta",
+  "dashboard_attention_one": "1 alaab ayaa u baahan in la buuxiyo",
+  "sr_out": "Wuu dhammaaday",
+  "sr_low": "Hooseeya — dalbo {0} {1}",
+  "sr_over": "Kayd xad-dhaaf ah · {0} maalmood",
+  "sr_slow": "Iib ma jirin 30 maalmood",
+  "sr_ok_days": "Caafimaad · qiyaastii {0} maalmood",
+  "sr_ok": "Caafimaad",
+  "sr_broken": "Cabbirrada ayaa go'an: {0} wuu dhammaaday",
+  "sr_markdown_btn": "Qiimo dhimis",
+  "sr_sizes": "{0} cabbir",
+  "sr_sold_30": "{0} ayaa la iibiyay 30-kii maalmood ee la soo dhaafay",
+  "sr_on_order": "La dalbay: {0} {1}",
+  "sr_on_order_eta": "La dalbay: {0} {1} · wuxuu imanayaa {2}",
+  "sr_low_more": "Hooseeya — {0} la dalbay, dalbo {1} {2} oo kale",
+  "sr_view_order": "Eeg dalabka {0}",
 };
 
 export default dict;

@@ -1391,6 +1391,22 @@ const dict: Record<string, string> = {
   "it_dispatch_pass": "HAYYAMA ERGAA SAAYITII\nSaayitii pirojektii: {0}\nMaamila: {1}\nKonkolaataa: {2} ({3})\nMeeshaalee ergaman:\n- Simintoo: kuntaala {4} (50kg)\n- Bulookeetii: {5} (dabalata cabbii +{6})\nUlfaatina waliigalaa: toonii {7}\nHayyama karraa: MIRKANEESSAME",
   "rp_batch_one": "baachii",
   "rp_batch_many": "baachiiwwan",
+  "dash_all_stocked": "Meeshaaleen hundi sadarkaa akeekkachiisaa ol jiru",
+  "dashboard_attention_one": "Meeshaan 1 guutamuu qaba",
+  "sr_out": "Kuusaan dhumeera",
+  "sr_low": "Gadi aanaa — {0} {1} ajajaa",
+  "sr_over": "Baay'ee kuufame · kuusaa guyyaa {0}",
+  "sr_slow": "Guyyaa 30 keessatti gurgurtaan hin jiru",
+  "sr_ok_days": "Fayyaa · kuusaa guyyaa {0} naannoo",
+  "sr_ok": "Fayyaa",
+  "sr_broken": "Tarreen hammaa cabeera: {0} dhumeera",
+  "sr_markdown_btn": "Gatii hir'isi",
+  "sr_sizes": "Hamma {0}",
+  "sr_sold_30": "Guyyoota 30 darban keessa {0} gurgurame",
+  "sr_on_order": "Ajajameera: {0} {1}",
+  "sr_on_order_eta": "Ajajameera: {0} {1} · ni ga'a {2}",
+  "sr_low_more": "Gadi aanaa — {0} ajajameera, {1} {2} dabalataa ajajaa",
+  "sr_view_order": "Ajaja {0} ilaali",
 };
 
 export default dict;

@@ -178,9 +178,6 @@ export const StaffRosterView: React.FC = () => {
             <h1 className="text-xl sm:text-2xl font-black tracking-tight text-slate-900 dark:text-white">
               {t('nav_staff')}
             </h1>
-            <span className="text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-700 dark:text-blue-300 border border-blue-500/30 whitespace-nowrap">
-              {t('staff_roster_badge')}
-            </span>
           </div>
           <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
             {t('staff_roster_subtitle')}
@@ -197,7 +194,7 @@ export const StaffRosterView: React.FC = () => {
       </div>
 
       {/* KPI Cards: Responsive grid with zero overflow */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         {/* Card 1: Total Staff */}
         <div className="min-w-0 terit-glass rounded-2xl p-4 sm:p-5 overflow-hidden flex flex-col justify-between">
           <div className="flex items-center justify-between text-xs text-slate-500">

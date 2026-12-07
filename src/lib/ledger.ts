@@ -20,3 +20,9 @@ export function signedLedgerQuantity(tx: Pick<StockLedgerEntry, 'quantity' | 'so
 export function newestFirst<T extends { createdAt: string }>(list: T[]): T[] {
   return [...list].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 }
+
+/** A movement of goods out to a customer (sale, credit sale, dispatch). Older entries were
+ *  all tagged "outbound", so those still count; write-offs are "adjustment" and do not. */
+export function isSaleEntry(tx: Pick<StockLedgerEntry, 'type' | 'referenceType' | 'quantity' | 'sourceLocationId' | 'destinationLocationId'>): boolean {
+  return ledgerDirection(tx) === 'out' && (tx.type === 'sale' || tx.type === 'outbound' || tx.referenceType === 'sale');
+}

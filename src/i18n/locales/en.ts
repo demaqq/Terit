@@ -1391,6 +1391,22 @@ const dict: Record<string, string> = {
   "it_dispatch_pass": "SITE DELIVERY DISPATCH PASS\nProject site: {0}\nClient: {1}\nVehicle: {2} ({3})\nItems dispatched:\n- Cement: {4} bags (50kg)\n- Blocks: {5} pcs (breakage allowance +{6})\nGross weight: {7} tons\nGate clearance: APPROVED",
   "rp_batch_one": "batch",
   "rp_batch_many": "batches",
+  "dash_all_stocked": "All items above their alert level",
+  "dashboard_attention_one": "1 item needs restocking",
+  "sr_out": "Out of stock",
+  "sr_low": "Low — reorder {0} {1}",
+  "sr_over": "Overstocked · {0} days of stock",
+  "sr_slow": "No sales in 30 days",
+  "sr_ok_days": "Healthy · about {0} days of stock",
+  "sr_ok": "Healthy",
+  "sr_broken": "Broken size run: {0} sold out",
+  "sr_markdown_btn": "Mark down",
+  "sr_sizes": "{0} sizes",
+  "sr_sold_30": "{0} sold in the last 30 days",
+  "sr_on_order": "On order: {0} {1}",
+  "sr_on_order_eta": "On order: {0} {1} · arrives {2}",
+  "sr_low_more": "Low — {0} on order, order {1} {2} more",
+  "sr_view_order": "View order {0}",
 };
 
 export default dict;

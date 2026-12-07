@@ -1,6 +1,5 @@
 import React, { useState, useRef, useCallback } from 'react';
 import {
-  Boxes,
   Globe,
   Sun,
   Moon,
@@ -20,6 +19,7 @@ import {
 import { useInventory } from '../context/InventoryContext';
 import { SupportedLanguage } from '../i18n/translations';
 import { useClickOutside } from '../lib/dismiss';
+import { TeritMark } from './TeritLogo';
 
 export const AuthGateView: React.FC = () => {
   const {
@@ -55,9 +55,7 @@ export const AuthGateView: React.FC = () => {
       <header className="sticky top-0 z-30 bg-white/85 dark:bg-slate-950/70 backdrop-blur-2xl border-b border-slate-900/10 dark:border-white/10">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
-            <span className="w-9 h-9 rounded-[var(--terit-radius)] bg-amber-500 flex items-center justify-center text-white font-bold shadow-sm shadow-amber-500/25 shrink-0">
-              <Boxes className="w-5 h-5 text-white" />
-            </span>
+            <TeritMark className="w-9 h-9 shrink-0 drop-shadow-sm" />
             <div className="min-w-0">
               <div className="font-bold text-base sm:text-lg tracking-tight truncate">
                 {t('app_name')}
@@ -187,9 +185,7 @@ export const AuthGateView: React.FC = () => {
           <div className="lg:col-span-5">
             <div className="terit-modal rounded-3xl p-6 sm:p-8 space-y-5">
               <div className="space-y-1.5 text-center">
-                <div className="w-12 h-12 rounded-2xl bg-amber-500 flex items-center justify-center text-slate-950 font-black mx-auto shadow-lg shadow-amber-500/20">
-                  <Boxes className="w-6 h-6 text-white" />
-                </div>
+                <TeritMark className="w-12 h-12 mx-auto drop-shadow" />
                 <h2 className="text-xl font-black text-slate-900 dark:text-white pt-2">
                   {t('auth_gate_card_title')}
                 </h2>

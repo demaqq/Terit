@@ -385,9 +385,6 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ onOpenCreatePO }) => {
             <h1 className="text-xl sm:text-2xl font-black tracking-tight text-slate-900 dark:text-white">
               {safeT('nav_reports')}
             </h1>
-            <span className="text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/30 whitespace-nowrap">
-              {safeT(currentBiz.titleKey)} · {safeT('analytics_badge')}
-            </span>
           </div>
           <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
             {safeT('reports_subtitle')}
@@ -425,7 +422,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ onOpenCreatePO }) => {
       </div>
 
       {/* KPI Cards Strip */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         {/* Turnover Ratio */}
         <div className="min-w-0 terit-glass rounded-2xl p-4 sm:p-5 transition-colors">
           <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">

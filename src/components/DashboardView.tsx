@@ -96,7 +96,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               className="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold text-rose-700 dark:text-rose-400 hover:underline cursor-pointer"
             >
               <AlertTriangle className="w-4 h-4" />
-              {t('dashboard_attention').replace('{count}', String(attentionCount))}
+              {attentionCount === 1 ? t('dashboard_attention_one') : t('dashboard_attention').replace('{count}', String(attentionCount))}
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           ) : (
@@ -138,22 +138,22 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       </div>
 
       {/* KPI Cards Row */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         {/* Retail Valuation */}
-        <div className="terit-glass terit-tint-emerald rounded-2xl p-5 transition-all hover:-translate-y-0.5">
+        <div className="terit-glass terit-tint-emerald rounded-2xl p-4 sm:p-5 transition-all min-w-0">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
               {t('retail_valuation')}
             </span>
-            <div className="w-8 h-8 rounded-lg bg-emerald-500/15 border border-emerald-500/20 text-emerald-700 dark:text-emerald-400 flex items-center justify-center">
+            <div className="hidden sm:flex shrink-0 w-8 h-8 rounded-lg bg-emerald-500/15 border border-emerald-500/20 text-emerald-700 dark:text-emerald-400 flex items-center justify-center">
               <DollarSign className="w-4 h-4" />
             </div>
           </div>
           <div className="mt-3 text-xl sm:text-2xl font-bold text-slate-900 dark:text-white font-mono tabular-nums truncate">
-            {totalValuation.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}{' '}
+            {totalValuation.toLocaleString(undefined, { maximumFractionDigits: 0 })}{' '}
             <span className="text-xs font-medium text-slate-600 dark:text-slate-400">{t('currency_etb')}</span>
           </div>
-          <div className="mt-1.5 flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400 truncate">
+          <div className="mt-1.5 flex flex-wrap items-center gap-x-2 text-xs text-slate-600 dark:text-slate-400">
             <span className="tabular-nums">{fmt(t('dashboard_etb'), [t('cost_label'), totalCost.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 })])}</span>
             <span aria-hidden="true">·</span>
             <span className="text-emerald-700 dark:text-emerald-400 font-bold font-mono tabular-nums">
@@ -163,12 +163,12 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </div>
 
         {/* Physical Units */}
-        <div className="terit-glass terit-tint-sky rounded-2xl p-5 transition-all hover:-translate-y-0.5">
+        <div className="terit-glass terit-tint-sky rounded-2xl p-4 sm:p-5 transition-all min-w-0">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
               {t('physical_units')}
             </span>
-            <div className="w-8 h-8 rounded-lg bg-blue-500/15 border border-blue-500/20 text-blue-700 dark:text-blue-400 flex items-center justify-center">
+            <div className="hidden sm:flex shrink-0 w-8 h-8 rounded-lg bg-blue-500/15 border border-blue-500/20 text-blue-700 dark:text-blue-400 flex items-center justify-center">
               <Package className="w-4 h-4" />
             </div>
           </div>
@@ -182,12 +182,12 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </div>
 
         {/* Low Stock Alerts */}
-        <div className="terit-glass terit-tint-amber rounded-2xl p-5 transition-all hover:-translate-y-0.5">
+        <div className="terit-glass terit-tint-amber rounded-2xl p-4 sm:p-5 transition-all min-w-0">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
               {t('low_stock_breaches')}
             </span>
-            <div className="w-8 h-8 rounded-lg bg-amber-500/15 border border-amber-500/25 text-amber-700 dark:text-amber-400 flex items-center justify-center">
+            <div className="hidden sm:flex shrink-0 w-8 h-8 rounded-lg bg-amber-500/15 border border-amber-500/25 text-amber-700 dark:text-amber-400 flex items-center justify-center">
               <AlertTriangle className="w-4 h-4" />
             </div>
           </div>
@@ -195,7 +195,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             {lowStockItems.length}
           </div>
           <div className="mt-1.5 text-xs text-slate-600 dark:text-slate-400 flex items-center justify-between">
-            <span>{t('requires_restock')}</span>
+            <span>{lowStockItems.length > 0 ? t('requires_restock') : t('dash_all_stocked')}</span>
             {lowStockItems.length > 0 && (
               <button
                 onClick={() => onNavigate('inventory')}
@@ -208,12 +208,12 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </div>
 
         {/* Out of Stock & Pending POs */}
-        <div className="terit-glass terit-tint-rose rounded-2xl p-5 transition-all hover:-translate-y-0.5">
+        <div className="terit-glass terit-tint-rose rounded-2xl p-4 sm:p-5 transition-all min-w-0">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
               {t('out_of_stock_kpi')}
             </span>
-            <div className="w-8 h-8 rounded-lg bg-rose-500/15 border border-rose-500/20 text-rose-700 dark:text-rose-400 flex items-center justify-center">
+            <div className="hidden sm:flex shrink-0 w-8 h-8 rounded-lg bg-rose-500/15 border border-rose-500/20 text-rose-700 dark:text-rose-400 flex items-center justify-center">
               <XCircle className="w-4 h-4" />
             </div>
           </div>
@@ -238,6 +238,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         onOpenCreatePO={onOpenCreatePO}
         onOpenQuickAdjust={onOpenQuickAdjust}
         onOpenBarcode={onOpenBarcode}
+        onNavigate={onNavigate}
       />
 
       {/* Main Grid: Left Urgent Stock / Right Live Feed */}
