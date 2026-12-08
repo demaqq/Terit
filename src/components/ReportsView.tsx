@@ -38,6 +38,7 @@ import { useInventory } from '../context/InventoryContext';
 import { BUSINESS_TYPES } from '../i18n/translations';
 import { fmt } from '../i18n/fmt';
 import { ledgerDirection, signedLedgerQuantity } from '../lib/ledger';
+import { loadSales } from '../lib/salesRecords';
 
 interface ReportsViewProps {
   onOpenCreatePO?: (supplierId?: string, itemId?: string) => void;
@@ -86,6 +87,13 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ onOpenCreatePO }) => {
   const txTime = (tx: any) => new Date(tx?.createdAt || 0).getTime();
   const saleCost = (tx: any) => Math.abs(Number(tx?.quantity) || 0) * (Number(tx?.unitCost) || costById.get(tx?.itemId) || 0);
 
+  const soldPrice = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const sale of loadSales(safeBusinessType)) for (const l of sale.lines) m.set(`${sale.receiptNo}|${l.itemId}`, l.unitPrice);
+    return m;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [safeBusinessType, safeTransactions]);
+
   const salesStats = useMemo(() => {
     const now = Date.now();
     let cogs = 0;
@@ -99,8 +107,9 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ onOpenCreatePO }) => {
       if (age <= periodDays * DAY) {
         const c = saleCost(tx);
         cogs += c;
-        // Revenue at the item's current selling price (sale prices are not stored per sale).
-        revenue += Math.abs(Number(tx?.quantity) || 0) * (priceById.get(tx?.itemId) || 0);
+        // Revenue at the price actually charged (Quick Sale keeps it), else the item's current price.
+        const charged = soldPrice.get(`${tx?.referenceId}|${tx?.itemId}`);
+        revenue += Math.abs(Number(tx?.quantity) || 0) * (charged ?? (priceById.get(tx?.itemId) || 0));
         const cat = categoryById.get(tx.itemId) || 'Uncategorized';
         byCategory.set(cat, (byCategory.get(cat) || 0) + c);
       } else if (age <= 2 * periodDays * DAY) {
@@ -109,7 +118,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ onOpenCreatePO }) => {
     }
     return { cogs, revenue, prevCogs, byCategory };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [safeTransactions, periodDays, costById, priceById, categoryById]);
+  }, [safeTransactions, periodDays, costById, priceById, categoryById, soldPrice]);
 
   const dailyCogs = salesStats.cogs / periodDays;
   // Turnover = cost of goods sold per year / stock held at cost. Days of supply = stock at cost / daily COGS.
