@@ -4,6 +4,7 @@ import { useInventory } from '../context/InventoryContext';
 import { useToast } from '../components/Toast';
 import { allowsFraction, daysUntilExpiry, expiryState } from '../data/businessProfiles';
 import { backdrop } from '../lib/dismiss';
+import { fmt } from '../i18n/fmt';
 
 interface QuickAdjustModalProps {
   isOpen: boolean;
@@ -82,6 +83,20 @@ export const QuickAdjustModal: React.FC<QuickAdjustModalProps> = ({
       return;
     }
 
+    const amt = Number(amount);
+    if (!Number.isFinite(amt) || amt < 0 || (adjustType !== 'set' && amt === 0)) {
+      toast(t('adjust_amount_invalid'), 'error');
+      return;
+    }
+    if (!fractional && !Number.isInteger(amt)) {
+      toast(t('add_item_error_whole_units'), 'error');
+      return;
+    }
+    if (adjustType === 'out' && amt > currentQty) {
+      toast(fmt(t('adjust_not_enough'), [currentQty, currentItem.unitOfMeasure]), 'error');
+      return;
+    }
+
     const localizedReason = REASON_KEY_MAP[reason] ? t(REASON_KEY_MAP[reason]) : reason;
     const kind =
       adjustType === 'out' && reason === 'Sales Order Dispatch'
@@ -89,8 +104,8 @@ export const QuickAdjustModal: React.FC<QuickAdjustModalProps> = ({
         : adjustType === 'in' && reason === 'Stock Inbound Receipt'
           ? 'receipt'
           : undefined;
-    await quickAdjustStock(selectedItemId, delta, localizedReason, referenceNumber.trim() || undefined, kind);
-    onClose();
+    const ok = await quickAdjustStock(selectedItemId, delta, localizedReason, referenceNumber.trim() || undefined, kind);
+    if (ok) onClose();
   };
 
   return (

@@ -1407,6 +1407,8 @@ const dict: Record<string, string> = {
   "sr_on_order_eta": "ታዟል፦ {0} {1} · የሚደርስበት {2}",
   "sr_low_more": "ዝቅተኛ — {0} ታዟል፣ ተጨማሪ {1} {2} ይዘዙ",
   "sr_view_order": "ትዕዛዝ {0} ይመልከቱ",
+  "adjust_amount_invalid": "ከዜሮ የሚበልጥ ብዛት ያስገቡ።",
+  "adjust_not_enough": "በክምችት ያለው {0} {1} ብቻ ነው። ከዚያ በላይ ማውጣት አይችሉም።",
 };
 
 export default dict;

@@ -1407,6 +1407,8 @@ const dict: Record<string, string> = {
   "sr_on_order_eta": "On order: {0} {1} · arrives {2}",
   "sr_low_more": "Low — {0} on order, order {1} {2} more",
   "sr_view_order": "View order {0}",
+  "adjust_amount_invalid": "Enter a quantity greater than zero.",
+  "adjust_not_enough": "Only {0} {1} in stock. You cannot take out more than that.",
 };
 
 export default dict;

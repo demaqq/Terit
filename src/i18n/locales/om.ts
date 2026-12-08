@@ -1407,6 +1407,8 @@ const dict: Record<string, string> = {
   "sr_on_order_eta": "Ajajameera: {0} {1} · ni ga'a {2}",
   "sr_low_more": "Gadi aanaa — {0} ajajameera, {1} {2} dabalataa ajajaa",
   "sr_view_order": "Ajaja {0} ilaali",
+  "adjust_amount_invalid": "Baay'ina zeeroo caalu galchaa.",
+  "adjust_not_enough": "Kuusaa keessa {0} {1} qofatu jira. Kana caalaa baasuu hin dandeessan.",
 };
 
 export default dict;

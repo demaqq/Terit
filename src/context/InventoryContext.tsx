@@ -1455,7 +1455,14 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     const item = items.find((i) => i.id === id);
     if (!item) return false;
     const defaultLoc = locations.find((l) => l.isDefault);
-    const locId = item.locationId || defaultLoc?.id || 'loc-default';
+    let locId = item.locationId || defaultLoc?.id || 'loc-default';
+    // Taking stock out: if the home location cannot cover it, use the location holding the most.
+    if (delta < 0 && getItemQuantityAtLocation(item.id, locId) < -delta) {
+      const best = locations
+        .map((l) => ({ id: l.id, qty: getItemQuantityAtLocation(item.id, l.id) }))
+        .sort((a, b) => b.qty - a.qty)[0];
+      if (best && best.qty >= -delta) locId = best.id;
+    }
     return adjustStock(item.id, locId, delta, reason, referenceNumber, kind);
   };
 
@@ -1582,6 +1589,16 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     if (!item) return false;
 
     if (delta === 0) return true;
+
+    // Never take out more than is physically there: the ledger would go negative while the
+    // screen showed 0, and every later total would be wrong.
+    if (delta < 0) {
+      const available = getItemQuantityAtLocation(itemId, locationId);
+      if (-delta > available + 1e-9) {
+        toast(fmt(t('stock_insufficient_at'), [locations.find((l) => l.id === locationId)?.name || locationId, available]), 'error');
+        return false;
+      }
+    }
 
     await postLedgerEntry({
       itemId,

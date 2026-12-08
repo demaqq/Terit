@@ -1407,6 +1407,8 @@ const dict: Record<string, string> = {
   "sr_on_order_eta": "ተኣዚዙ፦ {0} {1} · ዝበጽሓሉ {2}",
   "sr_low_more": "ትሑት — {0} ተኣዚዙ፣ ተወሳኺ {1} {2} እዘዙ",
   "sr_view_order": "ትእዛዝ {0} ርአ",
+  "adjust_amount_invalid": "ካብ ዜሮ ዝዓቢ ብዝሒ ኣእትዉ።",
+  "adjust_not_enough": "ኣብ ክምችት ዘሎ {0} {1} ጥራይ እዩ። ካብኡ ንላዕሊ ከተውጽኡ ኣይትኽእሉን።",
 };
 
 export default dict;

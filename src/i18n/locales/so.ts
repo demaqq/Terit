@@ -1407,6 +1407,8 @@ const dict: Record<string, string> = {
   "sr_on_order_eta": "La dalbay: {0} {1} · wuxuu imanayaa {2}",
   "sr_low_more": "Hooseeya — {0} la dalbay, dalbo {1} {2} oo kale",
   "sr_view_order": "Eeg dalabka {0}",
+  "adjust_amount_invalid": "Geli tiro ka weyn eber.",
+  "adjust_not_enough": "Kaydka waxaa ku jira {0} {1} oo keliya. Kama bixin kartid wax ka badan.",
 };
 
 export default dict;
