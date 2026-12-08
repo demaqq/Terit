@@ -1434,6 +1434,18 @@ const dict: Record<string, string> = {
   "cal_label": "Calendar",
   "cal_ethiopian": "Ethiopian",
   "cal_gregorian": "Gregorian",
+  "csv_err_unreadable": "The file could not be read as text.",
+  "csv_err_empty": "The file needs a header row and at least one item.",
+  "csv_err_missing_cols": "Missing columns: {0}.",
+  "csv_err_required": "Row {0}: {1} is required.",
+  "csv_err_number": "Row {0}: {1} must be a number of zero or more.",
+  "csv_err_extra_fields": "Row {0} has more fields than the header row.",
+  "csv_err_basic_fields": "Row {0}: name, SKU, category and unit are required.",
+  "csv_err_dup_sku": "Row {0}: SKU {1} appears twice in the file.",
+  "csv_err_whole_units": "Row {0}: this business counts stock in whole units.",
+  "csv_stock_count_reason": "CSV import: stock count",
+  "csv_import_done": "Import done: {0} new items, {1} existing items updated.",
+  "csv_import_failed": "Import stopped, nothing was changed. {0}",
 };
 
 export default dict;

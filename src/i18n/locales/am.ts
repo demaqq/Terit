@@ -1434,6 +1434,18 @@ const dict: Record<string, string> = {
   "cal_label": "የቀን መቁጠሪያ",
   "cal_ethiopian": "ኢትዮጵያዊ",
   "cal_gregorian": "ግሪጎሪያን",
+  "csv_err_unreadable": "ፋይሉ እንደ ጽሑፍ ሊነበብ አልቻለም።",
+  "csv_err_empty": "ፋይሉ የርዕስ ረድፍና ቢያንስ አንድ ዕቃ ሊኖረው ይገባል።",
+  "csv_err_missing_cols": "የጎደሉ ዓምዶች፦ {0}።",
+  "csv_err_required": "ረድፍ {0}፦ {1} ያስፈልጋል።",
+  "csv_err_number": "ረድፍ {0}፦ {1} ዜሮ ወይም ከዚያ በላይ ቁጥር መሆን አለበት።",
+  "csv_err_extra_fields": "ረድፍ {0} ከርዕስ ረድፍ የበለጡ መስኮች አሉት።",
+  "csv_err_basic_fields": "ረድፍ {0}፦ ስም፣ SKU፣ ምድብና መለኪያ ያስፈልጋሉ።",
+  "csv_err_dup_sku": "ረድፍ {0}፦ SKU {1} በፋይሉ ውስጥ ሁለት ጊዜ ተደግሟል።",
+  "csv_err_whole_units": "ረድፍ {0}፦ ይህ ንግድ ክምችትን በሙሉ ቁጥር ይቆጥራል።",
+  "csv_stock_count_reason": "የCSV ማስገባት፦ የክምችት ቆጠራ",
+  "csv_import_done": "ማስገባት ተጠናቋል፦ {0} አዳዲስ ዕቃዎች፣ {1} ነባር ዕቃዎች ተዘምነዋል።",
+  "csv_import_failed": "ማስገባቱ ቆሟል፣ ምንም አልተቀየረም። {0}",
 };
 
 export default dict;

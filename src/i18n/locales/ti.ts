@@ -1434,6 +1434,18 @@ const dict: Record<string, string> = {
   "cal_label": "ዓውደ ኣዋርሕ",
   "cal_ethiopian": "ኢትዮጵያዊ",
   "cal_gregorian": "ግሪጎርያን",
+  "csv_err_unreadable": "እቲ ፋይል ከም ጽሑፍ ክንበብ ኣይከኣለን።",
+  "csv_err_empty": "እቲ ፋይል ናይ ኣርእስቲ መስርዕን እንተወሓደ ሓደ ኣቕሓን ክህልዎ ኣለዎ።",
+  "csv_err_missing_cols": "ዝጎደሉ ዓምድታት፦ {0}።",
+  "csv_err_required": "መስርዕ {0}፦ {1} የድሊ።",
+  "csv_err_number": "መስርዕ {0}፦ {1} ዜሮ ወይ ካብኡ ንላዕሊ ቁጽሪ ክኸውን ኣለዎ።",
+  "csv_err_extra_fields": "መስርዕ {0} ካብ ናይ ኣርእስቲ መስርዕ ዝበዝሑ ዓውድታት ኣለውዎ።",
+  "csv_err_basic_fields": "መስርዕ {0}፦ ስም፣ SKU፣ ምድብን መለክዒን የድልዩ።",
+  "csv_err_dup_sku": "መስርዕ {0}፦ SKU {1} ኣብቲ ፋይል ክልተ ግዜ ተደጊሙ።",
+  "csv_err_whole_units": "መስርዕ {0}፦ እዚ ንግዲ ክምችት ብምሉእ ቁጽሪ ይቖጽር።",
+  "csv_stock_count_reason": "ምእታው CSV፦ ቆጸራ ክምችት",
+  "csv_import_done": "ምእታው ተዛዚሙ፦ {0} ሓደስቲ ኣቑሑ፣ {1} ዝነበሩ ኣቑሑ ተሓዲሶም።",
+  "csv_import_failed": "ምእታው ደው ኢሉ፣ ዝተቐየረ የለን። {0}",
 };
 
 export default dict;

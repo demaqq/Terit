@@ -18,6 +18,7 @@ import { InventoryItem, ItemStatus } from '../types/inventory';
 import { useToast } from '../components/Toast';
 import { escapeHtml, printHtmlDocument } from '../lib/posHardware';
 import { fmt } from '../i18n/fmt';
+import { allowsFraction } from '../data/businessProfiles';
 import { backdrop } from '../lib/dismiss';
 import { useFormatDate } from '../lib/dates';
 
@@ -90,7 +91,7 @@ export const InventoryView: React.FC<InventoryViewProps> = ({
   onViewItemDetails,
   onOpenPricing,
 }) => {
-  const { items, deleteItem, tier, importItems, warehouses, businessType, profile, t } = useInventory();
+  const { items, deleteItem, tier, importItems, warehouses, locations, updateItem, quickAdjustStock, businessType, profile, t } = useInventory();
   const fd = useFormatDate();
   const { toast } = useToast();
   const [showFilters, setShowFilters] = useState(false);
@@ -375,37 +376,41 @@ export const InventoryView: React.FC<InventoryViewProps> = ({
     reader.onload = async (evt) => {
       try {
         const text = evt.target?.result;
-        if (typeof text !== 'string') throw new Error('The selected file could not be read as text.');
+        if (typeof text !== 'string') throw new Error(t('csv_err_unreadable'));
         const records = parseCSV(text);
-        if (records.length < 2) throw new Error('The CSV must include a header row and at least one item.');
+        if (records.length < 2) throw new Error(t('csv_err_empty'));
 
         const headers = records[0].map((header) => header.trim().toLowerCase());
         const requiredHeaders = ['name', 'sku', 'category', 'quantity', 'unit', 'min alert', 'unit price', 'cost price', 'location'];
         const columnIndexes = new Map(headers.map((header, index) => [header, index]));
         const missingHeaders = requiredHeaders.filter((header) => !columnIndexes.has(header));
         if (missingHeaders.length > 0) {
-          throw new Error(`Missing required columns: ${missingHeaders.join(', ')}.`);
+          throw new Error(fmt(t('csv_err_missing_cols'), [missingHeaders.join(', ')]));
         }
 
         const getField = (columns: string[], header: string) =>
           columns[columnIndexes.get(header) ?? -1]?.trim() ?? '';
         const parseNumber = (value: string, label: string, recordNumber: number) => {
-          if (value === '') throw new Error(`Row ${recordNumber}: ${label} is required.`);
-          const parsed = Number(value);
+          if (value === '') throw new Error(fmt(t('csv_err_required'), [recordNumber, label]));
+          const parsed = Number(value.replace(/,/g, ''));
           if (!Number.isFinite(parsed) || parsed < 0) {
-            throw new Error(`Row ${recordNumber}: ${label} must be a non-negative number.`);
+            throw new Error(fmt(t('csv_err_number'), [recordNumber, label]));
           }
           return parsed;
         };
 
         const imported: InventoryItem[] = [];
+        // Rows whose SKU already exists update that item instead of creating a duplicate.
+        const updates: { item: InventoryItem; fields: Partial<InventoryItem>; quantity: number }[] = [];
+        const seenSkus = new Set<string>();
+        const bySku = new Map(items.map((it) => [it.sku.trim().toLowerCase(), it]));
         const now = new Date().toISOString();
 
         for (let i = 1; i < records.length; i += 1) {
           const columns = records[i];
           const recordNumber = i + 1;
           if (columns.length > headers.length) {
-            throw new Error(`Row ${recordNumber}: contains more fields than the header row.`);
+            throw new Error(fmt(t('csv_err_extra_fields'), [recordNumber]));
           }
 
           const name = getField(columns, 'name');
@@ -414,13 +419,42 @@ export const InventoryView: React.FC<InventoryViewProps> = ({
           const unitOfMeasure = getField(columns, 'unit');
           const location = getField(columns, 'location') || warehouses[0]?.name || 'Primary Location';
           if (!name || !sku || !category || !unitOfMeasure) {
-            throw new Error(`Row ${recordNumber}: name, SKU, category, and unit are required.`);
+            throw new Error(fmt(t('csv_err_basic_fields'), [recordNumber]));
           }
+          const skuKey = sku.toLowerCase();
+          if (seenSkus.has(skuKey)) throw new Error(fmt(t('csv_err_dup_sku'), [recordNumber, sku]));
+          seenSkus.add(skuKey);
 
           const quantity = parseNumber(getField(columns, 'quantity'), 'Quantity', recordNumber);
           const minStockAlert = parseNumber(getField(columns, 'min alert'), 'Min Alert', recordNumber);
           const unitPrice = parseNumber(getField(columns, 'unit price'), 'Unit Price', recordNumber);
           const costPrice = parseNumber(getField(columns, 'cost price'), 'Cost Price', recordNumber);
+          if (!allowsFraction(unitOfMeasure, profile) && (!Number.isInteger(quantity) || !Number.isInteger(minStockAlert))) {
+            throw new Error(fmt(t('csv_err_whole_units'), [recordNumber]));
+          }
+          const loc = locations.find((l) => l.name.trim().toLowerCase() === location.trim().toLowerCase());
+          const existing = bySku.get(skuKey);
+          if (existing) {
+            updates.push({
+              item: existing,
+              quantity,
+              fields: {
+                name,
+                category,
+                unitOfMeasure,
+                minStockAlert,
+                unitPrice,
+                costPrice,
+                barcode: getField(columns, 'barcode') || existing.barcode,
+                batchNumber: getField(columns, 'batch') || existing.batchNumber,
+                expiryDate: getField(columns, 'expiry date') || existing.expiryDate,
+                color: getField(columns, 'color') || existing.color,
+                size: getField(columns, 'size') || existing.size,
+                specs: getField(columns, 'specs') || existing.specs,
+              },
+            });
+            continue;
+          }
           const status: ItemStatus =
             quantity <= 0 ? 'out_of_stock' : quantity <= minStockAlert ? 'low_stock' : 'in_stock';
 
@@ -436,7 +470,8 @@ export const InventoryView: React.FC<InventoryViewProps> = ({
             unitPrice,
             costPrice,
             unitOfMeasure,
-            location,
+            location: loc?.name || location,
+            locationId: loc?.id,
             status,
             batchNumber: getField(columns, 'batch') || undefined,
             expiryDate: getField(columns, 'expiry date') || undefined,
@@ -448,13 +483,18 @@ export const InventoryView: React.FC<InventoryViewProps> = ({
           });
         }
 
-        if (await importItems(imported)) {
-          toast(t('inv_csv_imported_toast').replace('{count}', String(imported.length)), 'success');
+        if (imported.length > 0 && !(await importItems(imported))) return;
+        for (const u of updates) {
+          await updateItem(u.item.id, u.fields);
+          // The file's quantity is treated as a stock count: post the difference to the ledger.
+          const delta = Math.round((u.quantity - u.item.quantity) * 1000) / 1000;
+          if (delta !== 0) await quickAdjustStock(u.item.id, delta, t('csv_stock_count_reason'));
         }
+        toast(fmt(t('csv_import_done'), [imported.length, updates.length]), 'success');
       } catch (err) {
         toast(
           err instanceof Error
-            ? t('inv_csv_failed_toast').replace('{error}', err.message)
+            ? fmt(t('csv_import_failed'), [err.message])
             : t('inv_csv_read_error_toast'),
           'error'
         );

@@ -1434,6 +1434,18 @@ const dict: Record<string, string> = {
   "cal_label": "Kalandarka",
   "cal_ethiopian": "Itoobiyaan",
   "cal_gregorian": "Miilaadi",
+  "csv_err_unreadable": "Faylka looma akhrin karin qoraal ahaan.",
+  "csv_err_empty": "Faylku wuxuu u baahan yahay saf cinwaan iyo ugu yaraan hal alaab.",
+  "csv_err_missing_cols": "Tiirar maqan: {0}.",
+  "csv_err_required": "Safka {0}: {1} waa loo baahan yahay.",
+  "csv_err_number": "Safka {0}: {1} waa inuu noqdaa tiro eber ama ka badan.",
+  "csv_err_extra_fields": "Safka {0} wuxuu leeyahay goobo ka badan safka cinwaanka.",
+  "csv_err_basic_fields": "Safka {0}: magac, SKU, qayb iyo cabbir ayaa loo baahan yahay.",
+  "csv_err_dup_sku": "Safka {0}: SKU {1} wuxuu ku jiraa faylka laba jeer.",
+  "csv_err_whole_units": "Safka {0}: ganacsigan wuxuu kaydka ku tiriyaa tiro dhan.",
+  "csv_stock_count_reason": "Soo gelinta CSV: tirinta kaydka",
+  "csv_import_done": "Soo gelinta waa dhammaatay: {0} alaab cusub, {1} alaab hore oo la cusbooneysiiyay.",
+  "csv_import_failed": "Soo gelinta waa la joojiyay, waxba lama beddelin. {0}",
 };
 
 export default dict;

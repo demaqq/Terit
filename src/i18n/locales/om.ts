@@ -1434,6 +1434,18 @@ const dict: Record<string, string> = {
   "cal_label": "Dhaha guyyaa",
   "cal_ethiopian": "Itoophiyaa",
   "cal_gregorian": "Gireegooriyaanii",
+  "csv_err_unreadable": "Faayilichi akka barreeffamaatti dubbifamuu hin dandeenye.",
+  "csv_err_empty": "Faayilichi sarara mataduree fi yoo xiqqaate meeshaa tokko qabaachuu qaba.",
+  "csv_err_missing_cols": "Tarreewwan hir'atan: {0}.",
+  "csv_err_required": "Sarara {0}: {1} barbaachisaadha.",
+  "csv_err_number": "Sarara {0}: {1} lakkoofsa zeeroo ykn isaa ol ta'uu qaba.",
+  "csv_err_extra_fields": "Sararri {0} dirree sarara mataduree caalu qaba.",
+  "csv_err_basic_fields": "Sarara {0}: maqaa, SKU, ramaddii fi safartuun barbaachisu.",
+  "csv_err_dup_sku": "Sarara {0}: SKU {1} faayilicha keessatti si'a lama mul'ata.",
+  "csv_err_whole_units": "Sarara {0}: daldalli kun kuusaa lakkoofsa guutuun lakkaa'a.",
+  "csv_stock_count_reason": "Galchiinsa CSV: lakkoofsa kuusaa",
+  "csv_import_done": "Galchiinsi xumurameera: meeshaalee haaraa {0}, meeshaalee jiran {1} haaromfaman.",
+  "csv_import_failed": "Galchiinsi dhaabbateera, homtuu hin jijjiiramne. {0}",
 };
 
 export default dict;
