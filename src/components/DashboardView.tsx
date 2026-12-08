@@ -11,13 +11,14 @@ import {
   ArrowDownLeft,
   Layers,
   ArrowRight,
-} from 'lucide-react';
+ ShoppingBag, } from 'lucide-react';
 import { useInventory } from '../context/InventoryContext';
 import { ledgerDirection, newestFirst } from '../lib/ledger';
 import { IndustryToolsPanel } from './IndustryToolsPanel';
 import { BusinessInsightCard } from './BusinessInsightCard';
 import { InventoryItem } from '../types/inventory';
 import { fmt } from '../i18n/fmt';
+import { TodaySalesCard } from './TodaySalesCard';
 
 interface DashboardViewProps {
   onNavigate: (tab: string) => void;
@@ -26,6 +27,7 @@ interface DashboardViewProps {
   onOpenCreatePO: (supplierId?: string, itemId?: string) => void;
   onOpenOnboarding: () => void;
   onOpenBarcode: (item: InventoryItem) => void;
+  onOpenQuickSale?: () => void;
 }
 
 export const DashboardView: React.FC<DashboardViewProps> = ({
@@ -34,6 +36,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   onOpenQuickAdjust,
   onOpenCreatePO,
   onOpenBarcode,
+  onOpenQuickSale,
 }) => {
   const {
     items,
@@ -106,9 +109,22 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
         {/* Action Buttons */}
         <div className="relative z-10 flex flex-wrap items-center gap-2 shrink-0">
+          {onOpenQuickSale && (
+            <button
+              onClick={onOpenQuickSale}
+              className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition-all cursor-pointer whitespace-nowrap shrink-0"
+            >
+              <ShoppingBag className="w-4 h-4" />
+              <span>{t('qs_sell_btn')}</span>
+            </button>
+          )}
           <button
             onClick={onOpenAddItem}
-            className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition-all shadow-md shadow-amber-500/20 cursor-pointer whitespace-nowrap shrink-0"
+            className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+              onOpenQuickSale
+                ? 'terit-glass-sub hover:bg-white/95 dark:hover:bg-slate-800/80 text-slate-800 dark:text-slate-100 font-semibold'
+                : 'bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold'
+            }`}
           >
             <Plus className="w-4 h-4" />
             <span>{t('add_item_btn')}</span>
@@ -136,6 +152,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </button>
         </div>
       </div>
+
+      {onOpenQuickSale && <TodaySalesCard onSell={onOpenQuickSale} />}
 
       {/* KPI Cards Row */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
