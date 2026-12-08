@@ -19,6 +19,7 @@ import { BusinessInsightCard } from './BusinessInsightCard';
 import { InventoryItem } from '../types/inventory';
 import { fmt } from '../i18n/fmt';
 import { TodaySalesCard } from './TodaySalesCard';
+import { useFormatDate } from '../lib/dates';
 
 interface DashboardViewProps {
   onNavigate: (tab: string) => void;
@@ -45,6 +46,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
     companyProfile,
     t,
   } = useInventory();
+  const fd = useFormatDate();
 
   // Metrics calculations
   const totalValuation = items.reduce((acc, i) => acc + i.quantity * i.unitPrice, 0);
@@ -87,7 +89,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         {/* Store heading + what needs attention today */}
         <div className="relative z-10 min-w-0">
           <p className="text-xs font-semibold text-slate-600 dark:text-slate-400">
-            {new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}
+            {fd(new Date(), 'long')}
           </p>
           <h1 className="mt-1 text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white truncate">
             {companyProfile.companyName || t('nav_dashboard')}
@@ -308,7 +310,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                           <>
                             <span aria-hidden="true">·</span>
                             <span className="text-amber-700 dark:text-amber-400 font-mono tabular-nums">
-                              {t('exp_short')}: {item.expiryDate}
+                              {t('exp_short')}: {fd(item.expiryDate)}
                             </span>
                           </>
                         )}
@@ -426,7 +428,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                           <span className="truncate">{tx.reason}</span>
                         </div>
                         <div className="text-[10px] text-slate-600 dark:text-slate-400 tabular-nums">
-                          {new Date(tx.createdAt).toLocaleDateString()} {new Date(tx.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                          {fd(tx.createdAt, 'datetime')}
                         </div>
                       </div>
 

@@ -25,9 +25,11 @@ import { useToast } from '../components/Toast';
 import { ETRReceiptModal } from './ETRReceiptModal';
 import { fmt } from '../i18n/fmt';
 import { backdrop } from '../lib/dismiss';
+import { useFormatDate } from '../lib/dates';
 
 export const CreditLedgerView: React.FC = () => {
   const { items, companyProfile, businessType, profile, quickAdjustStock, t } = useInventory();
+  const fd = useFormatDate();
   const { toast } = useToast();
   const customerNoun = t(profile.customerNounKey);
 
@@ -363,7 +365,7 @@ export const CreditLedgerView: React.FC = () => {
                 <div className="text-right">
                   <div className="text-[10px] text-slate-400">{t('due_date_label')}</div>
                   <div className={`font-bold ${effectiveStatus(r) === 'overdue' ? 'text-rose-500' : 'text-slate-600'}`}>
-                    {r.dueDate}
+                    {fd(r.dueDate)}
                   </div>
                 </div>
               </div>
@@ -430,7 +432,7 @@ export const CreditLedgerView: React.FC = () => {
                     {fmt(t('barcode_etb'), [r.remainingAmount.toLocaleString()])}</td>
                   <td className="py-3 px-3 text-center font-mono">
                     <span className={effectiveStatus(r) === 'overdue' ? 'text-rose-600 font-bold' : 'text-slate-500'}>
-                      {r.dueDate}
+                      {fd(r.dueDate)}
                     </span>
                   </td>
                   <td className="py-3 px-3 text-center">
@@ -634,8 +636,8 @@ export const CreditLedgerView: React.FC = () => {
                 <div><strong>{t('invoice_ref_label')}</strong> {selectedRecord.invoiceNumber}</div>
                 <div><strong>{t('customer_label')}</strong> {selectedRecord.customerName}</div>
                 <div><strong>{t('phone_label_short')}</strong> {selectedRecord.customerPhone}</div>
-                <div><strong>{t('issued_date_label')}</strong> {selectedRecord.createdAt}</div>
-                <div><strong>{t('due_date_label')}</strong> {selectedRecord.dueDate}</div>
+                <div><strong>{t('issued_date_label')}</strong> {fd(selectedRecord.createdAt)}</div>
+                <div><strong>{t('due_date_label')}</strong> {fd(selectedRecord.dueDate)}</div>
               </div>
 
               <div className="border-t border-b border-slate-200 py-2 space-y-1">

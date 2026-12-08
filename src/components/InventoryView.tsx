@@ -19,6 +19,7 @@ import { useToast } from '../components/Toast';
 import { escapeHtml, printHtmlDocument } from '../lib/posHardware';
 import { fmt } from '../i18n/fmt';
 import { backdrop } from '../lib/dismiss';
+import { useFormatDate } from '../lib/dates';
 
 const parseCSV = (text: string): string[][] => {
   const rows: string[][] = [];
@@ -90,6 +91,7 @@ export const InventoryView: React.FC<InventoryViewProps> = ({
   onOpenPricing,
 }) => {
   const { items, deleteItem, tier, importItems, warehouses, businessType, profile, t } = useInventory();
+  const fd = useFormatDate();
   const { toast } = useToast();
   const [showFilters, setShowFilters] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
@@ -958,7 +960,7 @@ export const InventoryView: React.FC<InventoryViewProps> = ({
                   {item.expiryDate && (
                     <div className="text-[11px] font-mono text-amber-600 dark:text-amber-400 bg-amber-500/10 px-2.5 py-1 rounded-lg flex items-center justify-between">
                       <span>{t('batch_lot')}: {item.batchNumber || t('not_available_short')}</span>
-                      <span>{t('exp_short')}: {item.expiryDate}</span>
+                      <span>{t('exp_short')}: {fd(item.expiryDate)}</span>
                     </div>
                   )}
 
@@ -1105,7 +1107,7 @@ export const InventoryView: React.FC<InventoryViewProps> = ({
                           <div>{item.batchNumber || '—'}</div>
                           {item.expiryDate ? (
                             <span className="text-[10px] text-amber-600 dark:text-amber-400 font-bold">
-                              {item.expiryDate}
+                              {fd(item.expiryDate)}
                             </span>
                           ) : (
                             <span className="text-slate-400">—</span>

@@ -15,6 +15,7 @@ import { useInventory } from '../context/InventoryContext';
 import { PurchaseOrder } from '../types/inventory';
 import { fmt } from '../i18n/fmt';
 import { backdrop } from '../lib/dismiss';
+import { useFormatDate } from '../lib/dates';
 
 interface PurchaseOrdersViewProps {
   onOpenCreatePO: () => void;
@@ -28,6 +29,7 @@ export const PurchaseOrdersView: React.FC<PurchaseOrdersViewProps> = ({
   onNavigate,
 }) => {
   const { purchaseOrders, receivePurchaseOrder, updatePurchaseOrder, t } = useInventory();
+  const fd = useFormatDate();
   const [filterStatus, setFilterStatus] = useState<string>('all');
   const [poToReceive, setPoToReceive] = useState<PurchaseOrder | null>(null);
   const [poToCancel, setPoToCancel] = useState<PurchaseOrder | null>(null);
@@ -280,11 +282,11 @@ export const PurchaseOrdersView: React.FC<PurchaseOrdersViewProps> = ({
                         {fmt(t('barcode_etb'), [po.totalAmount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })])}</td>
 
                       <td className="py-3 px-3 text-slate-500 dark:text-slate-400 font-mono text-[11px]">
-                        {po.orderDate}
+                        {fd(po.orderDate)}
                       </td>
 
                       <td className="py-3 px-3 text-slate-700 dark:text-slate-300 font-mono text-[11px]">
-                        {po.expectedDate || '—'}
+                        {fd(po.expectedDate)}
                       </td>
 
                       <td className="py-3 px-4 text-right" onClick={(e) => e.stopPropagation()}>

@@ -19,6 +19,7 @@ import { LedgerEntryType } from '../types/inventory';
 import { escapeHtml, printHtmlDocument } from '../lib/posHardware';
 import { useToast } from './Toast';
 import { fmt } from '../i18n/fmt';
+import { useFormatDate } from '../lib/dates';
 
 const LEDGER_TYPE_CONFIG: Record<LedgerEntryType, { labelKey: string; icon: React.FC<any>; color: string }> = {
   purchase: { labelKey: 'ledger_filter_purchase', icon: Receipt, color: 'border-blue-200 bg-blue-50 text-blue-700 dark:bg-blue-900/20 dark:text-blue-400 dark:border-blue-800' },
@@ -34,6 +35,7 @@ const LEDGER_TYPE_CONFIG: Record<LedgerEntryType, { labelKey: string; icon: Reac
 
 export const LedgerView: React.FC = () => {
   const { transactions, t, isOnline } = useInventory();
+  const fd = useFormatDate();
   const { toast } = useToast();
   const [searchTerm, setSearchTerm] = useState('');
   const [typeFilter, setTypeFilter] = useState<string>('all');
@@ -289,7 +291,7 @@ export const LedgerView: React.FC = () => {
                   return (
                     <tr key={entry.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
                       <td className="px-4 py-3 text-slate-600 dark:text-slate-400 font-mono text-xs">
-                        {new Date(entry.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}
+                        {fd(entry.createdAt)}
                       </td>
                       <td className="px-4 py-3">
                         <div className="font-medium text-slate-900 dark:text-white">{entry.itemName}</div>

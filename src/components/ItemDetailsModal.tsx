@@ -16,6 +16,7 @@ import { useInventory } from '../context/InventoryContext';
 import { ledgerDirection } from '../lib/ledger';
 import { fmt } from '../i18n/fmt';
 import { backdrop } from '../lib/dismiss';
+import { useFormatDate } from '../lib/dates';
 
 interface ItemDetailsModalProps {
   isOpen: boolean;
@@ -37,6 +38,7 @@ export const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
   onOpenETR,
 }) => {
   const { transactions, deleteItem, t } = useInventory();
+  const fd = useFormatDate();
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
 
   useEffect(() => {
@@ -176,7 +178,7 @@ export const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
               <Calendar className="w-4 h-4 text-rose-500 shrink-0" />
               <div>
                 <span className="text-slate-500 text-[11px] block">{t('expiry_date')}</span>
-                <span className="font-mono font-bold text-rose-600 dark:text-rose-400">{item.expiryDate}</span>
+                <span className="font-mono font-bold text-rose-600 dark:text-rose-400">{fd(item.expiryDate)}</span>
               </div>
             </div>
           )}
@@ -271,7 +273,7 @@ export const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
                   <div>
                     <div className="text-slate-800 dark:text-slate-200 font-medium">{tx.reason}</div>
                     <div className="text-[10px] text-slate-500 font-mono">
-                      {new Date(tx.createdAt).toLocaleDateString()} {new Date(tx.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                      {fd(tx.createdAt, 'datetime')}
                     </div>
                   </div>
                   <div className="text-right font-mono">

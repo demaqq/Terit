@@ -5,6 +5,7 @@ import { useToast } from '../components/Toast';
 import { allowsFraction, daysUntilExpiry, expiryState } from '../data/businessProfiles';
 import { backdrop } from '../lib/dismiss';
 import { fmt } from '../i18n/fmt';
+import { useFormatDate } from '../lib/dates';
 
 interface QuickAdjustModalProps {
   isOpen: boolean;
@@ -29,6 +30,7 @@ export const QuickAdjustModal: React.FC<QuickAdjustModalProps> = ({
   targetItemId,
 }) => {
   const { items, quickAdjustStock, businessType, profile, t } = useInventory();
+  const fd = useFormatDate();
   const { toast } = useToast();
   const [selectedItemId, setSelectedItemId] = useState(targetItemId || items[0]?.id || '');
   const [adjustType, setAdjustType] = useState<'in' | 'out' | 'set'>('in');
@@ -175,7 +177,7 @@ export const QuickAdjustModal: React.FC<QuickAdjustModalProps> = ({
                 )}
                 {currentItem.expiryDate && (
                   <div>
-                    {(t('pharmacy_expiry'))}: {currentItem.expiryDate}
+                    {(t('pharmacy_expiry'))}: {fd(currentItem.expiryDate)}
                     {currentItem.batchNumber ? ` · ${(t('pharmacy_batch'))}: ${currentItem.batchNumber}` : ''}
                   </div>
                 )}

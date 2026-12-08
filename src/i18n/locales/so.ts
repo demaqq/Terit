@@ -1431,6 +1431,9 @@ const dict: Record<string, string> = {
   "today_profit": "Faa'iidada maanta",
   "today_by_payment": "Habka lacag bixinta",
   "today_none": "Maanta weli iib ma jiro",
+  "cal_label": "Kalandarka",
+  "cal_ethiopian": "Itoobiyaan",
+  "cal_gregorian": "Miilaadi",
 };
 
 export default dict;

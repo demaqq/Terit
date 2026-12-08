@@ -1431,6 +1431,9 @@ const dict: Record<string, string> = {
   "today_profit": "Today's profit",
   "today_by_payment": "By payment",
   "today_none": "No sales yet today",
+  "cal_label": "Calendar",
+  "cal_ethiopian": "Ethiopian",
+  "cal_gregorian": "Gregorian",
 };
 
 export default dict;

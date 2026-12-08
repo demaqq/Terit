@@ -320,5 +320,7 @@ export interface CompanyProfile {
   customUnits?: string[];
   /** Facts and preferences the owner taught Terit Copilot (prices, suppliers, policies). */
   copilotNotes?: string;
+  /** Calendar for displayed dates; unset = Ethiopian for Amharic/Tigrinya, else Gregorian. */
+  calendar?: 'ethiopian' | 'gregorian';
 }
 

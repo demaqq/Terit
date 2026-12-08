@@ -4,6 +4,7 @@ import { useInventory } from '../context/InventoryContext';
 import { daysUntilExpiry, expiryState } from '../data/businessProfiles';
 import { loadCreditRecords, isOverdue } from '../lib/creditRecords';
 import type { CreditRecord } from '../types/inventory';
+import { useFormatDate } from '../lib/dates';
 
 const etb = (n: number) => `${Math.round(n).toLocaleString()} ETB`;
 
@@ -131,6 +132,7 @@ const ReceivablesInsight: React.FC<{
   onNavigate: (tab: string) => void;
 }> = ({ businessType, customerNoun, onNavigate }) => {
   const { profile, t } = useInventory();
+  const fd = useFormatDate();
   const [records, setRecords] = useState<CreditRecord[]>(() => loadCreditRecords(businessType));
   useEffect(() => {
     setRecords(loadCreditRecords(businessType));
@@ -168,7 +170,7 @@ const ReceivablesInsight: React.FC<{
                 <span className="text-slate-500 dark:text-slate-400 font-mono"> · {r.customerPhone}</span>
               </span>
               <span className="shrink-0 font-semibold tabular-nums text-rose-700 dark:text-rose-400">
-                {etb(r.remainingAmount)} · {t('insight_due')} {r.dueDate}
+                {etb(r.remainingAmount)} · {t('insight_due')} {fd(r.dueDate)}
               </span>
             </li>
           ))}

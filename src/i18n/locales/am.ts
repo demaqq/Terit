@@ -1431,6 +1431,9 @@ const dict: Record<string, string> = {
   "today_profit": "የዛሬ ትርፍ",
   "today_by_payment": "በክፍያ ዓይነት",
   "today_none": "ዛሬ እስካሁን ሽያጭ የለም",
+  "cal_label": "የቀን መቁጠሪያ",
+  "cal_ethiopian": "ኢትዮጵያዊ",
+  "cal_gregorian": "ግሪጎሪያን",
 };
 
 export default dict;
