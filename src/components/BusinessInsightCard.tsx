@@ -57,7 +57,7 @@ const Stat: React.FC<{ label: string; value: string; tone: 'bad' | 'warn' | 'neu
   <div className="rounded-xl terit-glass-sub p-3 min-w-0">
     <div className="text-[11px] font-semibold text-slate-600 dark:text-slate-400">{label}</div>
     <div
-      className={`mt-1 text-lg font-bold font-mono tabular-nums truncate ${
+      className={`mt-1 text-base sm:text-lg font-bold font-mono tabular-nums break-words ${
         tone === 'bad' ? 'text-rose-700 dark:text-rose-400' : tone === 'warn' ? 'text-amber-700 dark:text-amber-400' : 'text-slate-900 dark:text-white'
       }`}
     >
@@ -92,7 +92,7 @@ const ExpiryInsight: React.FC<{ items: ReturnType<typeof useInventory>['items'];
       action={t('nav_inventory')}
       onAction={() => onNavigate('inventory')}
     >
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3">
         <Stat label={t('insight_expired')} value={String(expired.length)} tone={expired.length ? 'bad' : 'neutral'} />
         <Stat label={t('insight_expiring_soon')} value={String(soon.length)} tone={soon.length ? 'warn' : 'neutral'} />
         <Stat label={t('insight_value_at_risk')} value={etb(valueAtRisk)} tone={valueAtRisk ? 'warn' : 'neutral'} />
@@ -154,7 +154,7 @@ const ReceivablesInsight: React.FC<{
       action={t('nav_credit')}
       onAction={() => onNavigate('credit')}
     >
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3">
         <Stat label={t('insight_outstanding')} value={etb(outstanding)} tone="neutral" />
         <Stat label={t('insight_overdue')} value={etb(overdueTotal)} tone={overdueTotal ? 'bad' : 'neutral'} />
         <Stat label={t('insight_open_accounts').replace('{noun}', customerNoun)} value={String(open.length)} tone="neutral" />

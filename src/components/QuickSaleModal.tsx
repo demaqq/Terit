@@ -183,10 +183,13 @@ export const QuickSaleModal: React.FC<{ isOpen: boolean; onClose: () => void }> 
         {lines.length > 0 ? (
           <div className="rounded-2xl border border-slate-200 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800">
             {lines.map((l) => (
-              <div key={l.itemId} className="p-2.5 flex items-center gap-2">
-                <div className="flex-1 min-w-0">
-                  <div className="text-xs font-semibold truncate">{l.name}</div>
-                  <div className="flex items-center gap-1 text-[11px] text-slate-500">
+              <div key={l.itemId} className="p-2.5 space-y-1.5">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="text-xs font-semibold leading-snug min-w-0">{l.name}</div>
+                  <button type="button" onClick={() => setLines((p) => p.filter((x) => x.itemId !== l.itemId))} aria-label={t('remove_btn')} className="p-1 -mt-0.5 text-slate-400 hover:text-rose-600 cursor-pointer shrink-0"><Trash2 className="w-4 h-4" /></button>
+                </div>
+                <div className="flex items-center gap-2">
+                  <label className="flex items-center gap-1 text-[11px] text-slate-500 shrink-0">
                     <input
                       type="number"
                       min="0"
@@ -194,18 +197,17 @@ export const QuickSaleModal: React.FC<{ isOpen: boolean; onClose: () => void }> 
                       value={l.unitPrice}
                       onChange={(e) => setLines((prev) => prev.map((x) => (x.itemId === l.itemId ? { ...x, unitPrice: Number(e.target.value) } : x)))}
                       aria-label={`${t('unit_price')} ${l.name}`}
-                      className="w-20 px-1.5 py-0.5 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 tabular-nums"
+                      className="w-20 px-1.5 py-1 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs tabular-nums"
                     />
-                    <span>ETB / {l.unit}</span>
+                    <span className="whitespace-nowrap">ETB/{l.unit}</span>
+                  </label>
+                  <div className="flex items-center gap-1 shrink-0">
+                    <button type="button" onClick={() => setQty(l.itemId, Math.max(1, Number(l.qty) - 1))} aria-label="−" className="p-1.5 rounded-lg border border-slate-300 dark:border-slate-700 cursor-pointer"><Minus className="w-3.5 h-3.5" /></button>
+                    <input type="number" min="0" step="any" value={l.qty} onChange={(e) => setQty(l.itemId, Number(e.target.value))} aria-label={`${t('ledger_quantity')} ${l.name}`} className="w-12 px-1 py-1 text-center rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-bold tabular-nums" />
+                    <button type="button" onClick={() => setQty(l.itemId, Math.min(l.max, Number(l.qty) + 1))} aria-label="+" className="p-1.5 rounded-lg border border-slate-300 dark:border-slate-700 cursor-pointer"><Plus className="w-3.5 h-3.5" /></button>
                   </div>
+                  <div className="ml-auto text-sm font-bold tabular-nums whitespace-nowrap">{money((Number(l.qty) || 0) * (Number(l.unitPrice) || 0))}</div>
                 </div>
-                <div className="flex items-center gap-1">
-                  <button type="button" onClick={() => setQty(l.itemId, Math.max(1, Number(l.qty) - 1))} aria-label="−" className="p-1.5 rounded-lg border border-slate-300 dark:border-slate-700 cursor-pointer"><Minus className="w-3.5 h-3.5" /></button>
-                  <input type="number" min="0" step="any" value={l.qty} onChange={(e) => setQty(l.itemId, Number(e.target.value))} aria-label={`${t('ledger_quantity')} ${l.name}`} className="w-14 px-1.5 py-1 text-center rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-bold tabular-nums" />
-                  <button type="button" onClick={() => setQty(l.itemId, Math.min(l.max, Number(l.qty) + 1))} aria-label="+" className="p-1.5 rounded-lg border border-slate-300 dark:border-slate-700 cursor-pointer"><Plus className="w-3.5 h-3.5" /></button>
-                </div>
-                <div className="w-20 text-right text-sm font-bold tabular-nums">{money((Number(l.qty) || 0) * (Number(l.unitPrice) || 0))}</div>
-                <button type="button" onClick={() => setLines((p) => p.filter((x) => x.itemId !== l.itemId))} aria-label={t('remove_btn')} className="p-1 text-slate-400 hover:text-rose-600 cursor-pointer"><Trash2 className="w-4 h-4" /></button>
               </div>
             ))}
           </div>
