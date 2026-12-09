@@ -1,9 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ShoppingBag, ArrowRight } from 'lucide-react';
 import { useInventory } from '../context/InventoryContext';
-import { loadSales, type SalePayment } from '../lib/salesRecords';
-import { loadCreditRecords } from '../lib/creditRecords';
-import { isSaleEntry } from '../lib/ledger';
+import { summariseSales } from '../lib/salesSummary';
+import { loadExpenses, localDay } from '../lib/expenses';
 import { fmt } from '../i18n/fmt';
 
 const money = (n: number) => Math.round(n).toLocaleString();
@@ -20,47 +19,20 @@ export const TodaySalesCard: React.FC<{ onSell: () => void }> = ({ onSell }) => 
     const bump = () => setTick((n) => n + 1);
     window.addEventListener('terit:sales', bump);
     window.addEventListener('terit:credit-records', bump);
+    window.addEventListener('terit:expenses', bump);
     return () => {
       window.removeEventListener('terit:sales', bump);
       window.removeEventListener('terit:credit-records', bump);
+      window.removeEventListener('terit:expenses', bump);
     };
   }, []);
 
   const today = useMemo(() => {
     const start = new Date();
     start.setHours(0, 0, 0, 0);
-    const since = start.getTime();
-    const sales = loadSales(businessType).filter((s) => new Date(s.createdAt).getTime() >= since);
-    const byPay = new Map<SalePayment | 'other', number>();
-    let total = 0;
-    let cost = 0;
-    let count = sales.length;
-    const counted = new Set(sales.map((s) => s.receiptNo));
-    for (const s of sales) {
-      total += s.total;
-      cost += s.cost;
-      byPay.set(s.payment, (byPay.get(s.payment) || 0) + s.total);
-    }
-    const creditInvoices = new Set(loadCreditRecords(businessType).map((r) => r.invoiceNumber));
-    const others = new Map<string, { total: number; cost: number; pay: SalePayment | 'other' }>();
-    for (const tx of transactions) {
-      if (!isSaleEntry(tx) || new Date(tx.createdAt).getTime() < since) continue;
-      const ref = tx.referenceId || tx.referenceNumber || tx.id;
-      if (counted.has(ref)) continue;
-      const item = items.find((i) => i.id === tx.itemId);
-      const q = Math.abs(tx.quantity);
-      const cur = others.get(ref) || { total: 0, cost: 0, pay: creditInvoices.has(ref) ? 'credit' : 'other' };
-      cur.total += q * (item?.unitPrice || 0);
-      cur.cost += q * (tx.unitCost ?? item?.costPrice ?? 0);
-      others.set(ref, cur);
-    }
-    for (const o of others.values()) {
-      total += o.total;
-      cost += o.cost;
-      count += 1;
-      byPay.set(o.pay, (byPay.get(o.pay) || 0) + o.total);
-    }
-    return { total, profit: total - cost, count, byPay: [...byPay.entries()].sort((a, b) => b[1] - a[1]) };
+    const sum = summariseSales(businessType, items, transactions, start.getTime());
+    const spent = loadExpenses(businessType).filter((e) => e.date === localDay()).reduce((x, e) => x + e.amount, 0);
+    return { ...sum, spent, byPay: sum.byPayment };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [items, transactions, businessType, tick]);
 
@@ -79,6 +51,9 @@ export const TodaySalesCard: React.FC<{ onSell: () => void }> = ({ onSell }) => 
           <div className={`mt-1 text-xl sm:text-2xl font-bold tabular-nums truncate ${today.profit >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'}`}>
             {money(today.profit)} <span className="text-xs font-medium text-slate-500">ETB</span>
           </div>
+          {today.spent > 0 && (
+            <div className="text-[11px] text-slate-500 tabular-nums">{fmt(t('today_after_expenses'), [money(today.profit - today.spent)])}</div>
+          )}
         </div>
         <div className="min-w-0">
           <div className="text-xs font-semibold text-slate-700 dark:text-slate-300">{t('today_by_payment')}</div>

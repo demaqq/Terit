@@ -237,6 +237,8 @@ export interface CreditRecord {
   notes?: string;
   createdAt: string;
   settledAt?: string;
+  /** Ids of payment receipt photos (telebirr/bank proof) in the photo store. */
+  paymentPhotos?: string[];
 }
 
 export type StaffRole = 'admin' | 'manager' | 'pharmacist' | 'storekeeper' | 'cashier';
@@ -268,6 +270,8 @@ export interface StaffMember {
   commissionRate?: number;
   paymentStatus: 'paid' | 'pending';
   lastPaymentDate?: string;
+  /** SHA-256 of the staff member's 4-digit PIN (never the PIN itself). */
+  pinHash?: string;
 }
 
 export interface AlertSettings {

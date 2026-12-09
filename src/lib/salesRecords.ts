@@ -20,6 +20,10 @@ export interface SaleRecord {
   total: number;
   cost: number;
   customerName?: string;
+  /** Staff member who made the sale (when staff PINs are in use). */
+  staffName?: string;
+  /** Id of a receipt photo in the photo store (telebirr/bank proof). */
+  photoId?: string;
 }
 
 const key = (biz: BusinessType) => `terit_sales_${biz}`;

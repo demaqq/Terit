@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   Users,
   Plus,
@@ -7,15 +7,39 @@ import {
   Shield,
   Search,
   X,
-} from 'lucide-react';
+ KeyRound, } from 'lucide-react';
 import { useInventory } from '../context/InventoryContext';
 import { StaffMember, StaffRole, AttendanceLog } from '../types/inventory';
 import { BUSINESS_PRESET_ATTENDANCE, BUSINESS_PRESET_STAFF } from '../data/businessPresets';
 import { fmt } from '../i18n/fmt';
 import { backdrop } from '../lib/dismiss';
+import { useToast } from './Toast';
+import { hashPin } from '../lib/staff';
+import { summariseSales } from '../lib/salesSummary';
 
 export const StaffRosterView: React.FC = () => {
-  const { warehouses, businessType, t } = useInventory();
+  const { warehouses, businessType, items, transactions, t } = useInventory();
+  const { toast } = useToast();
+  const [pinFor, setPinFor] = useState<StaffMember | null>(null);
+  const [pin1, setPin1] = useState('');
+  const [pin2, setPin2] = useState('');
+  const salesByStaff = useMemo(() => {
+    const d = new Date();
+    return new Map(summariseSales(businessType, items, transactions, new Date(d.getFullYear(), d.getMonth(), 1).getTime()).byStaff);
+  }, [businessType, items, transactions]);
+  const savePin = async () => {
+    if (!pinFor) return;
+    if (!/^\d{4}$/.test(pin1) || pin1 !== pin2) {
+      toast(t('pin_mismatch'), 'error');
+      return;
+    }
+    const hash = await hashPin(pinFor.id, pin1);
+    setStaffList((prev) => prev.map((x) => (x.id === pinFor.id ? { ...x, pinHash: hash } : x)));
+    toast(fmt(t('pin_saved'), [pinFor.name]), 'success');
+    setPinFor(null);
+    setPin1('');
+    setPin2('');
+  };
 
   const loadStaffForBiz = (biz: typeof businessType): StaffMember[] => {
     try {
@@ -76,6 +100,7 @@ export const StaffRosterView: React.FC = () => {
     try {
       localStorage.setItem(`terit_staff_${businessType}`, JSON.stringify(staffList));
       localStorage.setItem(`terit_attendance_${businessType}`, JSON.stringify(attendance));
+      window.dispatchEvent(new CustomEvent('terit:staff'));
     } catch {}
   }, [staffList, attendance, businessType]);
 
@@ -287,6 +312,7 @@ export const StaffRosterView: React.FC = () => {
                 <th className="py-3 px-3 font-bold text-right">{t('monthly_salary_col')}</th>
                 <th className="py-3 px-3 font-bold text-center">{t('shift_status_col')}</th>
                 <th className="py-3 px-3 font-bold text-center">{t('payroll_status_col')}</th>
+                <th className="py-3 px-3 font-bold text-right">{t('staff_sales_month')}</th>
                 <th className="py-3 px-4 font-bold text-right">{t('actions')}</th>
               </tr>
             </thead>
@@ -328,7 +354,22 @@ export const StaffRosterView: React.FC = () => {
                       {s.paymentStatus === 'paid' ? (t('paid_status')) : (t('pending_status'))}
                     </button>
                   </td>
+                  <td className="py-3 px-3 text-right font-bold tabular-nums whitespace-nowrap">
+                    {(salesByStaff.get(s.name) || 0).toLocaleString()} ETB
+                  </td>
                   <td className="py-3 px-4 text-right whitespace-nowrap">
+                    <button
+                      onClick={() => {
+                        setPinFor(s);
+                        setPin1('');
+                        setPin2('');
+                      }}
+                      className="mr-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold border border-slate-300 dark:border-slate-700 hover:border-amber-500 cursor-pointer inline-flex items-center gap-1"
+                      title={s.pinHash ? t('pin_change') : t('pin_set')}
+                    >
+                      <KeyRound className="w-3.5 h-3.5" />
+                      {s.pinHash ? t('pin_change') : t('pin_set')}
+                    </button>
                     <button
                       onClick={() => handleToggleShift(s.id)}
                       className={`px-3 py-1.5 rounded-xl font-bold text-xs transition-colors cursor-pointer ${
@@ -346,6 +387,24 @@ export const StaffRosterView: React.FC = () => {
           </table>
         </div>
       </div>
+
+      {pinFor && (
+        <div {...backdrop(() => setPinFor(null))} className="fixed inset-0 z-50 flex p-3 sm:p-5 bg-slate-900/55 dark:bg-slate-950/75 backdrop-blur-md overflow-y-auto">
+          <div className="terit-modal rounded-3xl max-w-xs w-full p-5 m-auto space-y-3 text-slate-900 dark:text-slate-100">
+            <h3 className="font-bold flex items-center gap-2"><KeyRound className="w-4 h-4 text-amber-600" />{fmt(t('pin_title'), [pinFor.name])}</h3>
+            <p className="text-xs text-slate-600 dark:text-slate-400">{t('pin_help')}</p>
+            {[[pin1, setPin1, t('pin_enter')], [pin2, setPin2, t('pin_repeat')]].map(([v, set, label]) => (
+              <input key={label as string} type="password" inputMode="numeric" maxLength={4} autoComplete="new-password" value={v as string}
+                onChange={(e) => (set as (x: string) => void)(e.target.value.replace(/\D/g, ''))} placeholder={label as string} aria-label={label as string}
+                className="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-center text-lg tracking-[0.5em]" />
+            ))}
+            <div className="flex justify-end gap-2 pt-1">
+              <button type="button" onClick={() => setPinFor(null)} className="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 cursor-pointer">{t('cancel_btn')}</button>
+              <button type="button" onClick={savePin} className="px-4 py-2 rounded-xl bg-amber-500 text-white text-sm font-bold cursor-pointer">{t('pin_save_btn')}</button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* MODAL: Add Staff Member */}
       {isAddStaffOpen && (

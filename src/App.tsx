@@ -53,6 +53,7 @@ const PurchaseOrdersView = lazy(() => import('./components/PurchaseOrdersView').
 const SuppliersView = lazy(() => import('./components/SuppliersView').then((m) => ({ default: m.SuppliersView })));
 const WarehousesView = lazy(() => import('./components/WarehousesView').then((m) => ({ default: m.WarehousesView })));
 const ReportsView = lazy(() => import('./components/ReportsView').then((m) => ({ default: m.ReportsView })));
+const ExpensesView = lazy(() => import('./components/ExpensesView').then((m) => ({ default: m.ExpensesView })));
 const CatalogView = lazy(() => import('./components/CatalogView').then((m) => ({ default: m.CatalogView })));
 const CreditLedgerView = lazy(() => import('./components/CreditLedgerView').then((m) => ({ default: m.CreditLedgerView })));
 const StaffRosterView = lazy(() => import('./components/StaffRosterView').then((m) => ({ default: m.StaffRosterView })));
@@ -369,6 +370,8 @@ function AppContent() {
             )}
 
             {activeTab === 'credit' && <CreditLedgerView />}
+
+            {activeTab === 'expenses' && <ExpensesView />}
 
             {activeTab === 'catalog' && <CatalogView onOpenAddItem={handleOpenAddItem} />}
 

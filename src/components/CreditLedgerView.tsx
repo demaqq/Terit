@@ -25,6 +25,8 @@ import { useToast } from '../components/Toast';
 import { ETRReceiptModal } from './ETRReceiptModal';
 import { fmt } from '../i18n/fmt';
 import { backdrop } from '../lib/dismiss';
+import { ReceiptPhotoPicker, ReceiptPhotoLink } from './ReceiptPhoto';
+import { savePhoto } from '../lib/photos';
 import { useFormatDate } from '../lib/dates';
 
 export const CreditLedgerView: React.FC = () => {
@@ -97,10 +99,13 @@ export const CreditLedgerView: React.FC = () => {
     setSettleAmount(record.remainingAmount);
     setSettleMethod('cash');
     setSettleNote('');
+    setSettlePhoto(null);
     setIsSettleOpen(true);
   };
 
-  const handleConfirmSettle = (e: React.FormEvent) => {
+  const [settlePhoto, setSettlePhoto] = useState<string | null>(null);
+
+  const handleConfirmSettle = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedRecord) return;
 
@@ -112,6 +117,8 @@ export const CreditLedgerView: React.FC = () => {
       return;
     }
 
+    const newPhotoId = `pay-${selectedRecord.id}-${Date.now()}`;
+    const photoId = settlePhoto && (await savePhoto(newPhotoId, settlePhoto)) ? newPhotoId : undefined;
     const newPaid = selectedRecord.paidAmount + settleAmount;
     const newRemaining = selectedRecord.totalAmount - newPaid;
     const newStatus: DebtStatus = newRemaining === 0 ? 'paid' : 'partial';
@@ -127,6 +134,7 @@ export const CreditLedgerView: React.FC = () => {
               paymentMethod: settleMethod,
               settledAt: newRemaining === 0 ? new Date().toISOString().split('T')[0] : r.settledAt,
               notes: settleNote.trim() ? [r.notes, `${t('payment_reference_label')}: ${settleNote.trim()}`].filter(Boolean).join(' | ') : r.notes,
+              paymentPhotos: photoId ? [...(r.paymentPhotos || []), photoId] : r.paymentPhotos,
             }
           : r
       )
@@ -447,6 +455,11 @@ export const CreditLedgerView: React.FC = () => {
                     >
                       {t(`credit_status_${effectiveStatus(r)}`) || effectiveStatus(r)}
                     </span>
+                    {r.paymentPhotos?.length ? (
+                      <div className="mt-1">
+                        <ReceiptPhotoLink photoId={r.paymentPhotos[r.paymentPhotos.length - 1]} />
+                      </div>
+                    ) : null}
                   </td>
                   <td className="py-3 px-4 text-right">
                     <div className="flex items-center justify-end gap-1.5">
@@ -575,6 +588,8 @@ export const CreditLedgerView: React.FC = () => {
                   className="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm"
                 />
               </div>
+
+              {settleMethod !== 'cash' && <ReceiptPhotoPicker value={settlePhoto} onChange={setSettlePhoto} />}
 
               {settleMethod === 'telebirr' && (
                 <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/20 border border-amber-500/30 text-[11px] text-amber-900 dark:text-amber-200 space-y-1">

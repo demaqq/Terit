@@ -8,6 +8,10 @@ import { allowsFraction, defaultDueDate, expiryState } from '../data/businessPro
 import { loadSales, saveSales, newReceiptNo, type SaleLine, type SalePayment } from '../lib/salesRecords';
 import { loadCreditRecords, saveCreditRecords, outstandingForCustomer } from '../lib/creditRecords';
 import type { CreditRecord } from '../types/inventory';
+import { SellerBar } from './SellerBar';
+import { ReceiptPhotoPicker } from './ReceiptPhoto';
+import { savePhoto } from '../lib/photos';
+import { useActiveStaff, useStaffWithPins } from '../lib/staff';
 
 const money = (n: number) => n.toLocaleString(undefined, { maximumFractionDigits: 2 });
 
@@ -25,6 +29,10 @@ export const QuickSaleModal: React.FC<{ isOpen: boolean; onClose: () => void }> 
   const [custName, setCustName] = useState('');
   const [custPhone, setCustPhone] = useState('+251 9');
   const [saving, setSaving] = useState(false);
+  const [photo, setPhoto] = useState<string | null>(null);
+  const seller = useActiveStaff();
+  const pinStaff = useStaffWithPins();
+  const needsSeller = pinStaff.length > 0 && !seller;
 
   const matches = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -56,6 +64,10 @@ export const QuickSaleModal: React.FC<{ isOpen: boolean; onClose: () => void }> 
 
   const confirm = async () => {
     if (lines.length === 0) return;
+    if (needsSeller) {
+      toast(t('seller_required'), 'error');
+      return;
+    }
     for (const l of lines) {
       const item = items.find((i) => i.id === l.itemId);
       if (!item) continue;
@@ -102,8 +114,9 @@ export const QuickSaleModal: React.FC<{ isOpen: boolean; onClose: () => void }> 
     if (done.length) {
       const saleTotal = done.reduce((s, l) => s + l.qty * l.unitPrice, 0);
       const saleCost = done.reduce((s, l) => s + l.qty * l.unitCost, 0);
+      const photoId = photo && (await savePhoto(`sale-${receiptNo}`, photo)) ? `sale-${receiptNo}` : undefined;
       saveSales(businessType, [
-        { id: `sale-${Date.now()}`, receiptNo, createdAt: new Date().toISOString(), payment, lines: done, total: saleTotal, cost: saleCost, customerName: custName.trim() || undefined },
+        { id: `sale-${Date.now()}`, receiptNo, createdAt: new Date().toISOString(), payment, lines: done, total: saleTotal, cost: saleCost, customerName: custName.trim() || undefined, staffName: seller?.name, photoId },
         ...loadSales(businessType),
       ]);
       if (credits) {
@@ -127,6 +140,7 @@ export const QuickSaleModal: React.FC<{ isOpen: boolean; onClose: () => void }> 
       setCustName('');
       setCustPhone('+251 9');
       setPayment('cash');
+      setPhoto(null);
       onClose();
     }
     setSaving(false);
@@ -154,6 +168,8 @@ export const QuickSaleModal: React.FC<{ isOpen: boolean; onClose: () => void }> 
           </h2>
           <p className="text-xs text-slate-600 dark:text-slate-400">{t('qs_subtitle')}</p>
         </div>
+
+        <SellerBar />
 
         {/* Find items */}
         <div className="space-y-2">
@@ -235,6 +251,7 @@ export const QuickSaleModal: React.FC<{ isOpen: boolean; onClose: () => void }> 
               </button>
             ))}
           </div>
+          {payment !== 'cash' && payment !== 'credit' && <ReceiptPhotoPicker value={photo} onChange={setPhoto} />}
           {payment === 'credit' && (
             <div className="grid grid-cols-2 gap-2">
               <input value={custName} onChange={(e) => setCustName(e.target.value)} placeholder={t('qs_customer_ph')} aria-label={t('qs_customer_ph')} className={inputCls} />
@@ -253,7 +270,7 @@ export const QuickSaleModal: React.FC<{ isOpen: boolean; onClose: () => void }> 
           <button
             type="button"
             onClick={confirm}
-            disabled={saving || lines.length === 0}
+            disabled={saving || lines.length === 0 || needsSeller}
             className="px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-600 disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-bold cursor-pointer"
           >
             {t('qs_confirm')}
