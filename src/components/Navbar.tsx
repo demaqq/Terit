@@ -11,6 +11,8 @@ import {
   User,
   Smartphone,
   CalendarDays,
+  Download,
+  Send,
 } from 'lucide-react';
 import { useInventory } from '../context/InventoryContext';
 import { PRIMARY_NAV, SECONDARY_NAV } from '../navigation';
@@ -22,6 +24,8 @@ const NAV_IDLE =
 import { SupportedLanguage, BUSINESS_TYPES } from '../i18n/translations';
 import { useClickOutside } from '../lib/dismiss';
 import { useCalendar } from '../lib/dates';
+import { useInstallPrompt } from '../lib/install';
+import { COMMUNITY_URL } from '../config/community';
 import { TeritMark } from './TeritLogo';
 
 interface NavbarProps {
@@ -58,6 +62,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     t,
     profile,
   } = useInventory();
+  const { canInstall, install } = useInstallPrompt();
   const calendar = useCalendar();
 
   const [isLangMenuOpen, setIsLangMenuOpen] = useState(false);
@@ -312,6 +317,31 @@ export const Navbar: React.FC<NavbarProps> = ({
                     <Crown className="w-4 h-4 text-amber-500" />
                     <span>{tierLabel} · {t('manage_plan_btn')}</span>
                   </button>
+                  {canInstall && (
+                    <button
+                      onClick={() => {
+                        setIsProfileMenuOpen(false);
+                        void install();
+                      }}
+                      role="menuitem"
+                      className="w-full flex items-center gap-2.5 px-3.5 py-2.5 text-left text-sm font-semibold text-amber-700 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-950/30 transition-colors cursor-pointer"
+                    >
+                      <Download className="w-4 h-4" />
+                      {t('install_app')}
+                    </button>
+                  )}
+                  {COMMUNITY_URL && (
+                    <a
+                      href={COMMUNITY_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      role="menuitem"
+                      className="w-full flex items-center gap-2.5 px-3.5 py-2.5 text-left text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+                    >
+                      <Send className="w-4 h-4 text-sky-600" />
+                      {t('join_community')}
+                    </a>
+                  )}
                   <button
                     onClick={() => setCompanyProfile({ calendar: calendar === 'ethiopian' ? 'gregorian' : 'ethiopian' })}
                     role="menuitem"

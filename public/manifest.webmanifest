@@ -1,0 +1,25 @@
+{
+  "name": "Terit (ጥሪት) — Stock & Sales",
+  "short_name": "Terit",
+  "description": "Stock, sales, credit and expenses for Ethiopian shops, pharmacies and stores. Works offline.",
+  "id": "/",
+  "start_url": "/?source=app",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#E2E6EC",
+  "theme_color": "#E8590C",
+  "lang": "am",
+  "categories": ["business", "finance", "productivity"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "shortcuts": [
+    { "name": "Sell", "short_name": "Sell", "url": "/?source=shortcut#dashboard" },
+    { "name": "Inventory", "short_name": "Stock", "url": "/?source=shortcut#inventory" },
+    { "name": "Expenses", "short_name": "Expenses", "url": "/?source=shortcut#expenses" }
+  ]
+}

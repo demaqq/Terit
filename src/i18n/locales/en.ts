@@ -1495,6 +1495,8 @@ const dict: Record<string, string> = {
   "scan_denied": "Camera access was blocked. Allow the camera for this site in your browser settings.",
   "scan_unavailable": "No camera is available on this device.",
   "scan_not_found": "No item with code {0}. Search or add it.",
+  "install_app": "Install Terit app",
+  "join_community": "Join the Terit community (Telegram)",
 };
 
 export default dict;

@@ -1495,6 +1495,8 @@ const dict: Record<string, string> = {
   "scan_denied": "የካሜራ ፈቃድ ተከልክሏል። በአሳሽዎ ቅንብሮች ውስጥ ለዚህ ጣቢያ ካሜራውን ይፍቀዱ።",
   "scan_unavailable": "በዚህ መሣሪያ ላይ ካሜራ የለም።",
   "scan_not_found": "{0} የሚል ኮድ ያለው ዕቃ የለም። ይፈልጉ ወይም ይጨምሩት።",
+  "install_app": "የTerit መተግበሪያ ይጫኑ",
+  "join_community": "የTerit ማህበረሰብን ይቀላቀሉ (ቴሌግራም)",
 };
 
 export default dict;

@@ -1495,6 +1495,8 @@ const dict: Record<string, string> = {
   "scan_denied": "ካሜራ ተኸልኪሉ። ኣብ ምድላዋት መርበብኩም ነዚ ሳይት ካሜራ ፍቐዱ።",
   "scan_unavailable": "ኣብዚ መሳርሒ ካሜራ የለን።",
   "scan_not_found": "ኮድ {0} ዘለዎ ኣቕሓ የለን። ድለዩ ወይ ወስኹ።",
+  "install_app": "ኣፕ Terit ጽዓን",
+  "join_community": "ናብ ማሕበረሰብ Terit ተጸንበሩ (ቴሌግራም)",
 };
 
 export default dict;

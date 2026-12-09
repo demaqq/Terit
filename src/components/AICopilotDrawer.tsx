@@ -412,7 +412,8 @@ Ask me in **English**, **አማርኛ**, **Afaan Oromoo**, **ትግርኛ**, or 
         return;
       }
 
-      const res = await fetch('/api/gemini/chat', {
+      // Packaged apps (Android/Windows) call the hosted server; the web app uses its own origin.
+      const res = await fetch(`${import.meta.env.VITE_API_BASE || ''}/api/gemini/chat`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

@@ -43,7 +43,8 @@ app.use(
 app.use(
   express.static(distPath, {
     setHeaders: (res, filePath) => {
-      if (filePath.endsWith('.html')) res.setHeader('Cache-Control', 'no-cache');
+      // The page and the service worker must always be revalidated so updates reach users.
+      if (filePath.endsWith('.html') || filePath.endsWith('sw.js') || filePath.endsWith('.webmanifest')) res.setHeader('Cache-Control', 'no-cache');
     },
   })
 );

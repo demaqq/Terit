@@ -1495,6 +1495,8 @@ const dict: Record<string, string> = {
   "scan_denied": "Kaameraan dhorkameera. Qindaa'ina biraawzara keessanii keessatti marsariitii kanaaf kaameraa hayyamaa.",
   "scan_unavailable": "Meeshaa kana irratti kaameraan hin jiru.",
   "scan_not_found": "Meeshaan koodii {0} qabu hin jiru. Barbaadaa ykn dabalaa.",
+  "install_app": "Appii Terit fe'i",
+  "join_community": "Hawaasa Terit makamaa (Telegram)",
 };
 
 export default dict;

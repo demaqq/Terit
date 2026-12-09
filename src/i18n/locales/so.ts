@@ -1495,6 +1495,8 @@ const dict: Record<string, string> = {
   "scan_denied": "Kamarada waa la xannibay. U oggolow kamarada boggan goobaha biraawsarka.",
   "scan_unavailable": "Qalabkan kamarad kuma jirto.",
   "scan_not_found": "Ma jiro alaab leh koodka {0}. Raadi ama ku dar.",
+  "install_app": "Ku rakib app-ka Terit",
+  "join_community": "Ku biir bulshada Terit (Telegram)",
 };
 
 export default dict;
