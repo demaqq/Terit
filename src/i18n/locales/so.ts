@@ -1490,6 +1490,11 @@ const dict: Record<string, string> = {
   "pin_save_btn": "Kaydi PIN",
   "pin_mismatch": "Geli isla 4-ta god laba jeer.",
   "pin_saved": "PIN waa loo kaydiyay {0}.",
+  "scan_title": "Iskaan barkoodka",
+  "scan_hint": "Ku hay barkoodka gudaha qaabka. Iskiis ayuu u iskaanayaa.",
+  "scan_denied": "Kamarada waa la xannibay. U oggolow kamarada boggan goobaha biraawsarka.",
+  "scan_unavailable": "Qalabkan kamarad kuma jirto.",
+  "scan_not_found": "Ma jiro alaab leh koodka {0}. Raadi ama ku dar.",
 };
 
 export default dict;

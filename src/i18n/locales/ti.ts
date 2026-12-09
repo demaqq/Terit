@@ -1490,6 +1490,11 @@ const dict: Record<string, string> = {
   "pin_save_btn": "PIN ዓቅብ",
   "pin_mismatch": "ተመሳሳሊ 4 ኣሃዛት ክልተ ግዜ ኣእትዉ።",
   "pin_saved": "PIN ን{0} ተዓቂቡ።",
+  "scan_title": "ባርኮድ ቃኝ",
+  "scan_hint": "ባርኮድ ኣብ ውሽጢ እቲ ፍሬም ሓዙ። ባዕሉ ይቃኘ።",
+  "scan_denied": "ካሜራ ተኸልኪሉ። ኣብ ምድላዋት መርበብኩም ነዚ ሳይት ካሜራ ፍቐዱ።",
+  "scan_unavailable": "ኣብዚ መሳርሒ ካሜራ የለን።",
+  "scan_not_found": "ኮድ {0} ዘለዎ ኣቕሓ የለን። ድለዩ ወይ ወስኹ።",
 };
 
 export default dict;

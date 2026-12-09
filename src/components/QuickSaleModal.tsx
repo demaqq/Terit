@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { X, Search, Minus, Plus, Trash2, ShoppingBag, Banknote, Smartphone, Building, Landmark, NotebookPen } from 'lucide-react';
+import { X, Search, ScanLine, Minus, Plus, Trash2, ShoppingBag, Banknote, Smartphone, Building, Landmark, NotebookPen } from 'lucide-react';
 import { useInventory } from '../context/InventoryContext';
 import { useToast } from './Toast';
 import { backdrop } from '../lib/dismiss';
@@ -9,6 +9,7 @@ import { loadSales, saveSales, newReceiptNo, type SaleLine, type SalePayment } f
 import { loadCreditRecords, saveCreditRecords, outstandingForCustomer } from '../lib/creditRecords';
 import type { CreditRecord } from '../types/inventory';
 import { SellerBar } from './SellerBar';
+import { CameraScanner } from './CameraScanner';
 import { ReceiptPhotoPicker } from './ReceiptPhoto';
 import { savePhoto } from '../lib/photos';
 import { useActiveStaff, useStaffWithPins } from '../lib/staff';
@@ -30,6 +31,7 @@ export const QuickSaleModal: React.FC<{ isOpen: boolean; onClose: () => void }> 
   const [custPhone, setCustPhone] = useState('+251 9');
   const [saving, setSaving] = useState(false);
   const [photo, setPhoto] = useState<string | null>(null);
+  const [scanning, setScanning] = useState(false);
   const seller = useActiveStaff();
   const pinStaff = useStaffWithPins();
   const needsSeller = pinStaff.length > 0 && !seller;
@@ -173,10 +175,29 @@ export const QuickSaleModal: React.FC<{ isOpen: boolean; onClose: () => void }> 
 
         {/* Find items */}
         <div className="space-y-2">
-          <div className="relative">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-            <input autoFocus value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t('qs_search_ph')} aria-label={t('qs_search_ph')} className={`${inputCls} pl-9`} />
+          <div className="flex gap-2">
+            <div className="relative flex-1">
+              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <input autoFocus value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t('qs_search_ph')} aria-label={t('qs_search_ph')} className={`${inputCls} pl-9`} />
+            </div>
+            <button type="button" onClick={() => setScanning(true)} aria-label={t('scan_title')} title={t('scan_title')} className="px-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-amber-500 cursor-pointer">
+              <ScanLine className="w-5 h-5" />
+            </button>
           </div>
+          {scanning && (
+            <CameraScanner
+              onClose={() => setScanning(false)}
+              onResult={(code) => {
+                setScanning(false);
+                const hit = items.find((i) => (i.barcode && i.barcode.trim() === code) || i.sku.trim().toLowerCase() === code.toLowerCase());
+                if (hit) addItem(hit.id);
+                else {
+                  setSearch(code);
+                  toast(fmt(t('scan_not_found'), [code]), 'info');
+                }
+              }}
+            />
+          )}
           <div className="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto">
             {matches.map((i) => (
               <button

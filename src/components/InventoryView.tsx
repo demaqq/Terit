@@ -12,13 +12,14 @@ import {
   ArrowUpDown,
   Crown,
   X,
-  SlidersHorizontal, BookOpen } from 'lucide-react';
+  SlidersHorizontal, BookOpen , ScanLine } from 'lucide-react';
 import { useInventory } from '../context/InventoryContext';
 import { InventoryItem, ItemStatus } from '../types/inventory';
 import { useToast } from '../components/Toast';
 import { escapeHtml, printHtmlDocument } from '../lib/posHardware';
 import { fmt } from '../i18n/fmt';
 import { allowsFraction } from '../data/businessProfiles';
+import { CameraScanner } from './CameraScanner';
 import { backdrop } from '../lib/dismiss';
 import { useFormatDate } from '../lib/dates';
 
@@ -96,6 +97,7 @@ export const InventoryView: React.FC<InventoryViewProps> = ({
   const { toast } = useToast();
   const [showFilters, setShowFilters] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
+  const [scanning, setScanning] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [selectedLocation, setSelectedLocation] = useState('all');
   const [selectedStatus, setSelectedStatus] = useState<string>('all');
@@ -611,6 +613,24 @@ export const InventoryView: React.FC<InventoryViewProps> = ({
               className="w-full bg-white/80 dark:bg-slate-950/70 border border-slate-300 dark:border-slate-700 rounded-xl pl-9 pr-4 py-1.5 text-xs text-slate-900 dark:text-slate-200 placeholder:text-slate-400 focus:outline-none focus:border-amber-500"
             />
           </div>
+          <button
+            type="button"
+            onClick={() => setScanning(true)}
+            aria-label={t('scan_title')}
+            title={t('scan_title')}
+            className="shrink-0 p-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-amber-500 cursor-pointer"
+          >
+            <ScanLine className="w-4 h-4" />
+          </button>
+          {scanning && (
+            <CameraScanner
+              onClose={() => setScanning(false)}
+              onResult={(code) => {
+                setScanning(false);
+                setSearchTerm(code);
+              }}
+            />
+          )}
           <button
             type="button"
             onClick={() => setShowFilters((v) => !v)}

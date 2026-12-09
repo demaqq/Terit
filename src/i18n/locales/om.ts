@@ -1490,6 +1490,11 @@ const dict: Record<string, string> = {
   "pin_save_btn": "PIN olkaa'i",
   "pin_mismatch": "Lakkoofsa 4 wal fakkaatu si'a lama galchaa.",
   "pin_saved": "PIN {0}f olkaa'ameera.",
+  "scan_title": "Baarkoodii sakatta'i",
+  "scan_hint": "Baarkoodii saanduqa keessa qabadhaa. Ofumaan sakatta'a.",
+  "scan_denied": "Kaameraan dhorkameera. Qindaa'ina biraawzara keessanii keessatti marsariitii kanaaf kaameraa hayyamaa.",
+  "scan_unavailable": "Meeshaa kana irratti kaameraan hin jiru.",
+  "scan_not_found": "Meeshaan koodii {0} qabu hin jiru. Barbaadaa ykn dabalaa.",
 };
 
 export default dict;

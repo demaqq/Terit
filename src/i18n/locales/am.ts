@@ -1490,6 +1490,11 @@ const dict: Record<string, string> = {
   "pin_save_btn": "ፒን አስቀምጥ",
   "pin_mismatch": "ተመሳሳይ 4 አሃዞችን ሁለት ጊዜ ያስገቡ።",
   "pin_saved": "ለ{0} ፒን ተቀምጧል።",
+  "scan_title": "ባርኮድ ይቃኙ",
+  "scan_hint": "ባርኮዱን በፍሬሙ ውስጥ ያስቀምጡ። በራሱ ይቃኛል።",
+  "scan_denied": "የካሜራ ፈቃድ ተከልክሏል። በአሳሽዎ ቅንብሮች ውስጥ ለዚህ ጣቢያ ካሜራውን ይፍቀዱ።",
+  "scan_unavailable": "በዚህ መሣሪያ ላይ ካሜራ የለም።",
+  "scan_not_found": "{0} የሚል ኮድ ያለው ዕቃ የለም። ይፈልጉ ወይም ይጨምሩት።",
 };
 
 export default dict;

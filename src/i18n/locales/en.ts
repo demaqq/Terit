@@ -1490,6 +1490,11 @@ const dict: Record<string, string> = {
   "pin_save_btn": "Save PIN",
   "pin_mismatch": "Enter the same 4 digits twice.",
   "pin_saved": "PIN saved for {0}.",
+  "scan_title": "Scan barcode",
+  "scan_hint": "Hold the barcode inside the frame. It scans by itself.",
+  "scan_denied": "Camera access was blocked. Allow the camera for this site in your browser settings.",
+  "scan_unavailable": "No camera is available on this device.",
+  "scan_not_found": "No item with code {0}. Search or add it.",
 };
 
 export default dict;
