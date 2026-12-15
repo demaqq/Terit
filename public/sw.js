@@ -1,7 +1,7 @@
 /* Terit service worker: the app opens and works offline after the first visit.
    Hashed build files are cached forever; the page itself is fetched fresh when online
    (so updates arrive) and served from cache when offline. API calls are never cached. */
-const CACHE = 'terit-v1';
+const CACHE = 'terit-v2';
 const SHELL = ['/', '/manifest.webmanifest', '/favicon.svg', '/icons/icon-192.png', '/icons/icon-512.png'];
 
 self.addEventListener('install', (event) => {
@@ -26,8 +26,11 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(req)
         .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put('/', copy));
+          // Only a good page becomes the offline copy; never an error page.
+          if (res.ok && (res.headers.get('content-type') || '').includes('text/html')) {
+            const copy = res.clone();
+            caches.open(CACHE).then((c) => c.put('/', copy));
+          }
           return res;
         })
         .catch(() => caches.match('/').then((r) => r || caches.match(req)))

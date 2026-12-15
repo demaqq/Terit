@@ -1497,6 +1497,7 @@ const dict: Record<string, string> = {
   "scan_not_found": "No item with code {0}. Search or add it.",
   "install_app": "Install Terit app",
   "join_community": "Join the Terit community (Telegram)",
+  "qs_partial_failed": "Not taken from stock: {0}. Those lines were not sold; check the stock and sell them again.",
 };
 
 export default dict;

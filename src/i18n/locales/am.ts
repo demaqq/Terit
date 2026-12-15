@@ -1497,6 +1497,7 @@ const dict: Record<string, string> = {
   "scan_not_found": "{0} የሚል ኮድ ያለው ዕቃ የለም። ይፈልጉ ወይም ይጨምሩት።",
   "install_app": "የTerit መተግበሪያ ይጫኑ",
   "join_community": "የTerit ማህበረሰብን ይቀላቀሉ (ቴሌግራም)",
+  "qs_partial_failed": "ከክምችት ያልወጡ፦ {0}። እነዚህ አልተሸጡም፤ ክምችቱን አረጋግጠው እንደገና ይሽጡ።",
 };
 
 export default dict;

@@ -1497,6 +1497,7 @@ const dict: Record<string, string> = {
   "scan_not_found": "ኮድ {0} ዘለዎ ኣቕሓ የለን። ድለዩ ወይ ወስኹ።",
   "install_app": "ኣፕ Terit ጽዓን",
   "join_community": "ናብ ማሕበረሰብ Terit ተጸንበሩ (ቴሌግራም)",
+  "qs_partial_failed": "ካብ ክምችት ዘይወጹ፦ {0}። እዚኦም ኣይተሸጡን፤ ክምችት ኣረጋግጽኩም እንደገና ሽጡ።",
 };
 
 export default dict;

@@ -109,9 +109,11 @@ export const QuickSaleModal: React.FC<{ isOpen: boolean; onClose: () => void }> 
     setSaving(true);
     const receiptNo = newReceiptNo();
     const done: SaleLine[] = [];
+    const failed: string[] = [];
     for (const l of lines) {
       const ok = await quickAdjustStock(l.itemId, -Number(l.qty), `${t('qs_sale_reason')} ${receiptNo} · ${t(`qs_pay_${payment}`)}`, receiptNo, 'sale');
       if (ok) done.push({ itemId: l.itemId, name: l.name, qty: Number(l.qty), unitPrice: Number(l.unitPrice), unitCost: l.unitCost });
+      else failed.push(l.name);
     }
     if (done.length) {
       const saleTotal = done.reduce((s, l) => s + l.qty * l.unitPrice, 0);
@@ -138,6 +140,13 @@ export const QuickSaleModal: React.FC<{ isOpen: boolean; onClose: () => void }> 
         saveCreditRecords(businessType, [rec, ...credits]);
       }
       toast(fmt(t('qs_done_toast'), [receiptNo, money(saleTotal)]), 'success');
+      if (failed.length) {
+        // Keep the lines that could not be taken from stock so the seller sees them.
+        toast(fmt(t('qs_partial_failed'), [failed.join(', ')]), 'error');
+        setLines((prev) => prev.filter((l) => failed.includes(l.name)));
+        setSaving(false);
+        return;
+      }
       setLines([]);
       setCustName('');
       setCustPhone('+251 9');

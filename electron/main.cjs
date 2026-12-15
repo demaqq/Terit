@@ -23,6 +23,14 @@ function startServer() {
       fs.createReadStream(file).pipe(res);
     });
     // A fixed port keeps the origin (and so the saved data) the same between launches.
+    server.on('error', (err) => {
+      const { dialog } = require('electron');
+      dialog.showErrorBox(
+        'Terit could not start',
+        `Another program is using port 47321 (${err.code}). Close it or restart the computer, then open Terit again.`
+      );
+      app.quit();
+    });
     server.listen(47321, '127.0.0.1', () => resolve('http://127.0.0.1:47321'));
   });
 }

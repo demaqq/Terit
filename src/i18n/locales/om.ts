@@ -1497,6 +1497,7 @@ const dict: Record<string, string> = {
   "scan_not_found": "Meeshaan koodii {0} qabu hin jiru. Barbaadaa ykn dabalaa.",
   "install_app": "Appii Terit fe'i",
   "join_community": "Hawaasa Terit makamaa (Telegram)",
+  "qs_partial_failed": "Kuusaa irraa hin baane: {0}. Isaan hin gurguramne; kuusaa mirkaneessaatii irra deebi'aa gurguraa.",
 };
 
 export default dict;
