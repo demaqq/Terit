@@ -1498,6 +1498,8 @@ const dict: Record<string, string> = {
   "install_app": "Appii Terit fe'i",
   "join_community": "Hawaasa Terit makamaa (Telegram)",
   "qs_partial_failed": "Kuusaa irraa hin baane: {0}. Isaan hin gurguramne; kuusaa mirkaneessaatii irra deebi'aa gurguraa.",
+  "pin_current": "PIN ammaa",
+  "pin_current_wrong": "PIN ammaa dogoggora. Namni isa beeku qofatu jijjiiruu danda'a.",
 };
 
 export default dict;

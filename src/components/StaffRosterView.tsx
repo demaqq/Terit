@@ -23,6 +23,7 @@ export const StaffRosterView: React.FC = () => {
   const [pinFor, setPinFor] = useState<StaffMember | null>(null);
   const [pin1, setPin1] = useState('');
   const [pin2, setPin2] = useState('');
+  const [pinOld, setPinOld] = useState('');
   const salesByStaff = useMemo(() => {
     const d = new Date();
     return new Map(summariseSales(businessType, items, transactions, new Date(d.getFullYear(), d.getMonth(), 1).getTime()).byStaff);
@@ -33,12 +34,18 @@ export const StaffRosterView: React.FC = () => {
       toast(t('pin_mismatch'), 'error');
       return;
     }
+    if (pinFor.pinHash && (await hashPin(pinFor.id, pinOld)) !== pinFor.pinHash) {
+      toast(t('pin_current_wrong'), 'error');
+      setPinOld('');
+      return;
+    }
     const hash = await hashPin(pinFor.id, pin1);
     setStaffList((prev) => prev.map((x) => (x.id === pinFor.id ? { ...x, pinHash: hash } : x)));
     toast(fmt(t('pin_saved'), [pinFor.name]), 'success');
     setPinFor(null);
     setPin1('');
     setPin2('');
+    setPinOld('');
   };
 
   const loadStaffForBiz = (biz: typeof businessType): StaffMember[] => {
@@ -363,6 +370,7 @@ export const StaffRosterView: React.FC = () => {
                         setPinFor(s);
                         setPin1('');
                         setPin2('');
+                        setPinOld('');
                       }}
                       className="mr-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold border border-slate-300 dark:border-slate-700 hover:border-amber-500 cursor-pointer inline-flex items-center gap-1"
                       title={s.pinHash ? t('pin_change') : t('pin_set')}
@@ -393,7 +401,7 @@ export const StaffRosterView: React.FC = () => {
           <div className="terit-modal rounded-3xl max-w-xs w-full p-5 m-auto space-y-3 text-slate-900 dark:text-slate-100">
             <h3 className="font-bold flex items-center gap-2"><KeyRound className="w-4 h-4 text-amber-600" />{fmt(t('pin_title'), [pinFor.name])}</h3>
             <p className="text-xs text-slate-600 dark:text-slate-400">{t('pin_help')}</p>
-            {[[pin1, setPin1, t('pin_enter')], [pin2, setPin2, t('pin_repeat')]].map(([v, set, label]) => (
+            {[...(pinFor.pinHash ? [[pinOld, setPinOld, t('pin_current')]] : []), [pin1, setPin1, t('pin_enter')], [pin2, setPin2, t('pin_repeat')]].map(([v, set, label]) => (
               <input key={label as string} type="password" inputMode="numeric" maxLength={4} autoComplete="new-password" value={v as string}
                 onChange={(e) => (set as (x: string) => void)(e.target.value.replace(/\D/g, ''))} placeholder={label as string} aria-label={label as string}
                 className="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-center text-lg tracking-[0.5em]" />

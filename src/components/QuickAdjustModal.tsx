@@ -6,6 +6,8 @@ import { allowsFraction, daysUntilExpiry, expiryState } from '../data/businessPr
 import { backdrop } from '../lib/dismiss';
 import { fmt } from '../i18n/fmt';
 import { useFormatDate } from '../lib/dates';
+import { SellerBar } from './SellerBar';
+import { useActiveStaff, useStaffWithPins } from '../lib/staff';
 
 interface QuickAdjustModalProps {
   isOpen: boolean;
@@ -37,6 +39,9 @@ export const QuickAdjustModal: React.FC<QuickAdjustModalProps> = ({
   const [amount, setAmount] = useState(1);
   const [reason, setReason] = useState('Stock Inbound Receipt');
   const [referenceNumber, setReferenceNumber] = useState('');
+  const pinStaff = useStaffWithPins();
+  const seller = useActiveStaff();
+  const needsSeller = pinStaff.length > 0 && !seller;
 
   useEffect(() => {
     if (!isOpen) return;
@@ -73,6 +78,10 @@ export const QuickAdjustModal: React.FC<QuickAdjustModalProps> = ({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedItemId || !currentItem) return;
+    if (needsSeller) {
+      toast(t('seller_required'), 'error');
+      return;
+    }
 
     if (businessType === 'pharmacy' && adjustType === 'out' && currentItem.isQuarantined) {
       toast(t('pharmacy_quarantined_blocked'), 'error');
@@ -127,6 +136,7 @@ export const QuickAdjustModal: React.FC<QuickAdjustModalProps> = ({
         </p>
 
         <form onSubmit={handleSubmit} className="space-y-4 text-xs">
+          <SellerBar />
           {/* Item Selector */}
           <div>
             <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">

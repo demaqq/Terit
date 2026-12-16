@@ -1498,6 +1498,8 @@ const dict: Record<string, string> = {
   "install_app": "Install Terit app",
   "join_community": "Join the Terit community (Telegram)",
   "qs_partial_failed": "Not taken from stock: {0}. Those lines were not sold; check the stock and sell them again.",
+  "pin_current": "Current PIN",
+  "pin_current_wrong": "Current PIN is wrong. Only someone who knows it can change it.",
 };
 
 export default dict;

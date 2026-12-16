@@ -1498,6 +1498,8 @@ const dict: Record<string, string> = {
   "install_app": "Ku rakib app-ka Terit",
   "join_community": "Ku biir bulshada Terit (Telegram)",
   "qs_partial_failed": "Lagama saarin kaydka: {0}. Kuwaas lama iibin; hubi kaydka oo mar kale iibi.",
+  "pin_current": "PIN-ka hadda",
+  "pin_current_wrong": "PIN-ka hadda waa khalad. Qofka yaqaan oo keliya ayaa beddeli kara.",
 };
 
 export default dict;

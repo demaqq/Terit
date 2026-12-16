@@ -1498,6 +1498,8 @@ const dict: Record<string, string> = {
   "install_app": "ኣፕ Terit ጽዓን",
   "join_community": "ናብ ማሕበረሰብ Terit ተጸንበሩ (ቴሌግራም)",
   "qs_partial_failed": "ካብ ክምችት ዘይወጹ፦ {0}። እዚኦም ኣይተሸጡን፤ ክምችት ኣረጋግጽኩም እንደገና ሽጡ።",
+  "pin_current": "ናይ ሕጂ ፒን",
+  "pin_current_wrong": "ናይ ሕጂ ፒን ጌጋ እዩ። ዝፈልጦ ሰብ ጥራይ እዩ ክቕይሮ ዝኽእል።",
 };
 
 export default dict;

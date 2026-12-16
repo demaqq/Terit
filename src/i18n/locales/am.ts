@@ -1498,6 +1498,8 @@ const dict: Record<string, string> = {
   "install_app": "የTerit መተግበሪያ ይጫኑ",
   "join_community": "የTerit ማህበረሰብን ይቀላቀሉ (ቴሌግራም)",
   "qs_partial_failed": "ከክምችት ያልወጡ፦ {0}። እነዚህ አልተሸጡም፤ ክምችቱን አረጋግጠው እንደገና ይሽጡ።",
+  "pin_current": "የአሁኑ ፒን",
+  "pin_current_wrong": "የአሁኑ ፒን ትክክል አይደለም። መቀየር የሚችለው የሚያውቀው ሰው ብቻ ነው።",
 };
 
 export default dict;
