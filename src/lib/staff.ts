@@ -82,3 +82,24 @@ export function useStaffWithPins(): StaffMember[] {
   }, [businessType]);
   return list;
 }
+
+/** The owner PIN can reset any seller's PIN. Stored only as a hash, like seller PINs. */
+const ownerKey = (biz: BusinessType) => `terit_owner_pin_${biz}`;
+export const getOwnerPinHash = (biz: BusinessType): string | null => {
+  try {
+    return localStorage.getItem(ownerKey(biz));
+  } catch {
+    return null;
+  }
+};
+export async function checkOwnerPin(biz: BusinessType, pin: string): Promise<boolean> {
+  const stored = getOwnerPinHash(biz);
+  return !!stored && /^\d{4}$/.test(pin) && (await hashPin('owner', pin)) === stored;
+}
+export async function setOwnerPin(biz: BusinessType, pin: string) {
+  try {
+    localStorage.setItem(ownerKey(biz), await hashPin('owner', pin));
+  } catch {
+    /* storage blocked: owner PIN not saved */
+  }
+}

@@ -14,7 +14,7 @@ import { BUSINESS_PRESET_ATTENDANCE, BUSINESS_PRESET_STAFF } from '../data/busin
 import { fmt } from '../i18n/fmt';
 import { backdrop } from '../lib/dismiss';
 import { useToast } from './Toast';
-import { hashPin } from '../lib/staff';
+import { checkOwnerPin, getOwnerPinHash, hashPin, setOwnerPin } from '../lib/staff';
 import { summariseSales } from '../lib/salesSummary';
 
 export const StaffRosterView: React.FC = () => {
@@ -24,6 +24,26 @@ export const StaffRosterView: React.FC = () => {
   const [pin1, setPin1] = useState('');
   const [pin2, setPin2] = useState('');
   const [pinOld, setPinOld] = useState('');
+  const [ownerOpen, setOwnerOpen] = useState(false);
+  const [hasOwner, setHasOwner] = useState(() => !!getOwnerPinHash(businessType));
+  const saveOwnerPin = async () => {
+    if (!/^\d{4}$/.test(pin1) || pin1 !== pin2) {
+      toast(t('pin_mismatch'), 'error');
+      return;
+    }
+    if (hasOwner && !(await checkOwnerPin(businessType, pinOld))) {
+      toast(t('pin_current_wrong'), 'error');
+      setPinOld('');
+      return;
+    }
+    await setOwnerPin(businessType, pin1);
+    setHasOwner(true);
+    toast(t('owner_pin_saved'), 'success');
+    setOwnerOpen(false);
+    setPin1('');
+    setPin2('');
+    setPinOld('');
+  };
   const salesByStaff = useMemo(() => {
     const d = new Date();
     return new Map(summariseSales(businessType, items, transactions, new Date(d.getFullYear(), d.getMonth(), 1).getTime()).byStaff);
@@ -34,7 +54,7 @@ export const StaffRosterView: React.FC = () => {
       toast(t('pin_mismatch'), 'error');
       return;
     }
-    if (pinFor.pinHash && (await hashPin(pinFor.id, pinOld)) !== pinFor.pinHash) {
+    if (pinFor.pinHash && (await hashPin(pinFor.id, pinOld)) !== pinFor.pinHash && !(await checkOwnerPin(businessType, pinOld))) {
       toast(t('pin_current_wrong'), 'error');
       setPinOld('');
       return;
@@ -217,6 +237,20 @@ export const StaffRosterView: React.FC = () => {
         </div>
 
         <button
+          type="button"
+          onClick={() => {
+            setPin1('');
+            setPin2('');
+            setPinOld('');
+            setOwnerOpen(true);
+          }}
+          className="flex items-center gap-2 px-4 py-2.5 rounded-2xl border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 font-bold text-xs transition-colors cursor-pointer whitespace-nowrap shrink-0"
+        >
+          <KeyRound className="w-4 h-4" />
+          <span>{t('owner_pin_btn')}</span>
+        </button>
+
+        <button
           onClick={() => setIsAddStaffOpen(true)}
           className="flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs shadow-md shadow-amber-500/10 transition-colors cursor-pointer whitespace-nowrap shrink-0"
         >
@@ -396,12 +430,30 @@ export const StaffRosterView: React.FC = () => {
         </div>
       </div>
 
+      {ownerOpen && (
+        <div {...backdrop(() => setOwnerOpen(false))} className="fixed inset-0 z-50 flex p-3 sm:p-5 bg-slate-900/55 dark:bg-slate-950/75 backdrop-blur-md overflow-y-auto">
+          <div className="terit-modal rounded-3xl max-w-xs w-full p-5 m-auto space-y-3 text-slate-900 dark:text-slate-100">
+            <h3 className="font-bold flex items-center gap-2"><KeyRound className="w-4 h-4 text-amber-600" />{t('owner_pin_btn')}</h3>
+            <p className="text-xs text-slate-600 dark:text-slate-400">{t('owner_pin_help')}</p>
+            {[...(hasOwner ? [[pinOld, setPinOld, t('pin_current')]] : []), [pin1, setPin1, t('pin_enter')], [pin2, setPin2, t('pin_repeat')]].map(([v, set, label]) => (
+              <input key={label as string} type="password" inputMode="numeric" maxLength={4} autoComplete="new-password" value={v as string}
+                onChange={(e) => (set as (x: string) => void)(e.target.value.replace(/\D/g, ''))} placeholder={label as string} aria-label={label as string}
+                className="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-center text-lg tracking-[0.5em]" />
+            ))}
+            <div className="flex justify-end gap-2 pt-1">
+              <button type="button" onClick={() => setOwnerOpen(false)} className="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 cursor-pointer">{t('cancel_btn')}</button>
+              <button type="button" onClick={saveOwnerPin} className="px-4 py-2 rounded-xl bg-amber-500 text-white text-sm font-bold cursor-pointer">{t('pin_save_btn')}</button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {pinFor && (
         <div {...backdrop(() => setPinFor(null))} className="fixed inset-0 z-50 flex p-3 sm:p-5 bg-slate-900/55 dark:bg-slate-950/75 backdrop-blur-md overflow-y-auto">
           <div className="terit-modal rounded-3xl max-w-xs w-full p-5 m-auto space-y-3 text-slate-900 dark:text-slate-100">
             <h3 className="font-bold flex items-center gap-2"><KeyRound className="w-4 h-4 text-amber-600" />{fmt(t('pin_title'), [pinFor.name])}</h3>
             <p className="text-xs text-slate-600 dark:text-slate-400">{t('pin_help')}</p>
-            {[...(pinFor.pinHash ? [[pinOld, setPinOld, t('pin_current')]] : []), [pin1, setPin1, t('pin_enter')], [pin2, setPin2, t('pin_repeat')]].map(([v, set, label]) => (
+            {[...(pinFor.pinHash ? [[pinOld, setPinOld, hasOwner ? t('pin_current_or_owner') : t('pin_current')]] : []), [pin1, setPin1, t('pin_enter')], [pin2, setPin2, t('pin_repeat')]].map(([v, set, label]) => (
               <input key={label as string} type="password" inputMode="numeric" maxLength={4} autoComplete="new-password" value={v as string}
                 onChange={(e) => (set as (x: string) => void)(e.target.value.replace(/\D/g, ''))} placeholder={label as string} aria-label={label as string}
                 className="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-center text-lg tracking-[0.5em]" />

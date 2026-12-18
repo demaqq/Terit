@@ -1500,6 +1500,10 @@ const dict: Record<string, string> = {
   "qs_partial_failed": "Not taken from stock: {0}. Those lines were not sold; check the stock and sell them again.",
   "pin_current": "Current PIN",
   "pin_current_wrong": "Current PIN is wrong. Only someone who knows it can change it.",
+  "owner_pin_btn": "Owner PIN",
+  "owner_pin_help": "Your own 4-digit PIN. It can reset any seller's PIN if they forget it. Keep it private.",
+  "owner_pin_saved": "Owner PIN saved.",
+  "pin_current_or_owner": "Current PIN (or owner PIN)",
 };
 
 export default dict;

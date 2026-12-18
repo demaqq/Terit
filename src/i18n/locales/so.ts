@@ -1500,6 +1500,10 @@ const dict: Record<string, string> = {
   "qs_partial_failed": "Lagama saarin kaydka: {0}. Kuwaas lama iibin; hubi kaydka oo mar kale iibi.",
   "pin_current": "PIN-ka hadda",
   "pin_current_wrong": "PIN-ka hadda waa khalad. Qofka yaqaan oo keliya ayaa beddeli kara.",
+  "owner_pin_btn": "PIN-ka milkiilaha",
+  "owner_pin_help": "PIN-kaaga gaarka ah ee 4 lambar. Wuxuu dib u dejin karaa PIN-ka iibiye kasta haddii uu illoobo. Qarsoodi ka dhig.",
+  "owner_pin_saved": "PIN-ka milkiilaha waa la keydiyay.",
+  "pin_current_or_owner": "PIN-ka hadda (ama PIN-ka milkiilaha)",
 };
 
 export default dict;

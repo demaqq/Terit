@@ -1500,6 +1500,10 @@ const dict: Record<string, string> = {
   "qs_partial_failed": "ከክምችት ያልወጡ፦ {0}። እነዚህ አልተሸጡም፤ ክምችቱን አረጋግጠው እንደገና ይሽጡ።",
   "pin_current": "የአሁኑ ፒን",
   "pin_current_wrong": "የአሁኑ ፒን ትክክል አይደለም። መቀየር የሚችለው የሚያውቀው ሰው ብቻ ነው።",
+  "owner_pin_btn": "የባለቤት ፒን",
+  "owner_pin_help": "የራስዎ ባለ 4 አኃዝ ፒን። ሻጭ ፒኑን ቢረሳ ሊያስጀምርለት ይችላል። በሚስጥር ይያዙት።",
+  "owner_pin_saved": "የባለቤት ፒን ተቀምጧል።",
+  "pin_current_or_owner": "የአሁኑ ፒን (ወይም የባለቤት ፒን)",
 };
 
 export default dict;

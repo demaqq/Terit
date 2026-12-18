@@ -1500,6 +1500,10 @@ const dict: Record<string, string> = {
   "qs_partial_failed": "Kuusaa irraa hin baane: {0}. Isaan hin gurguramne; kuusaa mirkaneessaatii irra deebi'aa gurguraa.",
   "pin_current": "PIN ammaa",
   "pin_current_wrong": "PIN ammaa dogoggora. Namni isa beeku qofatu jijjiiruu danda'a.",
+  "owner_pin_btn": "PIN abbaa qabeenyaa",
+  "owner_pin_help": "PIN lakkoofsa 4 kan keessan. Yoo gurguraan PIN isaa irraanfate haaromsuu danda'a. Iccitiin qabadhaa.",
+  "owner_pin_saved": "PIN abbaa qabeenyaa kuufameera.",
+  "pin_current_or_owner": "PIN ammaa (ykn PIN abbaa qabeenyaa)",
 };
 
 export default dict;
