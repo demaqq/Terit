@@ -1504,6 +1504,7 @@ const dict: Record<string, string> = {
   "owner_pin_help": "PIN lakkoofsa 4 kan keessan. Yoo gurguraan PIN isaa irraanfate haaromsuu danda'a. Iccitiin qabadhaa.",
   "owner_pin_saved": "PIN abbaa qabeenyaa kuufameera.",
   "pin_current_or_owner": "PIN ammaa (ykn PIN abbaa qabeenyaa)",
+  "csv_import_partial": "Galmeessuun rakkoo wajjin xumurame: {0} haaraa, {1} haaromfame. Lakkaa'insi kuusaa kanaaf hin raawwatamne: {2}. Mirkaneessaatii deebisaa lakkaa'aa.",
 };
 
 export default dict;

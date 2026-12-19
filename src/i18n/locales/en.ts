@@ -1504,6 +1504,7 @@ const dict: Record<string, string> = {
   "owner_pin_help": "Your own 4-digit PIN. It can reset any seller's PIN if they forget it. Keep it private.",
   "owner_pin_saved": "Owner PIN saved.",
   "pin_current_or_owner": "Current PIN (or owner PIN)",
+  "csv_import_partial": "Import finished with problems: {0} new, {1} updated. The stock count was NOT applied for: {2}. Check these items and count them again.",
 };
 
 export default dict;

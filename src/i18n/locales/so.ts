@@ -1504,6 +1504,7 @@ const dict: Record<string, string> = {
   "owner_pin_help": "PIN-kaaga gaarka ah ee 4 lambar. Wuxuu dib u dejin karaa PIN-ka iibiye kasta haddii uu illoobo. Qarsoodi ka dhig.",
   "owner_pin_saved": "PIN-ka milkiilaha waa la keydiyay.",
   "pin_current_or_owner": "PIN-ka hadda (ama PIN-ka milkiilaha)",
+  "csv_import_partial": "Soo dejintu waxay la dhammaatay dhibaato: {0} cusub, {1} la cusboonaysiiyay. Tirinta kaydka lama dhaqangelin: {2}. Hubi alaabtan oo mar kale tiri.",
 };
 
 export default dict;

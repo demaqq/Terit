@@ -486,13 +486,19 @@ export const InventoryView: React.FC<InventoryViewProps> = ({
         }
 
         if (imported.length > 0 && !(await importItems(imported))) return;
+        const countFailed: string[] = [];
         for (const u of updates) {
           await updateItem(u.item.id, u.fields);
           // The file's quantity is treated as a stock count: post the difference to the ledger.
           const delta = Math.round((u.quantity - u.item.quantity) * 1000) / 1000;
-          if (delta !== 0) await quickAdjustStock(u.item.id, delta, t('csv_stock_count_reason'));
+          if (delta !== 0 && !(await quickAdjustStock(u.item.id, delta, t('csv_stock_count_reason')))) countFailed.push(u.item.sku || u.item.name);
         }
-        toast(fmt(t('csv_import_done'), [imported.length, updates.length]), 'success');
+        if (countFailed.length > 0) {
+          const shown = countFailed.slice(0, 5).join(', ') + (countFailed.length > 5 ? ` +${countFailed.length - 5}` : '');
+          toast(fmt(t('csv_import_partial'), [imported.length, updates.length - countFailed.length, shown]), 'error');
+        } else {
+          toast(fmt(t('csv_import_done'), [imported.length, updates.length]), 'success');
+        }
       } catch (err) {
         toast(
           err instanceof Error

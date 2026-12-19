@@ -1504,6 +1504,7 @@ const dict: Record<string, string> = {
   "owner_pin_help": "የራስዎ ባለ 4 አኃዝ ፒን። ሻጭ ፒኑን ቢረሳ ሊያስጀምርለት ይችላል። በሚስጥር ይያዙት።",
   "owner_pin_saved": "የባለቤት ፒን ተቀምጧል።",
   "pin_current_or_owner": "የአሁኑ ፒን (ወይም የባለቤት ፒን)",
+  "csv_import_partial": "ማስመጣቱ ችግር አጋጥሞታል፦ {0} አዲስ፣ {1} ተዘምኗል። የክምችት ቆጠራው ያልተተገበረባቸው፦ {2}። እነዚህን አረጋግጠው እንደገና ይቁጠሯቸው።",
 };
 
 export default dict;

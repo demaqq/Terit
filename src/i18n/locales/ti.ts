@@ -1504,6 +1504,7 @@ const dict: Record<string, string> = {
   "owner_pin_help": "ናትኩም ባዕልኹም ባለ 4 ኣሃዝ ፒን። ሸያጢ ፒኑ እንተረሲዑ ከምጽኣሉ ይኽእል። ብምስጢር ሓዝዎ።",
   "owner_pin_saved": "ናይ ወነን ፒን ተዓቒቡ።",
   "pin_current_or_owner": "ናይ ሕጂ ፒን (ወይ ናይ ወነን ፒን)",
+  "csv_import_partial": "ምእታው ጸገም ኣጋጢምዎ፦ {0} ሓድሽ፣ {1} ተሓዲሱ። ቆጸራ ክምችት ዘይተተግበረሎም፦ {2}። እዞም ኣረጋግጹ ከም ብሓድሽ ቆጽርዎም።",
 };
 
 export default dict;
