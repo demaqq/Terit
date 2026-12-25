@@ -1,21 +1,35 @@
 import type { BusinessType } from '../i18n/translations';
 import type { CreditRecord } from '../types/inventory';
-import { BUSINESS_PRESET_CREDIT_RECORDS } from '../data/businessPresets';
 
 const key = (biz: BusinessType) => `terit_credit_records_${biz}`;
 
-/** Credit (receivable) records for a business, from this device, or the demo set. */
+function isCreditRecord(value: unknown): value is CreditRecord {
+  if (!value || typeof value !== 'object') return false;
+  const record = value as Partial<CreditRecord>;
+  return typeof record.id === 'string' &&
+    typeof record.customerName === 'string' &&
+    typeof record.customerPhone === 'string' &&
+    typeof record.invoiceNumber === 'string' &&
+    Number.isFinite(record.totalAmount) &&
+    Number.isFinite(record.paidAmount) &&
+    Number.isFinite(record.remainingAmount) &&
+    typeof record.dueDate === 'string' &&
+    Array.isArray(record.itemsPurchased) &&
+    typeof record.createdAt === 'string';
+}
+
+/** Credit (receivable) records explicitly saved for this business on this device. */
 export function loadCreditRecords(biz: BusinessType): CreditRecord[] {
   try {
     const saved = localStorage.getItem(key(biz));
     if (saved) {
       const parsed = JSON.parse(saved);
-      if (Array.isArray(parsed)) return parsed;
+      if (Array.isArray(parsed)) return parsed.filter(isCreditRecord);
     }
   } catch {
-    // storage unavailable: fall through to the demo set
+    // Keep the ledger empty if storage is unavailable or corrupt; never show sample debt as real.
   }
-  return BUSINESS_PRESET_CREDIT_RECORDS[biz] || BUSINESS_PRESET_CREDIT_RECORDS.shop || [];
+  return [];
 }
 
 export function saveCreditRecords(biz: BusinessType, records: CreditRecord[]): void {
@@ -27,16 +41,23 @@ export function saveCreditRecords(biz: BusinessType, records: CreditRecord[]): v
   }
 }
 
-const normalise = (s: string) => s.replace(/\s+/g, '').toLowerCase();
+const normaliseName = (s: string) => s.normalize('NFKC').trim().replace(/\s+/g, '').toLocaleLowerCase();
+const normalisePhone = (s: string) => {
+  const digits = s.replace(/\D/g, '');
+  if (digits.startsWith('251') && digits.length === 12) return `0${digits.slice(3)}`;
+  return digits;
+};
 
 /** What a customer still owes across all their open records (matched by phone, else name). */
 export function outstandingForCustomer(records: CreditRecord[], name: string, phone: string): number {
-  const p = normalise(phone || '');
-  const n = normalise(name || '');
-  const hasPhone = p.replace(/\D/g, '').length >= 9;
+  const p = normalisePhone(phone || '');
+  const n = normaliseName(name || '');
+  const hasPhone = p.length >= 9;
   return records
-    .filter((r) => (hasPhone ? normalise(r.customerPhone || '') === p : normalise(r.customerName || '') === n))
-    .reduce((sum, r) => sum + Math.max(0, r.remainingAmount || 0), 0);
+    .filter((r) => (hasPhone
+      ? normalisePhone(r.customerPhone || '') === p
+      : normaliseName(r.customerName || '') === n))
+    .reduce((sum, r) => sum + Math.max(0, Number(r.remainingAmount) || 0), 0);
 }
 
 export function isOverdue(r: CreditRecord, now = new Date()): boolean {

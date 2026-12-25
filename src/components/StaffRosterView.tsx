@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   Users,
   Plus,
@@ -10,7 +10,6 @@ import {
 } from 'lucide-react';
 import { useInventory } from '../context/InventoryContext';
 import { StaffMember, StaffRole, AttendanceLog } from '../types/inventory';
-import { BUSINESS_PRESET_ATTENDANCE, BUSINESS_PRESET_STAFF } from '../data/businessPresets';
 import { fmt } from '../i18n/fmt';
 import { backdrop } from '../lib/dismiss';
 
@@ -25,7 +24,7 @@ export const StaffRosterView: React.FC = () => {
         if (Array.isArray(parsed) && parsed.length > 0) return parsed;
       }
     } catch {}
-    return BUSINESS_PRESET_STAFF[biz] || BUSINESS_PRESET_STAFF.shop;
+    return [];
   };
 
   const loadAttForBiz = (biz: typeof businessType): AttendanceLog[] => {
@@ -36,11 +35,12 @@ export const StaffRosterView: React.FC = () => {
         if (Array.isArray(parsed)) return parsed;
       }
     } catch {}
-    return BUSINESS_PRESET_ATTENDANCE[biz] || BUSINESS_PRESET_ATTENDANCE.shop;
+    return [];
   };
 
   const [staffList, setStaffList] = useState<StaffMember[]>(() => loadStaffForBiz(businessType));
   const [attendance, setAttendance] = useState<AttendanceLog[]>(() => loadAttForBiz(businessType));
+  const previousBusinessType = useRef(businessType);
 
   const defaultRoleForBiz: StaffRole =
     businessType === 'pharmacy'
@@ -60,24 +60,26 @@ export const StaffRosterView: React.FC = () => {
   const [newSalary, setNewSalary] = useState<number>(10000);
 
   useEffect(() => {
-    setStaffList(loadStaffForBiz(businessType));
-    setAttendance(loadAttForBiz(businessType));
-    setNewRole(
-      businessType === 'pharmacy'
-        ? 'pharmacist'
-        : businessType === 'building' || businessType === 'store'
-        ? 'storekeeper'
-        : 'cashier'
-    );
-    setNewBranch(warehouses[0]?.name || t('main_branch_default'));
-  }, [businessType]);
+    if (previousBusinessType.current !== businessType) {
+      previousBusinessType.current = businessType;
+      setStaffList(loadStaffForBiz(businessType));
+      setAttendance(loadAttForBiz(businessType));
+      setNewRole(
+        businessType === 'pharmacy'
+          ? 'pharmacist'
+          : businessType === 'building' || businessType === 'store'
+          ? 'storekeeper'
+          : 'cashier'
+      );
+      setNewBranch(warehouses[0]?.name || t('main_branch_default'));
+      return;
+    }
 
-  useEffect(() => {
     try {
       localStorage.setItem(`terit_staff_${businessType}`, JSON.stringify(staffList));
       localStorage.setItem(`terit_attendance_${businessType}`, JSON.stringify(attendance));
     } catch {}
-  }, [staffList, attendance, businessType]);
+  }, [businessType, staffList, attendance, warehouses, t]);
 
   const totalMonthlyPayroll = staffList.reduce((sum, s) => sum + (s.monthlySalary || 0), 0);
   const onShiftCount = staffList.filter((s) => s.status === 'on_shift').length;

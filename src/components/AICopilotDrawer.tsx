@@ -113,7 +113,7 @@ const renderFormattedContent = (content: string, isUserMessage: boolean) => {
 export const AICopilotDrawer: React.FC<AICopilotDrawerProps> = ({ isOpen, onClose }) => {
   const {
     items, suppliers, purchaseOrders, warehouses, transactions, businessType, language, t,
-    profile, tier, companyProfile, setCompanyProfile, getReorderRecommendations,
+    profile, tier, companyProfile, setCompanyProfile, getReorderRecommendations, user,
   } = useInventory();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState('');
@@ -412,9 +412,11 @@ Ask me in **English**, **አማርኛ**, **Afaan Oromoo**, **ትግርኛ**, or 
         return;
       }
 
+      if (!user) throw new Error('Sign in to use the AI copilot.');
+      const idToken = await user.getIdToken();
       const res = await fetch('/api/gemini/chat', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${idToken}` },
         body: JSON.stringify({
           messages: apiMessages.length > 0 ? apiMessages : [{ role: 'user', content: textToSend }],
           modelMode,

@@ -3,26 +3,26 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --terit-amber: #D45B25;
-  --terit-amber-bright: #E8632B;
-  --terit-amber-hover: #B84A1D;
-  --terit-amber-bg: rgba(212, 91, 37, 0.12);
-  --terit-amber-text: #9c3c13;
-  --terit-radius: 0.85rem;
-  --terit-shadow: 0 12px 32px -8px rgba(17, 22, 37, 0.10), 0 2px 6px -1px rgba(17, 22, 37, 0.05);
-  --terit-shadow-lg: 0 24px 50px -14px rgba(17, 22, 37, 0.16), 0 4px 12px -2px rgba(17, 22, 37, 0.06);
-  --terit-border: rgba(255, 255, 255, 0.65);
-  --terit-border-hover: rgba(212, 91, 37, 0.35);
-  --terit-text-muted: #3a4256;
-  --terit-bg-muted: rgba(234, 227, 210, 0.95);
+  --terit-amber: #c4511a;
+  --terit-amber-bright: #dc6428;
+  --terit-amber-hover: #a83f12;
+  --terit-amber-bg: rgba(196, 81, 26, 0.10);
+  --terit-amber-text: #9a3c12;
+  --terit-radius: 0.75rem;
+  --terit-shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 4px 12px rgba(15, 23, 42, 0.035);
+  --terit-shadow-lg: 0 12px 32px -18px rgba(15, 23, 42, 0.24), 0 4px 12px -6px rgba(15, 23, 42, 0.08);
+  --terit-border: #e2e8f0;
+  --terit-border-hover: rgba(196, 81, 26, 0.35);
+  --terit-text-muted: #64748b;
+  --terit-bg-muted: #f1f5f9;
   /* Light mode: near-opaque white surfaces with a visible hairline, so cards separate
      clearly from the warm page background (the old beige-on-beige glass did not). */
   /* Cards: white catching light at the top-left, easing into warm sand at the bottom-right. */
-  --terit-glass-bg: linear-gradient(145deg, #FFFFFF 0%, #FFFFFF 55%, #FFF8EE 100%);
-  --terit-glass-sub-bg: linear-gradient(145deg, #FFFFFF 0%, #FBF6EE 100%);
-  --terit-glass-border: 1px solid rgba(17, 22, 37, 0.17);
-  --terit-glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 1);
-  --terit-glass-shadow: 0 10px 28px -10px rgba(17, 22, 37, 0.22), 0 1px 3px rgba(17, 22, 37, 0.10);
+  --terit-glass-bg: #ffffff;
+  --terit-glass-sub-bg: #f8fafc;
+  --terit-glass-border: 1px solid #e2e8f0;
+  --terit-glass-highlight: none;
+  --terit-glass-shadow: var(--terit-shadow);
   color-scheme: light;
 }
 
@@ -31,34 +31,27 @@
   --terit-amber: #f59e0b;
   --terit-amber-bright: #fbbf24;
   --terit-amber-hover: #d97706;
-  --terit-bg: #030712;
-  --terit-card-bg: rgba(15, 23, 42, 0.62);
-  --terit-card-border: transparent;
-  --terit-input-bg: rgba(15, 23, 42, 0.64);
-  --terit-input-border: rgba(255, 255, 255, 0.10);
-  --terit-ghost-bg: rgba(30, 41, 59, 0.56);
-  --terit-ghost-border: transparent;
-  --terit-body-bg: #030712;
-  --terit-body-bg-img:
-    radial-gradient(1100px circle at -4% -6%, rgba(245, 158, 11, 0.18), transparent 44%),
-    radial-gradient(950px circle at 104% 4%, rgba(56, 189, 248, 0.13), transparent 42%),
-    radial-gradient(850px circle at 50% 108%, rgba(99, 102, 241, 0.11), transparent 48%),
-    linear-gradient(180deg, #030712 0%, #091122 52%, #050a16 100%);
-  --terit-glass-bg: linear-gradient(155deg, rgba(20, 29, 49, 0.72) 0%, rgba(11, 18, 34, 0.56) 100%);
-  --terit-glass-sub-bg: linear-gradient(155deg, rgba(30, 41, 59, 0.60) 0%, rgba(15, 23, 42, 0.48) 100%);
-  --terit-glass-border: transparent;
-  --terit-glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  --terit-glass-shadow: 0 16px 42px -10px rgba(0, 0, 0, 0.65), 0 4px 12px -2px rgba(0, 0, 0, 0.45);
+  --terit-bg: #0f172a;
+  --terit-card-bg: #172033;
+  --terit-card-border: #293449;
+  --terit-input-bg: #111a2b;
+  --terit-input-border: #334155;
+  --terit-ghost-bg: #1e293b;
+  --terit-ghost-border: #334155;
+  --terit-body-bg: #0f172a;
+  --terit-body-bg-img: linear-gradient(180deg, #111827 0%, #0f172a 100%);
+  --terit-glass-bg: #172033;
+  --terit-glass-sub-bg: #1c273a;
+  --terit-glass-border: 1px solid #293449;
+  --terit-glass-highlight: none;
+  --terit-glass-shadow: 0 1px 2px rgba(0, 0, 0, 0.18), 0 4px 12px rgba(0, 0, 0, 0.12);
 }
 
 @layer base {
   body {
     @apply transition-colors duration-200;
-    background-color: #E2DACB;
-    background-image:
-      radial-gradient(1100px circle at 12% 8%, rgba(255, 255, 255, 0.28), transparent 50%),
-      radial-gradient(1000px circle at 85% 90%, rgba(212, 91, 37, 0.06), transparent 52%),
-      linear-gradient(180deg, #E6DFD1 0%, #DDD4C2 100%);
+    background-color: #f4f6f9;
+    background-image: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
     background-attachment: fixed;
     color: #111625;
     font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
@@ -558,14 +551,14 @@ button.uppercase { text-transform: none; letter-spacing: 0; }
 /* Light theme visibility on top of the professional finish: firmer card edges and
    shadow, a slightly deeper page, and darker, slightly heavier small text. */
 html:not(.dark) {
-  --terit-glass-border: 1px solid #C5CDD8;
-  --terit-glass-sub-border: 1px solid #C5CDD8;
-  --terit-glass-shadow: 0 1px 2px rgba(15, 23, 42, 0.08), 0 6px 16px -6px rgba(15, 23, 42, 0.16);
+  --terit-glass-border: 1px solid #DCE2E9;
+  --terit-glass-sub-border: 1px solid #DCE2E9;
+  --terit-glass-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px -8px rgba(15, 23, 42, 0.12);
 }
-html:not(.dark) body { background-color: #E2E6EC; background-image: none; }
-html:not(.dark) :is(.terit-tint-emerald, .terit-tint-sky, .terit-tint-amber, .terit-tint-rose, .terit-card) { border-color: #C5CDD8; }
-html:not(.dark) :is(.border-slate-100, .border-slate-200, .border-slate-900\/8, .border-slate-900\/10, .border-slate-900\/12) { border-color: #C9D1DB; }
-html:not(.dark) :is(.divide-slate-100, .divide-slate-200, .divide-slate-900\/8) > :not(:last-child) { border-color: #D5DCE4; }
+html:not(.dark) body { background-color: #F3F5F8; background-image: none; }
+html:not(.dark) :is(.terit-tint-emerald, .terit-tint-sky, .terit-tint-amber, .terit-tint-rose, .terit-card) { border-color: #DCE2E9; }
+html:not(.dark) :is(.border-slate-100, .border-slate-200, .border-slate-900\/8, .border-slate-900\/10, .border-slate-900\/12) { border-color: #DCE2E9; }
+html:not(.dark) :is(.divide-slate-100, .divide-slate-200, .divide-slate-900\/8) > :not(:last-child) { border-color: #E6EAF0; }
 html:not(.dark) :is(.text-slate-300, .text-slate-400) { color: #3F4A5A; }
 html:not(.dark) .text-slate-500 { color: #334155; }
 html:not(.dark) .text-slate-600 { color: #283447; }
@@ -573,3 +566,105 @@ html:not(.dark) .text-slate-700 { color: #172033; }
 html:not(.dark) :is(.text-xs, .text-\[11px\], .text-\[10px\], .text-\[10\.5px\], .text-\[9\.5px\]):not(.font-semibold):not(.font-bold):not(.font-medium) { font-weight: 500; }
 html:not(.dark) .bg-slate-50 { background-color: #EEF1F5; }
 html:not(.dark) .bg-slate-100 { background-color: #E5E9EF; }
+
+/* App shell: keep the navigation clear and anchored without competing with content. */
+header.sticky {
+  background-color: rgb(255 255 255 / 96%);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: 0 1px 0 rgba(15, 23, 42, 0.05);
+}
+.dark header.sticky {
+  background-color: rgb(15 23 42 / 96%);
+  box-shadow: 0 1px 0 rgba(148, 163, 184, 0.12);
+}
+
+/* Give keyboard users a clear, predictable focus state on controls. */
+:is(button, a, input, select, textarea):focus-visible {
+  outline: 2px solid var(--terit-amber);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Shared component finish across every workspace view and dialog. */
+:root {
+  --terit-control-height: 2.5rem;
+  --terit-panel-radius: 0.75rem;
+  --terit-control-radius: 0.625rem;
+}
+
+:is(.terit-glass, .terit-glass-sub, .terit-card) {
+  border-radius: var(--terit-panel-radius);
+  transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+}
+
+:is(input, select, textarea, .terit-input):not([type=checkbox]):not([type=radio]):not([type=range]) {
+  border-radius: var(--terit-control-radius);
+  min-height: var(--terit-control-height);
+}
+
+textarea { min-height: 5rem; }
+
+:is(button, [role=button], a.terit-btn) {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.terit-btn {
+  min-height: 2.5rem;
+  border-radius: var(--terit-control-radius);
+  font-size: 0.8125rem;
+  font-weight: 650;
+  letter-spacing: 0;
+}
+
+.terit-btn-primary,
+:is(button, a, label).bg-amber-500 {
+  background-color: #bd4815;
+  color: #fff;
+  box-shadow: 0 1px 2px rgba(124, 45, 18, 0.18);
+}
+.terit-btn-primary:hover,
+:is(button, a, label).bg-amber-500:hover { background-color: #9a3412; }
+.dark .terit-btn-primary,
+.dark :is(button, a, label).bg-amber-500 { background-color: #d97706; color: #111827; }
+.dark .terit-btn-primary:hover,
+.dark :is(button, a, label).bg-amber-500:hover { background-color: #f59e0b; }
+
+.terit-btn-ghost {
+  background-color: #fff;
+  border: 1px solid #dce2e9;
+  box-shadow: none;
+}
+.dark .terit-btn-ghost { border: 1px solid #334155; }
+
+:is(.terit-modal, [role=dialog]) {
+  border-radius: 1rem;
+}
+
+/* Dense data remains easy to scan, with restrained row hover and clear headers. */
+table { border-collapse: separate; border-spacing: 0; }
+thead th {
+  color: #475569;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.025em;
+}
+.dark thead th { color: #cbd5e1; }
+tbody tr { transition: background-color 120ms ease; }
+tbody tr:hover { background-color: rgba(148, 163, 184, 0.08); }
+
+/* Keep modal layers readable and avoid excess blur on lower-powered devices. */
+.fixed.inset-0.backdrop-blur-md { backdrop-filter: blur(3px); }
+.dark .fixed.inset-0.backdrop-blur-md { backdrop-filter: blur(3px); }
+
+@media (max-width: 640px) {
+  :root { --terit-control-height: 2.75rem; }
+  :is(.terit-glass, .terit-glass-sub, .terit-card) { border-radius: 0.75rem; }
+}

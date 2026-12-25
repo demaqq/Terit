@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import {
   CreditCard,
   Plus,
@@ -32,14 +32,18 @@ export const CreditLedgerView: React.FC = () => {
   const customerNoun = t(profile.customerNounKey);
 
   const [records, setRecords] = useState<CreditRecord[]>(() => loadCreditRecords(businessType));
+  const previousBusinessType = useRef(businessType);
 
+  // Keep records isolated when users switch business profiles. Do not save the previous
+  // business's rows under the newly selected business before its rows have loaded.
   useEffect(() => {
-    setRecords(loadCreditRecords(businessType));
-  }, [businessType]);
-
-  useEffect(() => {
+    if (previousBusinessType.current !== businessType) {
+      previousBusinessType.current = businessType;
+      setRecords(loadCreditRecords(businessType));
+      return;
+    }
     saveCreditRecords(businessType, records);
-  }, [records, businessType]);
+  }, [businessType, records]);
 
   // Status follows the due date: an unpaid balance past its due date is overdue.
   const effectiveStatus = (r: CreditRecord): DebtStatus =>
