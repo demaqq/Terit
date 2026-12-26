@@ -25,9 +25,13 @@ import { useToast } from '../components/Toast';
 import { ETRReceiptModal } from './ETRReceiptModal';
 import { fmt } from '../i18n/fmt';
 import { backdrop } from '../lib/dismiss';
+import { ReceiptPhotoPicker, ReceiptPhotoLink } from './ReceiptPhoto';
+import { savePhoto } from '../lib/photos';
+import { useFormatDate } from '../lib/dates';
 
 export const CreditLedgerView: React.FC = () => {
   const { items, companyProfile, businessType, profile, quickAdjustStock, t } = useInventory();
+  const fd = useFormatDate();
   const { toast } = useToast();
   const customerNoun = t(profile.customerNounKey);
 
@@ -99,10 +103,13 @@ export const CreditLedgerView: React.FC = () => {
     setSettleAmount(record.remainingAmount);
     setSettleMethod('cash');
     setSettleNote('');
+    setSettlePhoto(null);
     setIsSettleOpen(true);
   };
 
-  const handleConfirmSettle = (e: React.FormEvent) => {
+  const [settlePhoto, setSettlePhoto] = useState<string | null>(null);
+
+  const handleConfirmSettle = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedRecord) return;
 
@@ -114,6 +121,8 @@ export const CreditLedgerView: React.FC = () => {
       return;
     }
 
+    const newPhotoId = `pay-${selectedRecord.id}-${Date.now()}`;
+    const photoId = settlePhoto && (await savePhoto(newPhotoId, settlePhoto)) ? newPhotoId : undefined;
     const newPaid = selectedRecord.paidAmount + settleAmount;
     const newRemaining = selectedRecord.totalAmount - newPaid;
     const newStatus: DebtStatus = newRemaining === 0 ? 'paid' : 'partial';
@@ -129,6 +138,7 @@ export const CreditLedgerView: React.FC = () => {
               paymentMethod: settleMethod,
               settledAt: newRemaining === 0 ? new Date().toISOString().split('T')[0] : r.settledAt,
               notes: settleNote.trim() ? [r.notes, `${t('payment_reference_label')}: ${settleNote.trim()}`].filter(Boolean).join(' | ') : r.notes,
+              paymentPhotos: photoId ? [...(r.paymentPhotos || []), photoId] : r.paymentPhotos,
             }
           : r
       )
@@ -367,7 +377,7 @@ export const CreditLedgerView: React.FC = () => {
                 <div className="text-right">
                   <div className="text-[10px] text-slate-400">{t('due_date_label')}</div>
                   <div className={`font-bold ${effectiveStatus(r) === 'overdue' ? 'text-rose-500' : 'text-slate-600'}`}>
-                    {r.dueDate}
+                    {fd(r.dueDate)}
                   </div>
                 </div>
               </div>
@@ -434,7 +444,7 @@ export const CreditLedgerView: React.FC = () => {
                     {fmt(t('barcode_etb'), [r.remainingAmount.toLocaleString()])}</td>
                   <td className="py-3 px-3 text-center font-mono">
                     <span className={effectiveStatus(r) === 'overdue' ? 'text-rose-600 font-bold' : 'text-slate-500'}>
-                      {r.dueDate}
+                      {fd(r.dueDate)}
                     </span>
                   </td>
                   <td className="py-3 px-3 text-center">
@@ -449,6 +459,11 @@ export const CreditLedgerView: React.FC = () => {
                     >
                       {t(`credit_status_${effectiveStatus(r)}`) || effectiveStatus(r)}
                     </span>
+                    {r.paymentPhotos?.length ? (
+                      <div className="mt-1">
+                        <ReceiptPhotoLink photoId={r.paymentPhotos[r.paymentPhotos.length - 1]} />
+                      </div>
+                    ) : null}
                   </td>
                   <td className="py-3 px-4 text-right">
                     <div className="flex items-center justify-end gap-1.5">
@@ -578,6 +593,8 @@ export const CreditLedgerView: React.FC = () => {
                 />
               </div>
 
+              {settleMethod !== 'cash' && <ReceiptPhotoPicker value={settlePhoto} onChange={setSettlePhoto} />}
+
               {settleMethod === 'telebirr' && (
                 <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/20 border border-amber-500/30 text-[11px] text-amber-900 dark:text-amber-200 space-y-1">
                   {t('telebirr_confirm_note')}
@@ -638,8 +655,8 @@ export const CreditLedgerView: React.FC = () => {
                 <div><strong>{t('invoice_ref_label')}</strong> {selectedRecord.invoiceNumber}</div>
                 <div><strong>{t('customer_label')}</strong> {selectedRecord.customerName}</div>
                 <div><strong>{t('phone_label_short')}</strong> {selectedRecord.customerPhone}</div>
-                <div><strong>{t('issued_date_label')}</strong> {selectedRecord.createdAt}</div>
-                <div><strong>{t('due_date_label')}</strong> {selectedRecord.dueDate}</div>
+                <div><strong>{t('issued_date_label')}</strong> {fd(selectedRecord.createdAt)}</div>
+                <div><strong>{t('due_date_label')}</strong> {fd(selectedRecord.dueDate)}</div>
               </div>
 
               <div className="border-t border-b border-slate-200 py-2 space-y-1">
@@ -796,7 +813,7 @@ export const CreditLedgerView: React.FC = () => {
                   .replace('{days}', String(profile.credit.termDays))
                   .replace(
                     '{limit}',
-                    profile.credit.limitPerCustomer === null ? t('credit_no_limit') : `${profile.credit.limitPerCustomer.toLocaleString()} ETB`
+                    profile.credit.limitPerCustomer === null ? t('credit_no_limit') : fmt(t('barcode_etb'), [profile.credit.limitPerCustomer.toLocaleString()])
                   )}
                 {newCustomerOwes > 0 && (
                   <span className="block mt-0.5 font-semibold text-amber-700 dark:text-amber-400">

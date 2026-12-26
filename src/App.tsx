@@ -16,6 +16,7 @@ import { TeritMark } from './components/TeritLogo';
 const AddItemModal = lazy(() => import('./components/AddItemModal').then((m) => ({ default: m.AddItemModal })));
 const QuickAdjustModal = lazy(() => import('./components/QuickAdjustModal').then((m) => ({ default: m.QuickAdjustModal })));
 const BarcodeModal = lazy(() => import('./components/BarcodeModal').then((m) => ({ default: m.BarcodeModal })));
+const QuickSaleModal = lazy(() => import('./components/QuickSaleModal').then((m) => ({ default: m.QuickSaleModal })));
 const CreatePOModal = lazy(() => import('./components/CreatePOModal').then((m) => ({ default: m.CreatePOModal })));
 const TransferStockModal = lazy(() => import('./components/TransferStockModal').then((m) => ({ default: m.TransferStockModal })));
 const ItemDetailsModal = lazy(() => import('./components/ItemDetailsModal').then((m) => ({ default: m.ItemDetailsModal })));
@@ -52,6 +53,7 @@ const PurchaseOrdersView = lazy(() => import('./components/PurchaseOrdersView').
 const SuppliersView = lazy(() => import('./components/SuppliersView').then((m) => ({ default: m.SuppliersView })));
 const WarehousesView = lazy(() => import('./components/WarehousesView').then((m) => ({ default: m.WarehousesView })));
 const ReportsView = lazy(() => import('./components/ReportsView').then((m) => ({ default: m.ReportsView })));
+const ExpensesView = lazy(() => import('./components/ExpensesView').then((m) => ({ default: m.ExpensesView })));
 const CatalogView = lazy(() => import('./components/CatalogView').then((m) => ({ default: m.CatalogView })));
 const CreditLedgerView = lazy(() => import('./components/CreditLedgerView').then((m) => ({ default: m.CreditLedgerView })));
 const StaffRosterView = lazy(() => import('./components/StaffRosterView').then((m) => ({ default: m.StaffRosterView })));
@@ -179,6 +181,7 @@ function AppContent() {
   const [barcodeTargetItem, setBarcodeTargetItem] = useState<InventoryItem | null>(null);
 
   const [isCreatePOOpen, setIsCreatePOOpen] = useState(false);
+  const [isQuickSaleOpen, setIsQuickSaleOpen] = useState(false);
   const [poPreselectedSupplier, setPoPreselectedSupplier] = useState<string | undefined>(undefined);
   const [poPreselectedItem, setPoPreselectedItem] = useState<string | undefined>(undefined);
 
@@ -350,6 +353,7 @@ function AppContent() {
                 onOpenCreatePO={handleOpenCreatePO}
                 onOpenOnboarding={() => setIsOnboardingOpen(true)}
                 onOpenBarcode={handleOpenBarcode}
+                onOpenQuickSale={() => setIsQuickSaleOpen(true)}
               />
             )}
 
@@ -366,6 +370,8 @@ function AppContent() {
             )}
 
             {activeTab === 'credit' && <CreditLedgerView />}
+
+            {activeTab === 'expenses' && <ExpensesView />}
 
             {activeTab === 'catalog' && <CatalogView onOpenAddItem={handleOpenAddItem} />}
 
@@ -500,6 +506,12 @@ function AppContent() {
       )}
 
       {/* AI Copilot Drawer */}
+      {isQuickSaleOpen && (
+        <Suspense fallback={null}>
+          <QuickSaleModal isOpen={isQuickSaleOpen} onClose={() => setIsQuickSaleOpen(false)} />
+        </Suspense>
+      )}
+
       {/* Stays mounted after the first open so the conversation survives closing it. */}
       {chatMounted && (
         <Suspense fallback={null}>

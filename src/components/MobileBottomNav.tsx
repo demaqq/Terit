@@ -202,12 +202,12 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
                 </span>
                 <span className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-amber-500 text-slate-950 font-bold">
                   {tier === 'starter' || tier === 'shop'
-                    ? `${t('starter_plan')} · 999 ETB`
+                    ? t('starter_plan')
                     : tier === 'pro' || tier === 'pharmacy'
-                    ? `${t('pro_plan')} · 1,499 ETB`
+                    ? t('pro_plan')
                     : tier === 'enterprise' || tier === 'warehouse'
-                    ? `${t('enterprise_plan')} · 2,499 ETB`
-                    : `${t('free_plan')} (0 ETB)`}
+                    ? t('enterprise_plan')
+                    : t('free_plan')}
                 </span>
               </button>
 

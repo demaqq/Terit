@@ -4,6 +4,10 @@ import { useInventory } from '../context/InventoryContext';
 import { useToast } from '../components/Toast';
 import { allowsFraction, daysUntilExpiry, expiryState } from '../data/businessProfiles';
 import { backdrop } from '../lib/dismiss';
+import { fmt } from '../i18n/fmt';
+import { useFormatDate } from '../lib/dates';
+import { SellerBar } from './SellerBar';
+import { useActiveStaff, useStaffWithPins } from '../lib/staff';
 
 interface QuickAdjustModalProps {
   isOpen: boolean;
@@ -28,12 +32,16 @@ export const QuickAdjustModal: React.FC<QuickAdjustModalProps> = ({
   targetItemId,
 }) => {
   const { items, quickAdjustStock, businessType, profile, t } = useInventory();
+  const fd = useFormatDate();
   const { toast } = useToast();
   const [selectedItemId, setSelectedItemId] = useState(targetItemId || items[0]?.id || '');
   const [adjustType, setAdjustType] = useState<'in' | 'out' | 'set'>('in');
   const [amount, setAmount] = useState(1);
   const [reason, setReason] = useState('Stock Inbound Receipt');
   const [referenceNumber, setReferenceNumber] = useState('');
+  const pinStaff = useStaffWithPins();
+  const seller = useActiveStaff();
+  const needsSeller = pinStaff.length > 0 && !seller;
 
   useEffect(() => {
     if (!isOpen) return;
@@ -70,6 +78,10 @@ export const QuickAdjustModal: React.FC<QuickAdjustModalProps> = ({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedItemId || !currentItem) return;
+    if (needsSeller) {
+      toast(t('seller_required'), 'error');
+      return;
+    }
 
     if (businessType === 'pharmacy' && adjustType === 'out' && currentItem.isQuarantined) {
       toast(t('pharmacy_quarantined_blocked'), 'error');
@@ -82,6 +94,20 @@ export const QuickAdjustModal: React.FC<QuickAdjustModalProps> = ({
       return;
     }
 
+    const amt = Number(amount);
+    if (!Number.isFinite(amt) || amt < 0 || (adjustType !== 'set' && amt === 0)) {
+      toast(t('adjust_amount_invalid'), 'error');
+      return;
+    }
+    if (!fractional && !Number.isInteger(amt)) {
+      toast(t('add_item_error_whole_units'), 'error');
+      return;
+    }
+    if (adjustType === 'out' && amt > currentQty) {
+      toast(fmt(t('adjust_not_enough'), [currentQty, currentItem.unitOfMeasure]), 'error');
+      return;
+    }
+
     const localizedReason = REASON_KEY_MAP[reason] ? t(REASON_KEY_MAP[reason]) : reason;
     const kind =
       adjustType === 'out' && reason === 'Sales Order Dispatch'
@@ -89,8 +115,8 @@ export const QuickAdjustModal: React.FC<QuickAdjustModalProps> = ({
         : adjustType === 'in' && reason === 'Stock Inbound Receipt'
           ? 'receipt'
           : undefined;
-    await quickAdjustStock(selectedItemId, delta, localizedReason, referenceNumber.trim() || undefined, kind);
-    onClose();
+    const ok = await quickAdjustStock(selectedItemId, delta, localizedReason, referenceNumber.trim() || undefined, kind);
+    if (ok) onClose();
   };
 
   return (
@@ -110,6 +136,7 @@ export const QuickAdjustModal: React.FC<QuickAdjustModalProps> = ({
         </p>
 
         <form onSubmit={handleSubmit} className="space-y-4 text-xs">
+          <SellerBar />
           {/* Item Selector */}
           <div>
             <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
@@ -160,7 +187,7 @@ export const QuickAdjustModal: React.FC<QuickAdjustModalProps> = ({
                 )}
                 {currentItem.expiryDate && (
                   <div>
-                    {(t('pharmacy_expiry'))}: {currentItem.expiryDate}
+                    {(t('pharmacy_expiry'))}: {fd(currentItem.expiryDate)}
                     {currentItem.batchNumber ? ` · ${(t('pharmacy_batch'))}: ${currentItem.batchNumber}` : ''}
                   </div>
                 )}

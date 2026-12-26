@@ -5,6 +5,7 @@ import type { InventoryItem } from '../../types/inventory';
 import { isSaleEntry, ledgerDirection } from '../../lib/ledger';
 import { roundToPack } from '../../data/businessProfiles';
 import { fmt } from '../../i18n/fmt';
+import { useFormatDate } from '../../lib/dates';
 
 type SizeStatus = 'out' | 'low' | 'ordered' | 'over' | 'slow' | 'ok';
 const RANK: Record<SizeStatus, number> = { out: 0, low: 1, ordered: 2, over: 3, slow: 4, ok: 5 };
@@ -35,6 +36,7 @@ export const ShopSizeRun: React.FC<{
   onViewOrders?: () => void;
 }> = ({ onReorder, onAdjust, onMarkdown, onViewOrders }) => {
   const { items, transactions, suppliers, purchaseOrders, profile, t } = useInventory();
+  const fd = useFormatDate();
 
   const groups = useMemo(() => {
     const now = Date.now();
@@ -122,7 +124,7 @@ export const ShopSizeRun: React.FC<{
           : fmt(t('sr_low'), [r.suggestedOrder, r.item.unitOfMeasure]);
       case 'ordered':
         return r.arrives
-          ? fmt(t('sr_on_order_eta'), [r.onOrder, r.item.unitOfMeasure, r.arrives])
+          ? fmt(t('sr_on_order_eta'), [r.onOrder, r.item.unitOfMeasure, fd(r.arrives)])
           : fmt(t('sr_on_order'), [r.onOrder, r.item.unitOfMeasure]);
       case 'over':
         return fmt(t('sr_over'), [r.daysCover]);

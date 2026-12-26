@@ -2,8 +2,10 @@ import { createRoot } from 'react-dom/client';
 import App from './App.tsx';
 import './index.css';
 import { installEscapeToDismiss } from './lib/dismiss';
+import { setupAppInstall } from './lib/install';
 
 installEscapeToDismiss();
+setupAppInstall();
 import { loadLocale, type SupportedLanguage } from './i18n/translations';
 
 // Fetch the saved language before the first render so non-English users never see

@@ -10,6 +10,7 @@ import {
   Store,
 } from 'lucide-react';
 import { useInventory } from '../context/InventoryContext';
+import { fmt } from '../i18n/fmt';
 import { PlanTier } from '../types/inventory';
 import { useToast } from './Toast';
 import { backdrop } from '../lib/dismiss';
@@ -39,8 +40,8 @@ export const PricingModal: React.FC<PricingModalProps> = ({ isOpen, onClose }) =
       descKey: 'plan_starter_desc',
       badgeKey: 'biz_shop_badge',
       categoryIcon: Store,
-      priceETB: `999 ETB / ${t('per_month_short')}`,
-      priceAnnualETB: `9,990 ETB / ${t('per_year_two_free')}`,
+      priceETB: `${fmt(t('barcode_etb'), ['999'])} / ${t('per_month_short')}`,
+      priceAnnualETB: `${fmt(t('barcode_etb'), ['9,990'])} / ${t('per_year_two_free')}`,
       rawETB: 999,
       period: t('monthly_billing'),
       popular: false,
@@ -61,8 +62,8 @@ export const PricingModal: React.FC<PricingModalProps> = ({ isOpen, onClose }) =
       descKey: 'plan_pro_desc',
       badgeKey: 'biz_supermarket_badge',
       categoryIcon: Pill,
-      priceETB: `1,499 ETB / ${t('per_month_short')}`,
-      priceAnnualETB: `14,990 ETB / ${t('per_year_two_free')}`,
+      priceETB: `${fmt(t('barcode_etb'), ['1,499'])} / ${t('per_month_short')}`,
+      priceAnnualETB: `${fmt(t('barcode_etb'), ['14,990'])} / ${t('per_year_two_free')}`,
       rawETB: 1499,
       period: t('monthly_billing'),
       popular: true,
@@ -83,8 +84,8 @@ export const PricingModal: React.FC<PricingModalProps> = ({ isOpen, onClose }) =
       descKey: 'plan_enterprise_desc',
       badgeKey: 'biz_store_badge',
       categoryIcon: Warehouse,
-      priceETB: `2,499 ETB / ${t('per_month_short')}`,
-      priceAnnualETB: `24,990 ETB / ${t('per_year_two_free')}`,
+      priceETB: `${fmt(t('barcode_etb'), ['2,499'])} / ${t('per_month_short')}`,
+      priceAnnualETB: `${fmt(t('barcode_etb'), ['24,990'])} / ${t('per_year_two_free')}`,
       rawETB: 2499,
       period: t('monthly_billing'),
       popular: false,

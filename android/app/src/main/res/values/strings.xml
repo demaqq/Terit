@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Terit</string>
+    <string name="title_activity_main">Terit</string>
+    <string name="package_name">com.terit.app</string>
+    <string name="custom_url_scheme">com.terit.app</string>
+</resources>

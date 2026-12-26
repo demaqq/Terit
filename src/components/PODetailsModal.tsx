@@ -13,6 +13,7 @@ import { PurchaseOrder } from '../types/inventory';
 import { useInventory } from '../context/InventoryContext';
 import { fmt } from '../i18n/fmt';
 import { backdrop } from '../lib/dismiss';
+import { useFormatDate } from '../lib/dates';
 
 interface PODetailsModalProps {
   isOpen: boolean;
@@ -28,6 +29,7 @@ export const PODetailsModal: React.FC<PODetailsModalProps> = ({
   onNavigate,
 }) => {
   const { receivePurchaseOrder, updatePurchaseOrder, t } = useInventory();
+  const fd = useFormatDate();
   const [isConfirmingReceive, setIsConfirmingReceive] = useState(false);
   const [justReceived, setJustReceived] = useState(false);
   const [justDispatched, setJustDispatched] = useState(false);
@@ -102,11 +104,11 @@ export const PODetailsModal: React.FC<PODetailsModalProps> = ({
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3 p-3 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs mb-4">
           <div>
             <span className="text-slate-500 text-[10px] sm:text-[11px] block font-medium">{t('po_details_order_date')}</span>
-            <span className="font-mono font-semibold text-slate-800 dark:text-slate-200">{po.orderDate}</span>
+            <span className="font-mono font-semibold text-slate-800 dark:text-slate-200">{fd(po.orderDate)}</span>
           </div>
           <div>
             <span className="text-slate-500 text-[10px] sm:text-[11px] block font-medium">{t('po_details_expected_delivery')}</span>
-            <span className="font-mono font-semibold text-slate-800 dark:text-slate-200">{po.expectedDate || t('unspecified')}</span>
+            <span className="font-mono font-semibold text-slate-800 dark:text-slate-200">{po.expectedDate ? fd(po.expectedDate) : t('unspecified')}</span>
           </div>
           <div className="col-span-2 sm:col-span-1">
             <span className="text-slate-500 text-[10px] sm:text-[11px] block font-medium">{t('po_details_receipt_date')}</span>

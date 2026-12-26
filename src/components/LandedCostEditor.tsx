@@ -189,7 +189,7 @@ export const LandedCostEditor: React.FC = () => {
   };
 
   const formatETB = (val: number) =>
-    `${val.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ETB`;
+    fmt(t('barcode_etb'), [val.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })]);
 
   return (
     <div className="space-y-5">

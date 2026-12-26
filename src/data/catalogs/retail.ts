@@ -55,7 +55,7 @@ export const shop: Catalog = [
       it('wallet', 'Wallet', 'pcs', { local: 'ቦርሳ (የኪስ)' }),
       it('scarf', 'Scarf / Shawl', 'pcs', { local: 'ሻርፕ' }),
       it('cap', 'Cap / Hat', 'pcs', { local: 'ኮፍያ' }),
-      it('sunglasses', 'Sunglasses', 'pcs', { local: 'መነጽር' }),
+      it('sunglasses', 'Sunglasses', 'pcs', { local: 'የፀሐይ መነጽር' }),
       it('watch', 'Wristwatch', 'pcs', { local: 'ሰዓት' }),
       it('jewelry', 'Jewellery', 'pcs', { local: 'ጌጣጌጥ', variants: ['Necklace', 'Earrings', 'Bracelet', 'Ring'] }),
     ],
@@ -182,7 +182,7 @@ export const other: Catalog = [
     ],
   },
   {
-    id: 'furniture', name: 'Office Furniture', local: 'የቢሮ እቃዎች',
+    id: 'furniture', name: 'Office Furniture', local: 'የቢሮ ዕቃዎች',
     items: [
       it('chair', 'Office Chair', 'pcs'),
       it('desk', 'Desk', 'pcs'),
@@ -190,7 +190,7 @@ export const other: Catalog = [
     ],
   },
   {
-    id: 'janitorial', name: 'Cleaning & Janitorial', local: 'የጽዳት እቃዎች',
+    id: 'janitorial', name: 'Cleaning & Janitorial', local: 'የጽዳት ዕቃዎች',
     items: [
       it('j-detergent', 'Detergent', 'kg'),
       it('j-mop', 'Mop & Bucket', 'sets'),

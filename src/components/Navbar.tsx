@@ -10,6 +10,9 @@ import {
   Bell,
   User,
   Smartphone,
+  CalendarDays,
+  Download,
+  Send,
 } from 'lucide-react';
 import { useInventory } from '../context/InventoryContext';
 import { PRIMARY_NAV, SECONDARY_NAV } from '../navigation';
@@ -20,6 +23,9 @@ const NAV_IDLE =
   'text-[#111625] dark:text-slate-300 hover:text-[#D45B25] dark:hover:text-white border-transparent hover:bg-white/50 dark:hover:bg-white/8';
 import { SupportedLanguage, BUSINESS_TYPES } from '../i18n/translations';
 import { useClickOutside } from '../lib/dismiss';
+import { useCalendar } from '../lib/dates';
+import { useInstallPrompt } from '../lib/install';
+import { COMMUNITY_URL } from '../config/community';
 import { TeritMark } from './TeritLogo';
 
 interface NavbarProps {
@@ -52,9 +58,12 @@ export const Navbar: React.FC<NavbarProps> = ({
     setTheme,
     businessType,
     companyProfile,
+    setCompanyProfile,
     t,
     profile,
   } = useInventory();
+  const { canInstall, install } = useInstallPrompt();
+  const calendar = useCalendar();
 
   const [isLangMenuOpen, setIsLangMenuOpen] = useState(false);
   const langMenuRef = useRef<HTMLDivElement>(null);
@@ -142,7 +151,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <TeritMark className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 drop-shadow-sm" />
               <span className="min-w-0">
                 <span className="block truncate font-bold text-base sm:text-lg tracking-tight text-slate-900 dark:text-white">
-                  {t('app_name')}
+                  {t('app_name').replace(/ \(.*\)$/, '')}
                 </span>
                 <span className="text-[10px] sm:text-[11px] text-slate-600 dark:text-slate-400 hidden sm:flex items-center gap-1.5">
                   <span className="font-semibold text-slate-800 dark:text-slate-200 truncate">
@@ -307,6 +316,44 @@ export const Navbar: React.FC<NavbarProps> = ({
                   >
                     <Crown className="w-4 h-4 text-amber-500" />
                     <span>{tierLabel} · {t('manage_plan_btn')}</span>
+                  </button>
+                  {canInstall && (
+                    <button
+                      onClick={() => {
+                        setIsProfileMenuOpen(false);
+                        void install();
+                      }}
+                      role="menuitem"
+                      className="w-full flex items-center gap-2.5 px-3.5 py-2.5 text-left text-sm font-semibold text-amber-700 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-950/30 transition-colors cursor-pointer"
+                    >
+                      <Download className="w-4 h-4" />
+                      {t('install_app')}
+                    </button>
+                  )}
+                  {COMMUNITY_URL && (
+                    <a
+                      href={COMMUNITY_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      role="menuitem"
+                      className="w-full flex items-center gap-2.5 px-3.5 py-2.5 text-left text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+                    >
+                      <Send className="w-4 h-4 text-sky-600" />
+                      {t('join_community')}
+                    </a>
+                  )}
+                  <button
+                    onClick={() => setCompanyProfile({ calendar: calendar === 'ethiopian' ? 'gregorian' : 'ethiopian' })}
+                    role="menuitem"
+                    className="w-full flex items-center justify-between gap-2.5 px-3.5 py-2.5 text-left text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                  >
+                    <span className="flex items-center gap-2.5">
+                      <CalendarDays className="w-4 h-4 text-amber-600" />
+                      {t('cal_label')}
+                    </span>
+                    <span className="text-xs font-semibold text-amber-700 dark:text-amber-400">
+                      {calendar === 'ethiopian' ? t('cal_ethiopian') : t('cal_gregorian')}
+                    </span>
                   </button>
                   {onOpenSyncGuide && (
                     <button

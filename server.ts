@@ -22,6 +22,25 @@ app.use((_req, res, next) => {
 // gzip/deflate responses: JS and CSS shrink by roughly 70% on the wire.
 app.use(compression());
 
+// The packaged Android and Windows apps are served from their own local origin and call this
+// server across origins. Requests still need a Firebase ID token.
+const appOrigins = new Set([
+  'https://localhost', // Android (Capacitor)
+  'http://127.0.0.1:47321', // Windows (electron/main.cjs)
+  ...(process.env.ALLOWED_ORIGINS || '').split(',').map((o) => o.trim()).filter(Boolean),
+]);
+app.use('/api', (req, res, next) => {
+  const origin = req.header('origin');
+  res.vary('Origin');
+  if (origin && appOrigins.has(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Access-Control-Allow-Headers', 'Authorization, Content-Type');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST');
+    if (req.method === 'OPTIONS') return res.sendStatus(204);
+  }
+  next();
+});
+
 app.use(express.json({ limit: '1mb' }));
 
 // API endpoints
@@ -40,7 +59,8 @@ app.use(
 app.use(
   express.static(distPath, {
     setHeaders: (res, filePath) => {
-      if (filePath.endsWith('.html')) res.setHeader('Cache-Control', 'no-cache');
+      // The page and the service worker must always be revalidated so updates reach users.
+      if (filePath.endsWith('.html') || filePath.endsWith('sw.js') || filePath.endsWith('.webmanifest')) res.setHeader('Cache-Control', 'no-cache');
     },
   })
 );

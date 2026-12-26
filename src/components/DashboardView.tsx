@@ -11,13 +11,15 @@ import {
   ArrowDownLeft,
   Layers,
   ArrowRight,
-} from 'lucide-react';
+ ShoppingBag, } from 'lucide-react';
 import { useInventory } from '../context/InventoryContext';
 import { ledgerDirection, newestFirst } from '../lib/ledger';
 import { IndustryToolsPanel } from './IndustryToolsPanel';
 import { BusinessInsightCard } from './BusinessInsightCard';
 import { InventoryItem } from '../types/inventory';
 import { fmt } from '../i18n/fmt';
+import { TodaySalesCard } from './TodaySalesCard';
+import { useFormatDate } from '../lib/dates';
 
 interface DashboardViewProps {
   onNavigate: (tab: string) => void;
@@ -26,6 +28,7 @@ interface DashboardViewProps {
   onOpenCreatePO: (supplierId?: string, itemId?: string) => void;
   onOpenOnboarding: () => void;
   onOpenBarcode: (item: InventoryItem) => void;
+  onOpenQuickSale?: () => void;
 }
 
 export const DashboardView: React.FC<DashboardViewProps> = ({
@@ -34,6 +37,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   onOpenQuickAdjust,
   onOpenCreatePO,
   onOpenBarcode,
+  onOpenQuickSale,
 }) => {
   const {
     items,
@@ -42,6 +46,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
     companyProfile,
     t,
   } = useInventory();
+  const fd = useFormatDate();
 
   // Metrics calculations
   const totalValuation = items.reduce((acc, i) => acc + i.quantity * i.unitPrice, 0);
@@ -84,7 +89,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         {/* Store heading + what needs attention today */}
         <div className="relative z-10 min-w-0">
           <p className="text-xs font-semibold text-slate-600 dark:text-slate-400">
-            {new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}
+            {fd(new Date(), 'long')}
           </p>
           <h1 className="mt-1 text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white truncate">
             {companyProfile.companyName || t('nav_dashboard')}
@@ -106,9 +111,22 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
         {/* Action Buttons */}
         <div className="relative z-10 flex flex-wrap items-center gap-2 shrink-0">
+          {onOpenQuickSale && (
+            <button
+              onClick={onOpenQuickSale}
+              className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition-all cursor-pointer whitespace-nowrap shrink-0"
+            >
+              <ShoppingBag className="w-4 h-4" />
+              <span>{t('qs_sell_btn')}</span>
+            </button>
+          )}
           <button
             onClick={onOpenAddItem}
-            className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition-all shadow-md shadow-amber-500/20 cursor-pointer whitespace-nowrap shrink-0"
+            className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+              onOpenQuickSale
+                ? 'terit-glass-sub hover:bg-white/95 dark:hover:bg-slate-800/80 text-slate-800 dark:text-slate-100 font-semibold'
+                : 'bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold'
+            }`}
           >
             <Plus className="w-4 h-4" />
             <span>{t('add_item_btn')}</span>
@@ -136,6 +154,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </button>
         </div>
       </div>
+
+      {onOpenQuickSale && <TodaySalesCard onSell={onOpenQuickSale} />}
 
       {/* KPI Cards Row */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
@@ -290,7 +310,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                           <>
                             <span aria-hidden="true">·</span>
                             <span className="text-amber-700 dark:text-amber-400 font-mono tabular-nums">
-                              {t('exp_short')}: {item.expiryDate}
+                              {t('exp_short')}: {fd(item.expiryDate)}
                             </span>
                           </>
                         )}
@@ -408,7 +428,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                           <span className="truncate">{tx.reason}</span>
                         </div>
                         <div className="text-[10px] text-slate-600 dark:text-slate-400 tabular-nums">
-                          {new Date(tx.createdAt).toLocaleDateString()} {new Date(tx.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                          {fd(tx.createdAt, 'datetime')}
                         </div>
                       </div>
 

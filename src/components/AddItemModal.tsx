@@ -568,7 +568,7 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                {`${t('cost_price')} (ETB)`}
+                {`${t('cost_price')} (${t('currency_etb')})`}
               </label>
               <input
                 type="number"
@@ -583,7 +583,7 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
 
             <div>
               <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                {`${t('unit_price')} (ETB)`}
+                {`${t('unit_price')} (${t('currency_etb')})`}
               </label>
               <input
                 type="number"

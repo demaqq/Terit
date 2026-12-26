@@ -36,7 +36,8 @@ apiRouter.post('/gemini/chat', async (req: Request, res: Response) => {
       }) ||
       JSON.stringify(messages).length > 40_000 ||
       (inventoryContext !== undefined && JSON.stringify(inventoryContext).length > 40_000) ||
-      (businessRules !== undefined && (typeof businessRules !== 'string' || businessRules.length > 8_000)) ||
+      (businessRules !== undefined &&
+        (!businessRules || typeof businessRules !== 'object' || Array.isArray(businessRules) || JSON.stringify(businessRules).length > 8_000)) ||
       (ownerNotes !== undefined && (typeof ownerNotes !== 'string' || ownerNotes.length > 4_000))
     ) {
       return res.status(400).json({ error: 'Conversation too long or malformed.' });

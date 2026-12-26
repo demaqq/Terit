@@ -1,21 +1,36 @@
 import type { BusinessType } from '../i18n/translations';
 import type { CreditRecord } from '../types/inventory';
+import { isSampleCredit } from './sampleData';
 
 const key = (biz: BusinessType) => `terit_credit_records_${biz}`;
 
-function isCreditRecord(value: unknown): value is CreditRecord {
-  if (!value || typeof value !== 'object') return false;
-  const record = value as Partial<CreditRecord>;
-  return typeof record.id === 'string' &&
-    typeof record.customerName === 'string' &&
-    typeof record.customerPhone === 'string' &&
-    typeof record.invoiceNumber === 'string' &&
-    Number.isFinite(record.totalAmount) &&
-    Number.isFinite(record.paidAmount) &&
-    Number.isFinite(record.remainingAmount) &&
-    typeof record.dueDate === 'string' &&
-    Array.isArray(record.itemsPurchased) &&
-    typeof record.createdAt === 'string';
+/**
+ * Fill in missing or malformed fields rather than dropping the row: the ledger saves back what
+ * it loaded, so a skipped record would be a customer debt lost for good.
+ */
+function repairCreditRecord(value: unknown, index: number): CreditRecord | null {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+  const r = value as Partial<CreditRecord>;
+  const str = (v: unknown, fallback: string) => (typeof v === 'string' && v ? v : fallback);
+  const num = (v: unknown, fallback: number) => (v !== null && v !== '' && Number.isFinite(Number(v)) ? Number(v) : fallback);
+  const paidAmount = num(r.paidAmount, 0);
+  const totalAmount = num(r.totalAmount, paidAmount + num(r.remainingAmount, 0));
+  const remainingAmount = num(r.remainingAmount, Math.max(0, totalAmount - paidAmount));
+  const createdAt = str(r.createdAt, str(r.dueDate, new Date().toISOString()));
+  return {
+    ...r,
+    id: str(r.id, `cr-recovered-${index}`),
+    customerName: str(r.customerName, '?'),
+    customerPhone: str(r.customerPhone, ''),
+    invoiceNumber: str(r.invoiceNumber, ''),
+    totalAmount,
+    paidAmount,
+    remainingAmount,
+    dueDate: str(r.dueDate, createdAt),
+    status: r.status || (remainingAmount <= 0 ? 'paid' : paidAmount > 0 ? 'partial' : 'unpaid'),
+    itemsPurchased: Array.isArray(r.itemsPurchased) ? r.itemsPurchased : [],
+    createdAt,
+  };
 }
 
 /** Credit (receivable) records explicitly saved for this business on this device. */
@@ -24,7 +39,11 @@ export function loadCreditRecords(biz: BusinessType): CreditRecord[] {
     const saved = localStorage.getItem(key(biz));
     if (saved) {
       const parsed = JSON.parse(saved);
-      if (Array.isArray(parsed)) return parsed.filter(isCreditRecord);
+      if (Array.isArray(parsed)) {
+        return parsed
+          .map(repairCreditRecord)
+          .filter((r): r is CreditRecord => r !== null && !isSampleCredit(r));
+      }
     }
   } catch {
     // Keep the ledger empty if storage is unavailable or corrupt; never show sample debt as real.
