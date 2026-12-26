@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useInventory } from '../context/InventoryContext';
 import type { StaffMember } from '../types/inventory';
 import type { BusinessType } from '../i18n/translations';
-import { BUSINESS_PRESET_STAFF } from '../data/businessPresets';
+import { isSampleStaff } from './sampleData';
 
 /**
  * Staff PINs: each staff member can have a 4-digit PIN (stored only as a hash). The person
@@ -18,11 +18,11 @@ export async function hashPin(staffId: string, pin: string): Promise<string> {
 export function loadStaffList(biz: BusinessType): StaffMember[] {
   try {
     const parsed = JSON.parse(localStorage.getItem(`terit_staff_${biz}`) || 'null');
-    if (Array.isArray(parsed) && parsed.length) return parsed;
+    if (Array.isArray(parsed)) return parsed.filter((s: StaffMember) => !isSampleStaff(s));
   } catch {
-    /* fall back to the demo roster */
+    /* storage blocked or corrupt: start with an empty roster */
   }
-  return BUSINESS_PRESET_STAFF[biz] || BUSINESS_PRESET_STAFF.shop || [];
+  return [];
 }
 
 export interface ActiveStaff {

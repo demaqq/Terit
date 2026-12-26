@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   Users,
   Plus,
@@ -7,14 +7,15 @@ import {
   Shield,
   Search,
   X,
- KeyRound, } from 'lucide-react';
+  KeyRound,
+} from 'lucide-react';
 import { useInventory } from '../context/InventoryContext';
 import { StaffMember, StaffRole, AttendanceLog } from '../types/inventory';
-import { BUSINESS_PRESET_ATTENDANCE, BUSINESS_PRESET_STAFF } from '../data/businessPresets';
 import { fmt } from '../i18n/fmt';
 import { backdrop } from '../lib/dismiss';
 import { useToast } from './Toast';
-import { checkOwnerPin, getOwnerPinHash, hashPin, setOwnerPin } from '../lib/staff';
+import { checkOwnerPin, getOwnerPinHash, hashPin, loadStaffList, setOwnerPin } from '../lib/staff';
+import { isSampleAttendance } from '../lib/sampleData';
 import { summariseSales } from '../lib/salesSummary';
 
 export const StaffRosterView: React.FC = () => {
@@ -25,7 +26,8 @@ export const StaffRosterView: React.FC = () => {
   const [pin2, setPin2] = useState('');
   const [pinOld, setPinOld] = useState('');
   const [ownerOpen, setOwnerOpen] = useState(false);
-  const [hasOwner, setHasOwner] = useState(() => !!getOwnerPinHash(businessType));
+  // Read on every render: each business has its own owner PIN, and the business can change here.
+  const hasOwner = !!getOwnerPinHash(businessType);
   const saveOwnerPin = async () => {
     if (!/^\d{4}$/.test(pin1) || pin1 !== pin2) {
       toast(t('pin_mismatch'), 'error');
@@ -37,7 +39,6 @@ export const StaffRosterView: React.FC = () => {
       return;
     }
     await setOwnerPin(businessType, pin1);
-    setHasOwner(true);
     toast(t('owner_pin_saved'), 'success');
     setOwnerOpen(false);
     setPin1('');
@@ -68,30 +69,20 @@ export const StaffRosterView: React.FC = () => {
     setPinOld('');
   };
 
-  const loadStaffForBiz = (biz: typeof businessType): StaffMember[] => {
-    try {
-      const saved = localStorage.getItem(`terit_staff_${biz}`);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-      }
-    } catch {}
-    return BUSINESS_PRESET_STAFF[biz] || BUSINESS_PRESET_STAFF.shop;
-  };
-
   const loadAttForBiz = (biz: typeof businessType): AttendanceLog[] => {
     try {
       const saved = localStorage.getItem(`terit_attendance_${biz}`);
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed)) return parsed;
+        if (Array.isArray(parsed)) return parsed.filter((a: AttendanceLog) => !isSampleAttendance(a));
       }
     } catch {}
-    return BUSINESS_PRESET_ATTENDANCE[biz] || BUSINESS_PRESET_ATTENDANCE.shop;
+    return [];
   };
 
-  const [staffList, setStaffList] = useState<StaffMember[]>(() => loadStaffForBiz(businessType));
+  const [staffList, setStaffList] = useState<StaffMember[]>(() => loadStaffList(businessType));
   const [attendance, setAttendance] = useState<AttendanceLog[]>(() => loadAttForBiz(businessType));
+  const previousBusinessType = useRef(businessType);
 
   const defaultRoleForBiz: StaffRole =
     businessType === 'pharmacy'
@@ -111,25 +102,29 @@ export const StaffRosterView: React.FC = () => {
   const [newSalary, setNewSalary] = useState<number>(10000);
 
   useEffect(() => {
-    setStaffList(loadStaffForBiz(businessType));
-    setAttendance(loadAttForBiz(businessType));
-    setNewRole(
-      businessType === 'pharmacy'
-        ? 'pharmacist'
-        : businessType === 'building' || businessType === 'store'
-        ? 'storekeeper'
-        : 'cashier'
-    );
-    setNewBranch(warehouses[0]?.name || t('main_branch_default'));
-  }, [businessType]);
+    if (previousBusinessType.current !== businessType) {
+      previousBusinessType.current = businessType;
+      setPinFor(null);
+      setOwnerOpen(false);
+      setStaffList(loadStaffList(businessType));
+      setAttendance(loadAttForBiz(businessType));
+      setNewRole(
+        businessType === 'pharmacy'
+          ? 'pharmacist'
+          : businessType === 'building' || businessType === 'store'
+          ? 'storekeeper'
+          : 'cashier'
+      );
+      setNewBranch(warehouses[0]?.name || t('main_branch_default'));
+      return;
+    }
 
-  useEffect(() => {
     try {
       localStorage.setItem(`terit_staff_${businessType}`, JSON.stringify(staffList));
       localStorage.setItem(`terit_attendance_${businessType}`, JSON.stringify(attendance));
       window.dispatchEvent(new CustomEvent('terit:staff'));
     } catch {}
-  }, [staffList, attendance, businessType]);
+  }, [businessType, staffList, attendance, warehouses, t]);
 
   const totalMonthlyPayroll = staffList.reduce((sum, s) => sum + (s.monthlySalary || 0), 0);
   const onShiftCount = staffList.filter((s) => s.status === 'on_shift').length;

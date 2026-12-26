@@ -20,6 +20,7 @@ import {
 import { useInventory } from '../context/InventoryContext';
 import { ChatMessage } from '../types/inventory';
 import { loadCreditRecords, isOverdue } from '../lib/creditRecords';
+import { MAX_CONTEXT_CHARS, trimHistory } from '../lib/chatHistory';
 import { ledgerDirection } from '../lib/ledger';
 
 interface AICopilotDrawerProps {
@@ -113,7 +114,7 @@ const renderFormattedContent = (content: string, isUserMessage: boolean) => {
 export const AICopilotDrawer: React.FC<AICopilotDrawerProps> = ({ isOpen, onClose }) => {
   const {
     items, suppliers, purchaseOrders, warehouses, transactions, businessType, language, t,
-    profile, tier, companyProfile, setCompanyProfile, getReorderRecommendations,
+    profile, tier, companyProfile, setCompanyProfile, getReorderRecommendations, user,
   } = useInventory();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState('');
@@ -272,7 +273,7 @@ Ask me in **English**, **አማርኛ**, **Afaan Oromoo**, **ትግርኛ**, or 
 
   // Live snapshot of the business sent with each question. Built when a question is sent
   // (not on every render) so a closed copilot costs nothing.
-  const buildContext = () => {
+  const buildContext = (maxItems = 150) => {
     const nowMs = Date.now();
     const DAY = 86_400_000;
     const sold30 = new Map<string, number>();
@@ -309,14 +310,14 @@ Ask me in **English**, **አማርኛ**, **Afaan Oromoo**, **ትግርኛ**, or 
       branches: warehouses.map((w) => w.name),
       // Every item (up to 150), compact: name, sku, category, unit, qty, min, cost, price, sold in 30 days, days since last sale, expiry.
       itemColumns: ['name', 'sku', 'category', 'unit', 'qty', 'min', 'costETB', 'priceETB', 'sold30d', 'daysSinceSale', 'expiry', 'supplier'],
-      items: items.slice(0, 150).map((i) => {
+      items: items.slice(0, maxItems).map((i) => {
         const last = lastSaleAt.get(i.id);
         return [
           i.name, i.sku, i.category, i.unitOfMeasure, r2(i.quantity), i.minStockAlert, i.costPrice, i.unitPrice,
           r2(sold30.get(i.id) || 0), last ? Math.floor((nowMs - last) / DAY) : null, i.expiryDate || null, i.supplierName || null,
         ];
       }),
-      itemsOmitted: Math.max(0, items.length - 150),
+      itemsOmitted: Math.max(0, items.length - maxItems),
       reorderNow: reorder.map((r) => ({
         item: r.itemName, branch: r.locationName, onHand: r.quantityOnHand, dailySales: r2(r.averageDailyVelocity),
         leadTimeDays: r.leadTimeDays, reorderPoint: r.reorderPoint, orderQty: r.recommendedOrderQuantity, costETB: Math.round(r.estimatedCost), urgency: r.urgency,
@@ -369,13 +370,9 @@ Ask me in **English**, **አማርኛ**, **Afaan Oromoo**, **ትግርኛ**, or 
     setLoading(true);
 
     // Filter out client-side welcome message to prevent English language bias
-    const apiMessages = newHistory
-      .filter((m) => !m.id.startsWith('welcome') && !m.id.startsWith('err-'))
-      .slice(-20)
-      .map((m) => ({
-        role: m.role,
-        content: m.content,
-      }));
+    const apiMessages = trimHistory(
+      newHistory.filter((m) => !m.id.startsWith('welcome') && !m.id.startsWith('err-'))
+    );
 
     try {
       // Inside a Claude artifact there is no Express/Gemini backend: ask Claude
@@ -412,14 +409,22 @@ Ask me in **English**, **አማርኛ**, **Afaan Oromoo**, **ትግርኛ**, or 
         return;
       }
 
+      if (!user) throw new Error('Sign in to use the AI copilot.');
+      const idToken = await user.getIdToken();
+      let maxItems = 150;
+      let inventoryContext = buildContext(maxItems);
+      while (maxItems > 10 && JSON.stringify(inventoryContext).length > MAX_CONTEXT_CHARS) {
+        maxItems = Math.floor(maxItems * 0.75);
+        inventoryContext = buildContext(maxItems);
+      }
       // Packaged apps (Android/Windows) call the hosted server; the web app uses its own origin.
       const res = await fetch(`${import.meta.env.VITE_API_BASE || ''}/api/gemini/chat`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${idToken}` },
         body: JSON.stringify({
           messages: apiMessages.length > 0 ? apiMessages : [{ role: 'user', content: textToSend }],
           modelMode,
-          inventoryContext: buildContext(),
+          inventoryContext,
           businessRules,
           ownerNotes,
           language,
