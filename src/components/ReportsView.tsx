@@ -149,7 +149,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ onOpenCreatePO }) => {
   const seasonalLegendFmt = useCallback((value: any) => (value === 'actualDemand' ? safeT('rp_units_sold') : value === 'forecastedDemand' ? safeT('rp_forecast') : safeT('rp_safety_buffer')), [safeT]);
   const velocityTooltipFmt = useCallback((val: any, name: any) => [fmt(safeT('rp_units_value'), [val]), name === 'inbound' ? safeT('rp_units_received') : safeT('rp_units_out')], [safeT]);
   const velocityLegendFmt = useCallback((value: any) => (value === 'inbound' ? safeT('rp_units_received') : safeT('rp_units_out')), [safeT]);
-  const valuationTooltipFmt = useCallback((val: any) => [`${Number(val || 0).toLocaleString()} ETB`, safeT('rp_stock_value')], [safeT]);
+  const valuationTooltipFmt = useCallback((val: any) => [fmt(safeT('barcode_etb'), [Number(val || 0).toLocaleString()]), safeT('rp_stock_value')], [safeT]);
   const supermarketTooltipFmt = useCallback((val: any) => [fmt(safeT('rp_units_sold_value'), [val]), safeT('rp_volume')], [safeT]);
   const storeUtilTooltipFmt = useCallback((val: any, name: any) => [name === 'capacityPct' ? `${val}%` : fmt(safeT('rp_units_value'), [val]), name === 'capacityPct' ? safeT('rp_capacity_used') : safeT('rp_units_in_stock')], [safeT]);
 

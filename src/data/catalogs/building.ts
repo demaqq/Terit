@@ -50,7 +50,7 @@ const catalog: Catalog = [
     ],
   },
   {
-    id: 'plumbing', name: 'Plumbing', local: 'የቧንቧ እቃዎች',
+    id: 'plumbing', name: 'Plumbing', local: 'የቧንቧ ዕቃዎች',
     items: [
       it('ppr-pipe', 'PPR Pipe 4m', 'pcs', { local: 'ፒፒአር ቧንቧ', fast: true,
         variants: ['20mm (½") PN16', '25mm (¾") PN16', '32mm (1") PN16', '20mm (½") PN20', '25mm (¾") PN20'],
@@ -68,10 +68,10 @@ const catalog: Catalog = [
     ],
   },
   {
-    id: 'sanitary', name: 'Sanitary Ware & Tanks', local: 'የመታጠቢያ ቤት እቃዎች',
+    id: 'sanitary', name: 'Sanitary Ware & Tanks', local: 'የመታጠቢያ ቤት ዕቃዎች',
     items: [
       it('basin', 'Wash Basin', 'pcs', { local: 'የእጅ መታጠቢያ ገንዳ' }),
-      it('wc', 'WC Set (Toilet)', 'sets', { local: 'መጸዳጃ ቤት' }),
+      it('wc', 'WC Set (Toilet)', 'sets', { local: 'የመጸዳጃ መቀመጫ' }),
       it('shower', 'Shower Set', 'sets', { local: 'ሻወር' }),
       it('faucet', 'Faucet / Tap', 'pcs', { local: 'ቧንቧ (ካናሌ)', variants: ['Basin', 'Kitchen', 'Garden'] }),
       it('sink', 'Kitchen Sink', 'pcs', { variants: ['Single bowl', 'Double bowl'] }),
@@ -91,7 +91,7 @@ const catalog: Catalog = [
     ],
   },
   {
-    id: 'electrical', name: 'Electrical', local: 'የኤሌክትሪክ እቃዎች',
+    id: 'electrical', name: 'Electrical', local: 'የኤሌክትሪክ ዕቃዎች',
     items: [
       it('cable', 'Electrical Cable (copper)', 'm', { local: 'ገመድ', fast: true,
         variants: ['1.5mm² lighting', '2.5mm² sockets', '4mm²', '6mm²', '10mm² main'],
@@ -138,7 +138,7 @@ const catalog: Catalog = [
     ],
   },
   {
-    id: 'door-hw', name: 'Door & Window Hardware', local: 'የበር እና መስኮት እቃዎች',
+    id: 'door-hw', name: 'Door & Window Hardware', local: 'የበር እና መስኮት ዕቃዎች',
     items: [
       it('lock', 'Door Lock', 'pcs', { local: 'ቁልፍ', variants: ['Mortise', 'Cylinder', 'Padlock'] }),
       it('butt-hinge', 'Butt Hinge', 'pairs', { local: 'ማጠፊያ', variants: ['3"', '4"'] }),
@@ -163,7 +163,7 @@ const catalog: Catalog = [
     ],
   },
   {
-    id: 'furniture-hw', name: 'Woodwork & Furniture Hardware', local: 'የእንጨት ስራ እቃዎች',
+    id: 'furniture-hw', name: 'Woodwork & Furniture Hardware', local: 'የእንጨት ሥራ ዕቃዎች',
     items: [
       it('cup-hinge', 'Concealed Cup Hinge', 'pcs', { local: 'ካርኔራ', variants: ['Full overlay', 'Half overlay', 'Inset'] }),
       it('piano-hinge', 'Piano Hinge', 'pcs'),
@@ -240,7 +240,7 @@ const catalog: Catalog = [
     ],
   },
   {
-    id: 'welding-safety', name: 'Welding & Safety Gear', local: 'የብየዳ እና የደህንነት እቃዎች',
+    id: 'welding-safety', name: 'Welding & Safety Gear', local: 'የብየዳ እና የደህንነት ዕቃዎች',
     items: [
       it('weld-helmet', 'Welding Helmet / Goggles', 'pcs', { variants: ['Auto-darkening', 'Standard'] }),
       it('weld-gloves', 'Welding Gloves (leather)', 'pairs'),
@@ -254,11 +254,11 @@ const catalog: Catalog = [
     ],
   },
   {
-    id: 'outdoor', name: 'Garden & Outdoor', local: 'የአትክልት እና የውጭ ስራ',
+    id: 'outdoor', name: 'Garden & Outdoor', local: 'የአትክልት እና የውጭ ሥራ',
     items: [
       it('hose', 'Garden Hose', 'm', { local: 'ጎማ ቱቦ', variants: ['½"', '¾"'] }),
       it('wheelbarrow', 'Wheelbarrow', 'pcs', { local: 'ጋሪ' }),
-      it('hoe', 'Hoe', 'pcs', { local: 'ዛቢያ' }),
+      it('hoe', 'Hoe', 'pcs', { local: 'መኮትኮቻ' }),
       it('barbed', 'Barbed Wire', 'rolls', { local: 'ባለ እሾህ ሽቦ' }),
       it('chainlink', 'Chain-link Mesh', 'rolls', { local: 'የአጥር ሽቦ', variants: ['1.2m', '1.5m', '2m'] }),
     ],

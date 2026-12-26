@@ -42,14 +42,14 @@ export const TodaySalesCard: React.FC<{ onSell: () => void }> = ({ onSell }) => 
         <div className="min-w-0">
           <div className="text-xs font-semibold text-slate-700 dark:text-slate-300">{t('today_sales')}</div>
           <div className="mt-1 text-xl sm:text-2xl font-bold tabular-nums truncate">
-            {money(today.total)} <span className="text-xs font-medium text-slate-500">ETB</span>
+            {money(today.total)} <span className="text-xs font-medium text-slate-500">{t('currency_etb')}</span>
           </div>
           <div className="text-[11px] text-slate-500">{fmt(t('today_sales_count'), [today.count])}</div>
         </div>
         <div className="min-w-0">
           <div className="text-xs font-semibold text-slate-700 dark:text-slate-300">{t('today_profit')}</div>
           <div className={`mt-1 text-xl sm:text-2xl font-bold tabular-nums truncate ${today.profit >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'}`}>
-            {money(today.profit)} <span className="text-xs font-medium text-slate-500">ETB</span>
+            {money(today.profit)} <span className="text-xs font-medium text-slate-500">{t('currency_etb')}</span>
           </div>
           {today.spent > 0 && (
             <div className="text-[11px] text-slate-500 tabular-nums">{fmt(t('today_after_expenses'), [money(today.profit - today.spent)])}</div>

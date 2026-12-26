@@ -640,13 +640,13 @@ export const IndustryToolsPanel: React.FC<IndustryToolsPanelProps> = ({
                 <StatCard
                   title={t('industry_tools_vaccine_fridge')}
                   value="3.4°C"
-                  subtitle="Standard: 2°C – 8°C (Optimal)"
+                  subtitle={t('it_safe_range')}
                   valueColor="emerald"
                 />
                 <StatCard
                   title={t('industry_tools_insulin_refrigerator')}
                   value="4.2°C"
-                  subtitle="Standard: 2°C – 8°C (Optimal)"
+                  subtitle={t('it_safe_range')}
                   valueColor="emerald"
                 />
                 <StatCard
@@ -1146,8 +1146,8 @@ export const IndustryToolsPanel: React.FC<IndustryToolsPanelProps> = ({
                 />
                 <StatCard
                   title={t('industry_tools_wholesale_capital_tied_in_stock')}
-                  value={`${Math.round(totalDepotCostETB).toLocaleString()} ETB`}
-                  subtitle="Cost basis across all depots"
+                  value={fmt(t('barcode_etb'), [Math.round(totalDepotCostETB).toLocaleString()])}
+                  subtitle={t('it_cost_all_depots')}
                   valueColor="blue"
                 />
                 <StatCard
@@ -2028,19 +2028,19 @@ export const IndustryToolsPanel: React.FC<IndustryToolsPanelProps> = ({
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <StatCard
                   title={t('industry_tools_freight_customs_overhead_unit')}
-                  value={`${unitOverheadETB.toFixed(1)} ETB`}
-                  subtitle="Allocated evenly per unit"
+                  value={fmt(t('barcode_etb'), [unitOverheadETB.toFixed(1)])}
+                  subtitle={t('it_overhead_even')}
                 />
                 <StatCard
                   title={t('industry_tools_true_landed_unit_cost')}
-                  value={`${trueLandedUnitETB.toFixed(1)} ETB`}
-                  subtitle="Breakeven warehouse cost"
+                  value={fmt(t('barcode_etb'), [trueLandedUnitETB.toFixed(1)])}
+                  subtitle={t('it_breakeven_cost')}
                   valueColor="amber"
                 />
                 <StatCard
                   title={fmt(t('it_target_retail'), [landedMarginPct])}
-                  value={`${Math.ceil(suggestedRetailETB).toLocaleString()} ETB`}
-                  subtitle="Recommended selling price"
+                  value={fmt(t('barcode_etb'), [Math.ceil(suggestedRetailETB).toLocaleString()])}
+                  subtitle={t('it_recommended_price')}
                   valueColor="emerald"
                 />
               </div>

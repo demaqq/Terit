@@ -251,7 +251,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
   if (!isOpen) return null;
 
   const currentModel = UNIFIED_MODELS.find((m) => m.id === selectedType) || UNIFIED_MODELS[0];
-  const activePriceDisplay = `0 ETB (${t('free_plan')})`;
+  const activePriceDisplay = `${fmt(t('barcode_etb'), [0])} (${t('free_plan')})`;
 
   const languageOptions: { id: SupportedLanguage; label: string; native: string }[] = [
     { id: 'en', label: 'English', native: 'English' },
@@ -541,8 +541,8 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                   const Icon = model.icon;
                   const price =
                     billingCycle === 'annual'
-                      ? `${model.annualETB.toLocaleString()} ETB / ${t('per_year_short')}`
-                      : `${model.monthlyETB.toLocaleString()} ETB / ${t('per_month_short')}`;
+                      ? `${fmt(t('barcode_etb'), [model.annualETB.toLocaleString()])} / ${t('per_year_short')}`
+                      : `${fmt(t('barcode_etb'), [model.monthlyETB.toLocaleString()])} / ${t('per_month_short')}`;
 
                   return (
                     <div

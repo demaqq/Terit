@@ -93,7 +93,7 @@ export const ExpensesView: React.FC = () => {
           <div key={label as string} className="terit-glass rounded-2xl p-4 min-w-0">
             <div className="text-xs font-semibold text-slate-700 dark:text-slate-300">{label}</div>
             <div className={`mt-1 text-xl sm:text-2xl font-bold tabular-nums break-words ${tone}`}>
-              {money(value as number)} <span className="text-xs font-medium text-slate-500">ETB</span>
+              {money(value as number)} <span className="text-xs font-medium text-slate-500">{t('currency_etb')}</span>
             </div>
           </div>
         ))}
@@ -162,7 +162,7 @@ export const ExpensesView: React.FC = () => {
                       <ReceiptPhotoLink photoId={e.receiptPhoto} />
                     </div>
                   </div>
-                  <div className="text-sm font-bold tabular-nums whitespace-nowrap">{money(e.amount)} ETB</div>
+                  <div className="text-sm font-bold tabular-nums whitespace-nowrap">{fmt(t('barcode_etb'), [money(e.amount)])}</div>
                   <button type="button" onClick={() => remove(e)} aria-label={t('remove_btn')} className="p-1.5 text-slate-400 hover:text-rose-600 cursor-pointer">
                     <Trash2 className="w-4 h-4" />
                   </button>

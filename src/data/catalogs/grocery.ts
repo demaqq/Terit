@@ -59,9 +59,9 @@ export const supermarket: Catalog = [
     ],
   },
   {
-    id: 'meat', name: 'Meat & Poultry', local: 'ስጋ',
+    id: 'meat', name: 'Meat & Poultry', local: 'ሥጋ',
     items: [
-      it('beef', 'Beef', 'kg', { local: 'የበሬ ስጋ', variants: ['Fillet', 'Mixed cut', 'Minced'], ...E, cold: true }),
+      it('beef', 'Beef', 'kg', { local: 'የበሬ ሥጋ', variants: ['Fillet', 'Mixed cut', 'Minced'], ...E, cold: true }),
       it('chicken', 'Chicken', 'kg', { local: 'ዶሮ', variants: ['Whole', 'Pieces'], ...E, cold: true }),
       it('fish', 'Fish', 'kg', { local: 'አሳ', ...E, cold: true }),
     ],

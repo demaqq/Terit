@@ -813,7 +813,7 @@ export const CreditLedgerView: React.FC = () => {
                   .replace('{days}', String(profile.credit.termDays))
                   .replace(
                     '{limit}',
-                    profile.credit.limitPerCustomer === null ? t('credit_no_limit') : `${profile.credit.limitPerCustomer.toLocaleString()} ETB`
+                    profile.credit.limitPerCustomer === null ? t('credit_no_limit') : fmt(t('barcode_etb'), [profile.credit.limitPerCustomer.toLocaleString()])
                   )}
                 {newCustomerOwes > 0 && (
                   <span className="block mt-0.5 font-semibold text-amber-700 dark:text-amber-400">

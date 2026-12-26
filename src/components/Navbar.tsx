@@ -151,7 +151,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <TeritMark className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 drop-shadow-sm" />
               <span className="min-w-0">
                 <span className="block truncate font-bold text-base sm:text-lg tracking-tight text-slate-900 dark:text-white">
-                  {t('app_name')}
+                  {t('app_name').replace(/ \(.*\)$/, '')}
                 </span>
                 <span className="text-[10px] sm:text-[11px] text-slate-600 dark:text-slate-400 hidden sm:flex items-center gap-1.5">
                   <span className="font-semibold text-slate-800 dark:text-slate-200 truncate">

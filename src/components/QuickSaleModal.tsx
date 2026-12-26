@@ -218,7 +218,7 @@ export const QuickSaleModal: React.FC<{ isOpen: boolean; onClose: () => void }> 
               >
                 <span className="font-semibold block max-w-[11rem] truncate">{i.name}</span>
                 <span className="text-[10px] text-slate-500 tabular-nums">
-                  {money(i.unitPrice)} ETB · {i.quantity} {i.unitOfMeasure}
+                  {fmt(t('barcode_etb'), [money(i.unitPrice)])} · {i.quantity} {i.unitOfMeasure}
                 </span>
               </button>
             ))}
@@ -245,7 +245,7 @@ export const QuickSaleModal: React.FC<{ isOpen: boolean; onClose: () => void }> 
                       aria-label={`${t('unit_price')} ${l.name}`}
                       className="w-20 px-1.5 py-1 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs tabular-nums"
                     />
-                    <span className="whitespace-nowrap">ETB/{l.unit}</span>
+                    <span className="whitespace-nowrap">{t('currency_etb')}/{l.unit}</span>
                   </label>
                   <div className="flex items-center gap-1 shrink-0">
                     <button type="button" onClick={() => setQty(l.itemId, Math.max(1, Number(l.qty) - 1))} aria-label="−" className="p-1.5 rounded-lg border border-slate-300 dark:border-slate-700 cursor-pointer"><Minus className="w-3.5 h-3.5" /></button>
@@ -285,7 +285,7 @@ export const QuickSaleModal: React.FC<{ isOpen: boolean; onClose: () => void }> 
           {payment === 'credit' && (
             <div className="grid grid-cols-2 gap-2">
               <input value={custName} onChange={(e) => setCustName(e.target.value)} placeholder={t('qs_customer_ph')} aria-label={t('qs_customer_ph')} className={inputCls} />
-              <input type="tel" value={custPhone} onChange={(e) => setCustPhone(e.target.value)} aria-label="Phone" className={inputCls} />
+              <input type="tel" value={custPhone} onChange={(e) => setCustPhone(e.target.value)} placeholder={t('add_supplier_phone_label')} aria-label={t('add_supplier_phone_label')} className={inputCls} />
             </div>
           )}
         </div>
@@ -294,7 +294,7 @@ export const QuickSaleModal: React.FC<{ isOpen: boolean; onClose: () => void }> 
         <div className="flex items-center justify-between gap-3 pt-3 border-t border-slate-200 dark:border-slate-800">
           <div>
             <div className="text-xs text-slate-500">{t('qs_total')}</div>
-            <div className="text-2xl font-bold tabular-nums">{money(total)} <span className="text-xs font-medium text-slate-500">ETB</span></div>
+            <div className="text-2xl font-bold tabular-nums">{money(total)} <span className="text-xs font-medium text-slate-500">{t('currency_etb')}</span></div>
             {total > 0 && <div className="text-[11px] text-emerald-700 dark:text-emerald-400 font-semibold tabular-nums">{fmt(t('qs_profit'), [money(total - cost)])}</div>}
           </div>
           <button

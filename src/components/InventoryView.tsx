@@ -354,8 +354,8 @@ export const InventoryView: React.FC<InventoryViewProps> = ({
       <tr>
         <td>${escapeHtml(item.name)}</td><td>${escapeHtml(item.sku)}</td><td>${escapeHtml(item.category)}</td>
         <td style="text-align:right">${item.quantity} ${escapeHtml(item.unitOfMeasure)}</td>
-        <td style="text-align:right">${item.unitPrice.toFixed(2)} ETB</td>
-        <td style="text-align:right">${(item.quantity * item.unitPrice).toFixed(2)} ETB</td>
+        <td style="text-align:right">${fmt(t('barcode_etb'), [item.unitPrice.toFixed(2)])}</td>
+        <td style="text-align:right">${fmt(t('barcode_etb'), [(item.quantity * item.unitPrice).toFixed(2)])}</td>
         <td>${escapeHtml(item.location || '')}</td><td>${escapeHtml(item.status)}</td>
       </tr>`).join('');
     const html = `<!DOCTYPE html><html><head><meta charset="utf-8"/><title>${escapeHtml(t('nav_inventory'))}</title>

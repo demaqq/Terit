@@ -298,7 +298,7 @@ export const StaffRosterView: React.FC = () => {
           </div>
           <div
             className="mt-2 text-xl sm:text-2xl font-black font-mono text-slate-900 dark:text-white truncate"
-            title={`${totalMonthlyPayroll.toLocaleString()} ETB`}
+            title={fmt(t('barcode_etb'), [totalMonthlyPayroll.toLocaleString()])}
           >
             {formatPayrollDisplay(totalMonthlyPayroll)}{' '}
             <span className="text-xs font-normal text-slate-500 font-sans">{t('currency_etb')}</span>
@@ -391,7 +391,7 @@ export const StaffRosterView: React.FC = () => {
                     </button>
                   </td>
                   <td className="py-3 px-3 text-right font-bold tabular-nums whitespace-nowrap">
-                    {(salesByStaff.get(s.name) || 0).toLocaleString()} ETB
+                    {fmt(t('barcode_etb'), [(salesByStaff.get(s.name) || 0).toLocaleString()])}
                   </td>
                   <td className="py-3 px-4 text-right whitespace-nowrap">
                     <button

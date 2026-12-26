@@ -218,27 +218,27 @@ export const AICopilotDrawer: React.FC<AICopilotDrawerProps> = ({ isOpen, onClos
     const totalValuationETB = Math.round(items.reduce((sum, i) => sum + i.quantity * i.unitPrice, 0)).toLocaleString();
     switch (language) {
       case 'am':
-        return `ሰላም! እኔ **ጥሪት ኮፓይለት (Terit Copilot)** ነኝ — ለ**${activeNicheLabel}** ስራ የተዘጋጀው የእርስዎ የክምችትና የአቅርቦት ሰንሰለት AI ረዳት።
+        return `ሰላም! እኔ **ጥሪት ረዳት** ነኝ — ለ**${activeNicheLabel}** ሥራ የተዘጋጀው የእርስዎ የክምችትና የአቅርቦት ሰንሰለት AI ረዳት።
 
-በአሁኑ ወቅት **${items.length} ምርቶች** (ጠቅላላ ዋጋ **${totalValuationETB} ETB**)፣ **${suppliers.length} አቅራቢዎች** እና **${purchaseOrders.length} የግዢ ማዘዣዎችን** እየተከታተልኩ ነው።
+በአሁኑ ወቅት **${items.length} ዓይነት ዕቃዎች** (ጠቅላላ ዋጋ **${totalValuationETB} ብር**)፣ **${suppliers.length} አቅራቢዎች** እና **${purchaseOrders.length} የግዢ ትዕዛዞችን** እየተከታተልኩ ነው።
 
-በአማርኛ፣ በAfaan Oromoo፣ በትግርኛ፣ በAf Soomaali ወይም በEnglish መጠየቅ ይችላሉ። ዛሬ የንግድ ስራዎን በምን ልርዳዎት?`;
+በአማርኛ፣ በAfaan Oromoo፣ በትግርኛ፣ በAf Soomaali ወይም በEnglish መጠየቅ ይችላሉ። ዛሬ የንግድ ሥራዎን በምን ልርዳዎት?`;
       case 'om':
-        return `Akkam! Ani **Terit Copilot**, gargaaraa AI kan qabeenya kuusaa fi daldala **${activeNicheLabel}** keessaniiti.
+        return `Akkam! Ani **Gargaaraa Terit**, gargaaraa AI kan kuusaa fi daldala **${activeNicheLabel}** keessaniiti.
 
-Yeroo ammaa kana **meeshaalee ${items.length}** (gatii **${totalValuationETB} ETB**), **dhiyeessitoota ${suppliers.length}** fi **ajajoota bittaa ${purchaseOrders.length}** to'achaan jira.
+Yeroo ammaa kana **meeshaalee ${items.length}** (gatii **Birrii ${totalValuationETB}**), **dhiyeessitoota ${suppliers.length}** fi **ajajoota bittaa ${purchaseOrders.length}** to'achaan jira.
 
-Afaan Oromoo, አማርኛ, ትግርኛ, Af Soomaali yookiin English dhaan na dubbisuu dandeessu. Har'a daldala keessan maal isin gargaaruu danda'a?`;
+Afaan Oromoo, አማርኛ, ትግርኛ, Af Soomaali ykn English dhaan na dubbisuu dandeessu. Har'a daldala keessan maal isin gargaaruu danda'a?`;
       case 'ti':
-        return `ሰላም! ኣነ **ጥሪት ኮፓይለት (Terit Copilot)** እየ — ን**${activeNicheLabel}** ዝተዳለወ ናይ AI ክምችትን ዕድጊትን መማኸሪ ረዳትኩም።
+        return `ሰላም! ኣነ **ሓጋዚ ጥሪት** እየ — ን**${activeNicheLabel}** ዝተዳለወ ናይ ክምችትን ዕድጊትን ናይ AI ሓጋዚኹም።
 
-ኣብዚ ሕጂ እዋን **${items.length} ዓይነታት ኣቑሑት** (ጠቕላላ ዋጋ **${totalValuationETB} ETB**)፣ **${suppliers.length} ኣቕረብትን** **${purchaseOrders.length} ናይ ዕድጊት ትእዛዛትን** ይከታተል ኣለኹ።
+ኣብዚ ሕጂ እዋን **${items.length} ዓይነታት ዕቃ** (ጠቕላላ ዋጋ **${totalValuationETB} ብር**)፣ **${suppliers.length} ኣቕረብትን** **${purchaseOrders.length} ትእዛዛት ዕድጊትን** እከታተል ኣለኹ።
 
-ብትግርኛ፣ በአማርኛ፣ ብAfaan Oromoo፣ ብAf Soomaali ወይ ብEnglish ክትዛረቡኒ ትኽእሉ ኢኹም። ሎሚ ንግድኹም ብምንታይ ክሕግዘኩም?`;
+ብትግርኛ፣ ብኣምሓርኛ፣ ብAfaan Oromoo፣ ብAf Soomaali ወይ ብEnglish ክትዛረቡኒ ትኽእሉ ኢኹም። ሎሚ ንግድኹም ብምንታይ ክሕግዘኩም?`;
       case 'so':
-        return `Kusoo dhawoow! Waxaan ahay **Terit Copilot**, kaaliyahaaga AI ee maareynta kaydka iyo howlaha **${activeNicheLabel}**.
+        return `Ku soo dhawoow! Waxaan ahay **Kaaliyaha Terit**, kaaliyahaaga AI ee maareynta kaydka iyo howlaha **${activeNicheLabel}**.
 
-Hadda waxaan la socdaa **${items.length} nooc oo alaab ah** (qiimaha guud **${totalValuationETB} ETB**), **${suppliers.length} qeybiyaha** iyo **${purchaseOrders.length} dalab oo iib ah**.
+Hadda waxaan la socdaa **${items.length} nooc oo alaab ah** (qiimaha guud **${totalValuationETB} Birr**), **${suppliers.length} qeybiye** iyo **${purchaseOrders.length} dalab oo iib ah**.
 
 Waxaad igula hadli kartaa Af Soomaali, English, አማርኛ, Afaan Oromoo, ama ትግርኛ. Sideen maanta ganacsigaaga kuu caawin karaa?`;
       default:
@@ -409,7 +409,7 @@ Ask me in **English**, **አማርኛ**, **Afaan Oromoo**, **ትግርኛ**, or 
         return;
       }
 
-      if (!user) throw new Error('Sign in to use the AI copilot.');
+      if (!user) throw Object.assign(new Error('Not signed in'), { code: 'sign_in' });
       const idToken = await user.getIdToken();
       let maxItems = 150;
       let inventoryContext = buildContext(maxItems);
@@ -434,7 +434,8 @@ Ask me in **English**, **አማርኛ**, **Afaan Oromoo**, **ትግርኛ**, or 
 
       if (!res.ok) {
         const errorData = await res.json().catch(() => ({}));
-        throw new Error(errorData.error || `Server responded with ${res.status}`);
+        const code = { 401: 'sign_in', 403: 'verify_email', 429: 'rate_limited' }[res.status];
+        throw Object.assign(new Error(errorData.error || `Server responded with ${res.status}`), { code });
       }
 
       const data = await res.json();
@@ -452,6 +453,8 @@ Ask me in **English**, **አማርኛ**, **Afaan Oromoo**, **ትግርኛ**, or 
         not_granted: t('copilot_err_not_granted'),
         rate_limited: t('copilot_err_rate_limited'),
         sampling_disabled: t('copilot_err_unavailable'),
+        sign_in: t('copilot_err_sign_in'),
+        verify_email: t('copilot_err_verify_email'),
       };
       const detail = (err?.code && claudeHint[err.code]) || err?.message;
       const errorReply: ChatMessage = {
@@ -488,38 +491,38 @@ Ask me in **English**, **አማርኛ**, **Afaan Oromoo**, **ትግርኛ**, or 
       switch (businessType) {
         case 'pharmacy':
           return [
-            'ሊያልቁ የቀረቡ መድኃኒቶችን መርምርና የETB የግዢ በጀት አስላ',
+            'ሊያልቁ የቀረቡ መድኃኒቶችን መርምርና የግዢ በጀቱን በብር አስላ',
             'የኢንሱሊንና የ2–8°C ቀዝቃዛ መድኃኒቶች አያያዝ መመሪያን አብራራ',
-            'ለፈጣን የህመም ማስታገሻዎች የዳግም ግዢ ነጥብ (ROP) አስላ',
+            'ለፈጣን የህመም ማስታገሻዎች የመሙያ ደረጃ (ROP) አስላ',
             'የፋርማሲ ብክነትንና የEFDA ባች ስህተትን እንዴት እንቀንሳለን?',
           ];
         case 'building':
           return [
-            'የ12ሚሜ ፌሮ ብረትና የሲሚንቶ ክምችት ዋጋ በETB አስላ',
+            'የ12ሚሜ ፌሮ ብረትና የሲሚንቶ ክምችት ዋጋ በብር አስላ',
             'የሲሚንቶ የእርጥበት መጠበቂያና የFIFO አወጣጥ እቅድ አዘጋጅ',
             'ለ11 ቶን አይሱዙ መኪና የሲሚንቶና የብሎኬት ጭነት መጠን መርምር',
-            'ለግንባታ ተቋራጮች የጅምላ ብድርና የግዢ ማዘዣ ምክር ስጥ',
+            'ለግንባታ ተቋራጮች የጅምላ ዱቤና የግዢ ትዕዛዝ ምክር ስጥ',
           ];
         case 'supermarket':
           return [
             'የወተት፣ ዳቦና አትክልት የመበላሸት ስጋትን መርምርና ምክር ስጥ',
-            'ለሳምንቱ መጨረሻ ከፍተኛ ሽያጭ የመደርደሪያ ማደራጃ መርሃ-ግብር አዘጋጅ',
-            'የምግብ ዘይትና ሩዝ የትርፍ ህዳግ በETB አስላ',
-            'ለጅምላ አቅራቢዎች የሚላክ የግዢ ማዘዣ ረቂቅ ጻፍ',
+            'ለሳምንቱ መጨረሻ ከፍተኛ ሽያጭ የመደርደሪያ ማደራጃ መርሐ ግብር አዘጋጅ',
+            'የምግብ ዘይትና ሩዝ የትርፍ ህዳግ በብር አስላ',
+            'ለጅምላ አቅራቢዎች የሚላክ የግዢ ትዕዛዝ ረቂቅ ጻፍ',
           ];
         case 'minimarket':
           return [
             'በየቀኑ በፍጥነት የሚያልቁ የውሃና የዳቦ ምርቶችን መርምር',
             'በአነስተኛ ቦታ ከፍተኛ ገቢ የሚያመጡ ምርቶችን እንዴት እናቀናጅ?',
-            'ለዛሬ ማታ የመጋዘን መሙያ አነስተኛ PO ረቂቅ አዘጋጅ',
-            'የTelebirr እና የዕለታዊ ዱቤ መቆጣጠሪያ ምክር ስጥ',
+            'ለዛሬ ማታ የመጋዘን መሙያ አነስተኛ የግዢ ትዕዛዝ ረቂቅ አዘጋጅ',
+            'የቴሌብር እና የዕለታዊ ዱቤ መቆጣጠሪያ ምክር ስጥ',
           ];
         case 'shop':
           return [
             'የቆዳ ጫማና የልብስ መጠኖችን (S–XXL) ክፍተት መርምር',
-            'ቀርፋፋ የሆኑ ዕቃዎችን በ25% ቅናሽ ብንሸጥ ምን ያህል ETB ካሽ ይመለሳል?',
-            'ለደንበኛ የሚላክ የዕቃ ዋጋ ዝርዝር (Proforma) አዘጋጅ',
-            'ለፈጣን የችርቻሮ ሽያጭ የመልሶ ማዘዣ ነጥብ አስላ',
+            'ቀርፋፋ የሆኑ ዕቃዎችን በ25% ቅናሽ ብንሸጥ ምን ያህል ብር ይመለሳል?',
+            'ለደንበኛ የሚላክ ፕሮፎርማ አዘጋጅ',
+            'ለፈጣን የችርቻሮ ሽያጭ የመሙያ ደረጃ አስላ',
           ];
         case 'store':
           return [
@@ -530,10 +533,10 @@ Ask me in **English**, **አማርኛ**, **Afaan Oromoo**, **ትግርኛ**, or 
           ];
         default:
           return [
-            'አነስተኛ ክምችት ያላቸውን እቃዎች መርምርና የETB የግዢ በጀት ስጥ',
-            'የቅርንጫፎች ስርጭትንና የማጓጓዣ ወጪን በETB መርምር',
+            'አነስተኛ ክምችት ያላቸውን ዕቃዎች መርምርና የግዢ በጀቱን በብር ስጥ',
+            'የቅርንጫፎች ስርጭትንና የማጓጓዣ ወጪን በብር መርምር',
             'የክምችት ማቆያ ወጪን በ15% ለመቀነስ ምን እርምጃ መውሰድ አለብን?',
-            'ለአቅራቢ የግዢ ማዘዣ ረቂቅ አዘጋጅ እና የዋጋ ድርድር ምክር ስጥ',
+            'ለአቅራቢ የግዢ ትዕዛዝ ረቂቅ አዘጋጅ እና የዋጋ ድርድር ምክር ስጥ',
           ];
       }
     }
@@ -542,37 +545,37 @@ Ask me in **English**, **አማርኛ**, **Afaan Oromoo**, **ትግርኛ**, or 
       switch (businessType) {
         case 'pharmacy':
           return [
-            'Qorichoota yeroon isaanii dhumachuuf jedhu qoriitii baajata ETB shallagi',
+            'Qorichoota yeroon isaanii dhumachuuf jedhu qoriitii baajata bittaa Birriin shallagi',
             'Qajeelfama eegumsa qorichoota qorraa (insulin 2–8°C) naaf ibsi',
-            'Qabxii ajaja haaraa (ROP) qorichoota ariitiin gurguramanii shallagi',
+            'Sadarkaa irra deebiin ajajuu (ROP) qorichoota saffisaan gurguramanii shallagi',
             'Qisaasa\'ina qorichaa fi dogoggora EFDA akkamitti hir\'isna?',
           ];
         case 'building':
           return [
-            'Gatii sibiila rebar 12mm fi simintoo kuusaa ETB dhaan shallagi',
+            'Gatii sibiila rebar 12mm fi simintoo kuusaa Birriin shallagi',
             'Tooftaa eegumsa simintoo fi itti fayyadama FIFO qopheessi',
-            'Fe\'umsa Isuzu FSR (11T) simintoo fi bulookeetii naaf madaali',
-            'Kontoiraaktarootaaf liqii daldalaa fi ajaja bittaa (PO) qopheessi',
+            'Fe\'umsa Isuzu FSR (11T) simintoo fi bilookettii naaf madaali',
+            'Kontiraaktarootaaf liqii daldalaa fi ajaja bittaa (PO) qopheessi',
           ];
         case 'supermarket':
         case 'minimarket':
           return [
             'Meeshaalee nyaataa fi aannanii saffisaan gurguraman qori',
-            'Bu\'aa gurgurtaa zayitaa fi ruuzii ETB dhaan akkamitti daballa?',
+            'Bu\'aa gurgurtaa zayitaa fi ruuzii Birriin akkamitti daballa?',
             'Ajaja bittaa ariifachiisaa dhiyeessitootaaf wixinee qopheessi',
             'Qisaasa\'ina meeshaalee yeroo gabaabaa akkamitti to\'anna?',
           ];
         case 'store':
           return [
             'Itti fayyadama iddoo paaleetii fi yeroo geejjibaa Modjoo shallagi',
-            'Safara ajaja xiqqaa (MOQ) fi hir\'ina gatii jumlaa qopheessi',
+            'Safara ajaja xiqqaa (MOQ) fi hir\'isa gatii jumlaa qopheessi',
             'Dhiyeessitootaaf xalayaa marii gatii jumlaa barreessi',
             'Sirna baasii kuusaa FIFO fi FEFO naaf ibsi',
           ];
         default:
           return [
             'Meeshaalee kuusaa keessatti xiqqaatan qoriitii gorsa bittaa kenni',
-            'Gatii seensaa fi gurgurtaa gidduu bu\'aa ETB jiru akkamitti daballa?',
+            'Bu\'aa gatii bittaa fi gurgurtaa gidduu jiru akkamitti daballa?',
             'Dhiyeessitoota keenyaaf wixinee ajaja bittaa qopheessi',
             'Baasii qabeenya kuusaa eeguu 15% akkamitti hir\'isna?',
           ];
@@ -583,25 +586,25 @@ Ask me in **English**, **አማርኛ**, **Afaan Oromoo**, **ትግርኛ**, or 
       switch (businessType) {
         case 'pharmacy':
           return [
-            'ክውድኡ ዝቐረቡ መድሓኒታት መርሚርካ ናይ ETB ዕድጊት ሓሳብ ሃበኒ',
-            'ናይ ኢንሱሊንን ዝሑል መድሓኒታትን (2–8°C) ኣተሓሕዛ ግለጸለይ',
-            'ንዝቐልጥፉ መድሓኒታት ደገፍ ዳግመ-ዕድጊት (ROP) ሕሰበለይ',
-            'ብኽነት መድሓኒትን ጌጋ EFDAን ብኸመይ ንቕንሶ?',
+            'ክውድኡ ዝቐረቡ መድሃኒታት መርሚርካ በጀት ዕድጊት ብብር ሕሰበለይ',
+            'ናይ ኢንሱሊንን ዝሑል መድሃኒታትን (2–8°C) ኣተሓሕዛ ግለጸለይ',
+            'ንቀልጢፎም ዝሽየጡ መድሃኒታት ደረጃ ምምላእ (ROP) ሕሰበለይ',
+            'ብኽነት መድሃኒትን ጌጋ EFDAን ብኸመይ ንቕንሶ?',
           ];
         case 'building':
           return [
-            'ናይ 12ሚሜ ፌሮ ሓጺንን ሲሚንቶን ዋጋ ብETB ሕሰበለይ',
+            'ናይ 12ሚሜ ፌሮ ሓጺንን ሲሚንቶን ዋጋ ብብር ሕሰበለይ',
             'ምክልኻል ጠሊ ሲሚንቶን ስርዓት FIFOን መደብ ኣዳሉ',
             'ጽዕነት ኣይሱዙ (11 ቶን) ሲሚንቶን ብሎኬትን መርምረለይ',
-            'ንኮንትራክተራት ናይ ዕድጊት ትእዛዝ (PO) ኣዳሉ',
+            'ንኮንትራክተራት ትእዛዝ ዕድጊት (PO) ኣዳሉ',
           ];
         case 'supermarket':
         case 'minimarket':
           return [
             'ምህርቲ ጸባን ሕብስትን ንኸይበላሾ ዝሕግዝ ምኽሪ ሃበኒ',
-            'ዋጋ ዘይቲ ምግብን ሩዝን ብETB ከመይ ንመሓይሾ?',
-            'ናይ ዕድጊት ትእዛዝ (PO) ንኣቕረብቲ ኣዳሉ',
-            'ናይ መደርደሪ ምድላውን ቀልጢፉ ዝሽየጥ ኣቑሑትን ግለጸለይ',
+            'ዋጋ ዘይቲ ምግብን ሩዝን ብብር ከመይ ንመሓይሾ?',
+            'ትእዛዝ ዕድጊት (PO) ንኣቕረብቲ ኣዳሉ',
+            'ናይ መደርደሪያ ምድላውን ቀልጢፎም ዝሽየጡ ዕቃታትን ግለጸለይ',
           ];
         case 'store':
           return [
@@ -612,9 +615,9 @@ Ask me in **English**, **አማርኛ**, **Afaan Oromoo**, **ትግርኛ**, or 
           ];
         default:
           return [
-            'ሊውድኡ ዝቐረቡ ኣቑሑት መርሚርካ ናይ ETB ምዕዳግ ሓሳብ ሃበኒ',
-            'ናይ ዕድጊት ትእዛዝ (PO) ንኣቕረብቲ ኣዳሉ',
-            'መኽዘን ኣቑሑት ንምምሕዳር ዘኽእል ጽቡቕ ሜላታት ግለጸለይ',
+            'ክውድኡ ዝቐረቡ ዕቃታት መርሚርካ በጀት ዕድጊት ብብር ሕሰበለይ',
+            'ትእዛዝ ዕድጊት (PO) ንኣቕረብቲ ኣዳሉ',
+            'ክምችት ንምምሕዳር ዘኽእል ጽቡቕ ሜላታት ግለጸለይ',
             'ዋጋታት መሸጣን መኽሰብን ብኸመይ ንውስኽ?',
           ];
       }
@@ -624,25 +627,25 @@ Ask me in **English**, **አማርኛ**, **Afaan Oromoo**, **ትግርኛ**, or 
       switch (businessType) {
         case 'pharmacy':
           return [
-            'Baar dawooyinka dhicitaanka ku dhow oo xisaabi miisaaniyadda ETB',
+            'Baar dawooyinka dhicitaanka ku dhow oo xisaabi miisaaniyadda iibsiga oo Birr ah',
             'Sharax nidaamka qaboojinta insulin-ta iyo tallaalka (2–8°C)',
             'Xisaabi heerka dib-u-dalabka (ROP) dawooyinka dhaqsaha u baxa',
             'Sideen u yarayn karnaa khasaaraha dawooyinka dhaca?',
           ];
         case 'building':
           return [
-            'Xisaabi qiimaha birta rebar 12mm iyo shamiitada ee ku jira ETB',
+            'Xisaabi qiimaha birta 12mm iyo shamiitada ee kaydka ku jira oo Birr ah',
             'Deji qorshe FIFO ah si shamiitada qoyaanka looga ilaaliyo',
             'Hubi culeyska baabuurka Isuzu FSR (11T) ee shamiitada iyo bulukeetiga',
-            'U qor dalabka soo iibinta (PO) alaabta dhismaha',
+            'U qor dalab iib (PO) oo alaabta dhismaha',
           ];
         case 'supermarket':
         case 'minimarket':
           return [
-            'Falanqee caanaha, rootiga iyo khudaarta si looga hortago qasaaraha',
-            'Sideen u kordhin karnaa faa’iidada saliidda iyo bariiska ee ETB?',
-            'Qor dalab soo iibin ah oo loo dirayo ganacsatada jumlada',
-            'Talo ka bixi diyaarinta shelf-yada dhamaadka todobaadka',
+            'Falanqee caanaha, rootiga iyo khudaarta si looga hortago khasaaraha',
+            'Sideen u kordhin karnaa faa’iidada saliidda iyo bariiska?',
+            'Qor dalab iib ah oo loo dirayo ganacsatada jumlada',
+            'Talo ka bixi diyaarinta khaanadaha dhammaadka toddobaadka',
           ];
         case 'store':
           return [
@@ -653,8 +656,8 @@ Ask me in **English**, **አማርኛ**, **Afaan Oromoo**, **ትግርኛ**, or 
           ];
         default:
           return [
-            'Baar alaabta ku dhow dhamaadka oo bixi talo dib u soo iibin ETB ah',
-            'Qor qoraal dalab soo iibin ah oo loo dirayo ganacsadaha',
+            'Baar alaabta ku dhow inay dhammaato oo bixi miisaaniyad dib-u-buuxin oo Birr ah',
+            'Qor qoraal dalab iib ah oo loo dirayo ganacsadaha',
             'Sideen kharashka haynta kaydka u dhimi karnaa 15%?',
             'Sharax habka ugu fiican ee maareynta alaabta iyo qiimaynta',
           ];

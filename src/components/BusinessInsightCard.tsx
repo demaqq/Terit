@@ -5,8 +5,9 @@ import { daysUntilExpiry, expiryState } from '../data/businessProfiles';
 import { loadCreditRecords, isOverdue } from '../lib/creditRecords';
 import type { CreditRecord } from '../types/inventory';
 import { useFormatDate } from '../lib/dates';
+import { fmt } from '../i18n/fmt';
 
-const etb = (n: number) => `${Math.round(n).toLocaleString()} ETB`;
+const etb = (t: (key: string) => string, n: number) => fmt(t('barcode_etb'), [Math.round(n).toLocaleString()]);
 
 /**
  * The one extra number each business model watches daily: expiry risk for
@@ -95,7 +96,7 @@ const ExpiryInsight: React.FC<{ items: ReturnType<typeof useInventory>['items'];
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3">
         <Stat label={t('insight_expired')} value={String(expired.length)} tone={expired.length ? 'bad' : 'neutral'} />
         <Stat label={t('insight_expiring_soon')} value={String(soon.length)} tone={soon.length ? 'warn' : 'neutral'} />
-        <Stat label={t('insight_value_at_risk')} value={etb(valueAtRisk)} tone={valueAtRisk ? 'warn' : 'neutral'} />
+        <Stat label={t('insight_value_at_risk')} value={etb(t, valueAtRisk)} tone={valueAtRisk ? 'warn' : 'neutral'} />
       </div>
       {rows.length === 0 ? (
         <p className="text-xs text-emerald-700 dark:text-emerald-400 font-semibold">{t('insight_expiry_clear')}</p>
@@ -155,8 +156,8 @@ const ReceivablesInsight: React.FC<{
       onAction={() => onNavigate('credit')}
     >
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3">
-        <Stat label={t('insight_outstanding')} value={etb(outstanding)} tone="neutral" />
-        <Stat label={t('insight_overdue')} value={etb(overdueTotal)} tone={overdueTotal ? 'bad' : 'neutral'} />
+        <Stat label={t('insight_outstanding')} value={etb(t, outstanding)} tone="neutral" />
+        <Stat label={t('insight_overdue')} value={etb(t, overdueTotal)} tone={overdueTotal ? 'bad' : 'neutral'} />
         <Stat label={t('insight_open_accounts').replace('{noun}', customerNoun)} value={String(open.length)} tone="neutral" />
       </div>
       {overdue.length === 0 ? (
@@ -170,7 +171,7 @@ const ReceivablesInsight: React.FC<{
                 <span className="text-slate-500 dark:text-slate-400 font-mono"> · {r.customerPhone}</span>
               </span>
               <span className="shrink-0 font-semibold tabular-nums text-rose-700 dark:text-rose-400">
-                {etb(r.remainingAmount)} · {t('insight_due')} {fd(r.dueDate)}
+                {etb(t, r.remainingAmount)} · {t('insight_due')} {fd(r.dueDate)}
               </span>
             </li>
           ))}

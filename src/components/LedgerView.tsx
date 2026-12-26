@@ -126,7 +126,7 @@ export const LedgerView: React.FC = () => {
         <td style="text-align:right">${e.quantity}</td>
         <td>${escapeHtml(e.sourceLocationName || '-')}</td>
         <td>${escapeHtml(e.destinationLocationName || '-')}</td>
-        <td style="text-align:right">${escapeHtml((e.totalCost ?? 0).toLocaleString())} ETB</td>
+        <td style="text-align:right">${escapeHtml(fmt(t('barcode_etb'), [(e.totalCost ?? 0).toLocaleString()]))}</td>
         <td>${escapeHtml(e.syncStatus ?? 'synced')}</td>
       </tr>`
       )
