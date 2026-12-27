@@ -34,11 +34,14 @@ import { StatCard } from './IndustryTools/StatCard';
 import { SuccessBanner } from './IndustryTools/SuccessBanner';
 import { ShopSizeRun } from './IndustryTools/ShopSizeRun';
 import { fmt } from '../i18n/fmt';
+import { useFormatDate } from '../lib/dates';
+import { FRIDGES, fridgeStatus, inRange, latestReading, needsFridge } from '../lib/fridge';
 
 interface IndustryToolsPanelProps {
   onOpenCreatePO: (supplierId?: string, itemId?: string) => void;
   onOpenQuickAdjust: (itemId?: string) => void;
   onOpenBarcode: (item: InventoryItem) => void;
+  onOpenColdChain: () => void;
   /** Switch to another screen (e.g. Purchase Orders). */
   onNavigate?: (tab: string) => void;
 }
@@ -47,6 +50,7 @@ export const IndustryToolsPanel: React.FC<IndustryToolsPanelProps> = ({
   onOpenCreatePO,
   onOpenQuickAdjust,
   onOpenBarcode,
+  onOpenColdChain,
   onNavigate,
 }) => {
   const {
@@ -63,6 +67,7 @@ export const IndustryToolsPanel: React.FC<IndustryToolsPanelProps> = ({
     t,
   } = useInventory();
   const { toast } = useToast();
+  const fd = useFormatDate();
 
   // Pharmacy State (quarantine persisted per browser)
   const [activePharmaTab, setActivePharmaTab] = useState<'expiry' | 'coldchain' | 'dosage'>('expiry');
@@ -73,13 +78,6 @@ export const IndustryToolsPanel: React.FC<IndustryToolsPanelProps> = ({
       return saved ? JSON.parse(saved) : [];
     } catch {
       return [];
-    }
-  });
-  const [tempLogSuccess, setTempLogSuccess] = useState<string | null>(() => {
-    try {
-      return localStorage.getItem('terit_pharma_coldchain_last') || null;
-    } catch {
-      return null;
     }
   });
   const [selectedMedId, setSelectedMedId] = useState<string>('');
@@ -274,17 +272,7 @@ export const IndustryToolsPanel: React.FC<IndustryToolsPanelProps> = ({
     return daysLeft <= expiryDaysFilter;
   });
 
-  const coldChainItems = items.filter((i) => {
-    const text = `${i.name} ${i.category} ${i.description || ''} ${i.location || ''}`.toLowerCase();
-    return (
-      text.includes('insulin') ||
-      text.includes('vaccine') ||
-      text.includes('cold') ||
-      text.includes('fridge') ||
-      text.includes('2-8') ||
-      text.includes('2–8')
-    );
-  });
+  const coldChainItems = items.filter(needsFridge);
 
   const selectedMed = items.find((i) => i.id === selectedMedId) || items[0];
   const stripsRequested = Math.max(1, Math.ceil(dosageTablets / 10));
@@ -308,19 +296,6 @@ export const IndustryToolsPanel: React.FC<IndustryToolsPanelProps> = ({
       if (item.batchNumber === batch) {
         void updateItem(item.id, { isQuarantined: nextQuarantined }).catch(() => {});
       }
-    }
-  };
-
-  const handleLogColdChain = () => {
-    const msg = `Logged at ${new Date().toLocaleTimeString([], {
-      hour: '2-digit',
-      minute: '2-digit',
-    })} · All fridges verified within WHO 2°C–8°C compliance.`;
-    setTempLogSuccess(msg);
-    try {
-      localStorage.setItem('terit_pharma_coldchain_last', msg);
-    } catch {
-      // ignore
     }
   };
 
@@ -637,18 +612,23 @@ export const IndustryToolsPanel: React.FC<IndustryToolsPanelProps> = ({
           {activePharmaTab === 'coldchain' && (
             <div className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <StatCard
-                  title={t('industry_tools_vaccine_fridge')}
-                  value="3.4°C"
-                  subtitle={t('it_safe_range')}
-                  valueColor="emerald"
-                />
-                <StatCard
-                  title={t('industry_tools_insulin_refrigerator')}
-                  value="4.2°C"
-                  subtitle={t('it_safe_range')}
-                  valueColor="emerald"
-                />
+                {FRIDGES.map(({ id, nameKey }) => {
+                  const reading = latestReading(companyProfile?.fridgeReadings, id);
+                  const status = fridgeStatus(reading);
+                  return (
+                    <StatCard
+                      key={id}
+                      title={t(nameKey)}
+                      value={reading ? `${reading.tempC.toFixed(1)}°C` : '—'}
+                      subtitle={
+                        !reading
+                          ? t('fridge_no_reading')
+                          : `${status === 'out' ? t('fridge_out') : status === 'stale' ? t('fridge_stale') : t('it_safe_range')} · ${fd(reading.at, 'datetime')}`
+                      }
+                      valueColor={({ none: 'slate', ok: 'emerald', stale: 'amber', out: 'rose' } as const)[status]}
+                    />
+                  );
+                })}
                 <StatCard
                   title={t('industry_tools_monitored_cold_chain_skus')}
                   value={`${coldChainItems.length} SKUs`}
@@ -678,12 +658,29 @@ export const IndustryToolsPanel: React.FC<IndustryToolsPanelProps> = ({
                 </div>
               )}
 
-              {tempLogSuccess && <SuccessBanner message={tempLogSuccess} />}
+              {(companyProfile?.fridgeReadings?.length ?? 0) > 0 && (
+                <div className="p-3.5 rounded-2xl terit-glass-sub text-xs">
+                  <div className="font-bold text-slate-900 dark:text-white mb-2">{t('fridge_recent')}</div>
+                  <ul className="space-y-1.5">
+                    {companyProfile.fridgeReadings!.slice(0, 6).map((r) => (
+                      <li key={`${r.fridge}-${r.at}`} className="flex flex-wrap items-baseline gap-x-2 text-slate-600 dark:text-slate-400">
+                        <span className={`font-mono font-bold ${inRange(r.tempC) ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'}`}>
+                          {r.tempC.toFixed(1)}°C
+                        </span>
+                        <span>{t(FRIDGES.find((f) => f.id === r.fridge)?.nameKey || '')}</span>
+                        <span>· {fd(r.at, 'datetime')}</span>
+                        {r.by && <span>· {r.by}</span>}
+                        {r.note && <span className="break-words min-w-0">· {r.note}</span>}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
 
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
-                <span className="text-xs text-slate-600 dark:text-slate-400">{t('industry_tools_meets_ethiopian_efda_who_good')}</span>
+                <span className="text-xs text-slate-600 dark:text-slate-400">{t('fridge_check_hint')}</span>
                 <button
-                  onClick={handleLogColdChain}
+                  onClick={onOpenColdChain}
                   className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <Thermometer className="w-4 h-4" />

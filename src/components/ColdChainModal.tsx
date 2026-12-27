@@ -2,6 +2,9 @@ import React, { useState } from 'react';
 import { X, Thermometer, CheckCircle2, AlertTriangle } from 'lucide-react';
 import { useInventory } from '../context/InventoryContext';
 import { backdrop } from '../lib/dismiss';
+import { useActiveStaff } from '../lib/staff';
+import { FRIDGES, addReading, inRange, parseTemp } from '../lib/fridge';
+import type { FridgeId, FridgeReading } from '../types/inventory';
 
 interface ColdChainModalProps {
   isOpen: boolean;
@@ -10,10 +13,11 @@ interface ColdChainModalProps {
 
 export const ColdChainModal: React.FC<ColdChainModalProps> = ({ isOpen, onClose }) => {
   const { companyProfile, setCompanyProfile, t } = useInventory();
-  const [temp, setTemp] = useState<string>(
-    companyProfile?.coldChainTempC != null ? String(companyProfile.coldChainTempC) : ''
-  );
-  const [note, setNote] = useState<string>(companyProfile?.coldChainInspectorNote || '');
+  const seller = useActiveStaff();
+  const [fridge, setFridge] = useState<FridgeId>('vaccine');
+  // Starts empty on purpose: a prefilled value could be saved without anyone reading the thermometer.
+  const [temp, setTemp] = useState('');
+  const [note, setNote] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
 
@@ -21,21 +25,17 @@ export const ColdChainModal: React.FC<ColdChainModalProps> = ({ isOpen, onClose 
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const value = Number(temp);
-    if (!Number.isFinite(value)) {
+    if (saved) return;
+    const tempC = parseTemp(temp);
+    if (tempC === null) {
       setError(t('coldchain_invalid'));
       return;
     }
-    if (value < 2 || value > 8) {
-      setError(t('coldchain_range'));
-      return;
-    }
     setError(null);
-    setCompanyProfile({
-      coldChainTempC: value,
-      coldChainLastInspection: new Date().toISOString(),
-      coldChainInspectorNote: note.trim() || undefined,
-    } as Partial<typeof companyProfile>);
+    const reading: FridgeReading = { fridge, tempC, at: new Date().toISOString() };
+    if (seller?.name) reading.by = seller.name;
+    if (note.trim()) reading.note = note.trim().slice(0, 200);
+    setCompanyProfile({ fridgeReadings: addReading(companyProfile?.fridgeReadings, reading) });
     setSaved(true);
     setTimeout(() => {
       setSaved(false);
@@ -43,9 +43,8 @@ export const ColdChainModal: React.FC<ColdChainModalProps> = ({ isOpen, onClose 
     }, 900);
   };
 
-  const last = companyProfile?.coldChainLastInspection
-    ? new Date(companyProfile.coldChainLastInspection)
-    : null;
+  const typed = parseTemp(temp);
+  const isOut = typed !== null && !inRange(typed);
 
   return (
     <div {...backdrop(onClose)} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-xs">
@@ -65,28 +64,31 @@ export const ColdChainModal: React.FC<ColdChainModalProps> = ({ isOpen, onClose 
           {t('coldchain_desc')}
         </p>
 
-        {last && (
-          <div className="mb-4 p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs">
-            <div className="text-slate-500 dark:text-slate-400">{t('coldchain_last')}:</div>
-            <div className="font-mono font-bold text-slate-900 dark:text-white">
-              {companyProfile?.coldChainTempC}°C · {last.toLocaleString()}
-            </div>
-            {companyProfile?.coldChainInspectorNote && (
-              <div className="text-slate-600 dark:text-slate-300 mt-1">{companyProfile.coldChainInspectorNote}</div>
-            )}
-          </div>
-        )}
-
         <form onSubmit={handleSubmit} className="space-y-4 text-xs">
           <div>
-            <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
+            <label htmlFor="fridge-select" className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
+              {t('fridge_label')} *
+            </label>
+            <select
+              id="fridge-select"
+              value={fridge}
+              onChange={(e) => setFridge(e.target.value as FridgeId)}
+              className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-900 dark:text-slate-100 focus:outline-none focus:border-sky-500"
+            >
+              {FRIDGES.map((f) => (
+                <option key={f.id} value={f.id}>{t(f.nameKey)}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label htmlFor="fridge-temp" className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
               {t('coldchain_temp')} *
             </label>
             <input
+              id="fridge-temp"
               type="number"
               step="0.1"
-              min={2}
-              max={8}
+              autoFocus
               value={temp}
               onChange={(e) => setTemp(e.target.value)}
               className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-900 dark:text-slate-100 focus:outline-none focus:border-sky-500"
@@ -105,6 +107,13 @@ export const ColdChainModal: React.FC<ColdChainModalProps> = ({ isOpen, onClose 
               placeholder={t('coldchain_note_ph')}
             />
           </div>
+
+          {isOut && !saved && (
+            <div role="alert" className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-700 dark:text-rose-300 flex items-start gap-2">
+              <AlertTriangle className="w-4 h-4 shrink-0" />
+              <span>{t('fridge_out_warning')}</span>
+            </div>
+          )}
 
           {error && (
             <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-700 dark:text-rose-300 flex items-center gap-2">

@@ -351,6 +351,7 @@ function AppContent() {
                 onOpenAddItem={handleOpenAddItem}
                 onOpenQuickAdjust={handleOpenQuickAdjust}
                 onOpenCreatePO={handleOpenCreatePO}
+                onOpenColdChain={() => setIsColdChainOpen(true)}
                 onOpenOnboarding={() => setIsOnboardingOpen(true)}
                 onOpenBarcode={handleOpenBarcode}
                 onOpenQuickSale={() => setIsQuickSaleOpen(true)}

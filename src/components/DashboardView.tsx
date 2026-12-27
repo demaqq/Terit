@@ -26,6 +26,7 @@ interface DashboardViewProps {
   onOpenAddItem: () => void;
   onOpenQuickAdjust: (itemId?: string) => void;
   onOpenCreatePO: (supplierId?: string, itemId?: string) => void;
+  onOpenColdChain: () => void;
   onOpenOnboarding: () => void;
   onOpenBarcode: (item: InventoryItem) => void;
   onOpenQuickSale?: () => void;
@@ -36,6 +37,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   onOpenAddItem,
   onOpenQuickAdjust,
   onOpenCreatePO,
+  onOpenColdChain,
   onOpenBarcode,
   onOpenQuickSale,
 }) => {
@@ -258,6 +260,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         onOpenCreatePO={onOpenCreatePO}
         onOpenQuickAdjust={onOpenQuickAdjust}
         onOpenBarcode={onOpenBarcode}
+        onOpenColdChain={onOpenColdChain}
         onNavigate={onNavigate}
       />
 
