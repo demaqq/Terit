@@ -261,13 +261,23 @@ service cloud.firestore {
       allow list, write: if false;
     }
 
+    // A paid plan can only be granted by a trusted server (Admin SDK), never by the browser:
+    // a new profile starts on the free plan, and the browser may only keep its plan or drop to free.
+    function planUnchangedOrFree(data, before, field) {
+      return !(field in data) || data[field] == 'free' || (field in before && data[field] == before[field]);
+    }
+
     // User profile (PII protected: owner-only get)
     match /users/{userId} {
       allow get: if isOwner(userId) && isValidId(userId);
       allow list: if false;
-      allow create: if isOwner(userId) && isVerifiedUser() && isValidId(userId) && isValidUserProfile(incoming());
+      allow create: if isOwner(userId) && isVerifiedUser() && isValidId(userId) && isValidUserProfile(incoming())
+        && (!('tier' in incoming()) || incoming().tier == 'free')
+        && (!('planTier' in incoming()) || incoming().planTier == 'free');
       allow update: if isOwner(userId) && isVerifiedUser() && isValidId(userId) && isValidUserProfile(incoming())
-        && (!('userId' in existing()) || incoming().userId == existing().userId);
+        && (!('userId' in existing()) || incoming().userId == existing().userId)
+        && planUnchangedOrFree(incoming(), existing(), 'tier')
+        && planUnchangedOrFree(incoming(), existing(), 'planTier');
       allow delete: if false;
     }
 
