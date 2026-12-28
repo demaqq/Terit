@@ -45,6 +45,8 @@ app.use(express.json({ limit: '1mb' }));
 
 // API endpoints
 app.use('/api', apiRouter);
+// An unknown API address answers with a JSON 404, not the app's page with 200, so callers see the mistake.
+app.use('/api', (_req, res) => res.status(404).json({ error: 'Not found.' }));
 
 // Serve static assets from dist in production
 const distPath = path.basename(__dirname) === 'dist'
