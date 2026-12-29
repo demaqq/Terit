@@ -12,9 +12,15 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
 function startServer() {
   return new Promise((resolve) => {
     const server = http.createServer((req, res) => {
-      const urlPath = decodeURIComponent((req.url || '/').split('?')[0]);
+      let urlPath;
+      try {
+        urlPath = decodeURIComponent((req.url || '/').split('?')[0]);
+      } catch {
+        res.writeHead(400);
+        return res.end();
+      }
       let file = path.normalize(path.join(DIST, urlPath));
-      if (!file.startsWith(DIST)) {
+      if (file !== DIST && !file.startsWith(DIST + path.sep)) {
         res.writeHead(403);
         return res.end();
       }
@@ -51,8 +57,9 @@ async function createWindow() {
   session.defaultSession.setPermissionRequestHandler((_wc, permission, cb) => cb(permission === 'media'));
   // Links to other sites (Telegram, help) open in the normal browser.
   win.webContents.setWindowOpenHandler(({ url: target }) => {
-    if (!target.startsWith(url)) {
-      shell.openExternal(target);
+    if (!target.startsWith(url + '/') && target !== url) {
+      // Only ordinary web, Telegram and mail links; never file: or other program-launching schemes.
+      if (/^(https?:|tg:|mailto:)/i.test(target)) shell.openExternal(target);
       return { action: 'deny' };
     }
     return { action: 'allow' };
