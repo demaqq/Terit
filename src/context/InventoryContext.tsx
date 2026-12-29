@@ -254,17 +254,81 @@ const VALID_BUSINESS_TYPES: BusinessType[] = [
   'other',
 ];
 
-const clearWorkspaceSessionStorage = () => {
+const clearWorkspaceSessionStorage = (keep: ReadonlySet<string> = new Set()) => {
   try {
     const keysToRemove: string[] = [];
     for (let i = 0; i < localStorage.length; i++) {
       const key = localStorage.key(i);
-      if (key && key.startsWith('terit_') && key !== 'terit_language' && key !== 'terit_theme') {
+      if (key && key.startsWith('terit_') && key !== 'terit_language' && key !== 'terit_theme' && !keep.has(key)) {
         keysToRemove.push(key);
       }
     }
     for (const key of keysToRemove) {
       localStorage.removeItem(key);
+    }
+  } catch {}
+};
+
+// Records that live only on this device (they are not in the cloud): Quick Sale history, the
+// credit ledger (customer debts), expenses, the staff roster and PINs, attendance and the
+// pharmacy quarantine list. Signing out must not destroy them, and the next account to sign in
+// on a shared device must not see them, so they are set aside under the account's id and put
+// back when that account signs in again.
+const DEVICE_ONLY_PREFIXES = [
+  'terit_sales_',
+  'terit_credit_records_',
+  'terit_expenses_',
+  'terit_staff_',
+  'terit_attendance_',
+  'terit_owner_pin_',
+  'terit_pharma_quarantine',
+];
+const keptKeyPrefix = (uid: string) => `teritkeep_${uid}__`;
+
+/** Set this account's device-only records aside. Returns keys that could not be set aside. */
+const stashDeviceOnlyRecords = (uid: string): Set<string> => {
+  const notStashed = new Set<string>();
+  try {
+    const keys: string[] = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key && DEVICE_ONLY_PREFIXES.some((prefix) => key.startsWith(prefix))) keys.push(key);
+    }
+    for (const key of keys) {
+      const value = localStorage.getItem(key);
+      if (value === null) continue;
+      try {
+        localStorage.setItem(keptKeyPrefix(uid) + key, value);
+      } catch {
+        // Storage full: leave the record where it is rather than lose it.
+        notStashed.add(key);
+      }
+    }
+  } catch {}
+  return notStashed;
+};
+
+/** Put back the device-only records this account had when it last signed out here. */
+const restoreDeviceOnlyRecords = (uid: string) => {
+  try {
+    const prefix = keptKeyPrefix(uid);
+    const kept: string[] = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key && key.startsWith(prefix)) kept.push(key);
+    }
+    for (const key of kept) {
+      const original = key.slice(prefix.length);
+      const value = localStorage.getItem(key);
+      // Never overwrite records already on the device; the set-aside copy stays for later.
+      if (value === null || localStorage.getItem(original) !== null) continue;
+      localStorage.setItem(original, value);
+      localStorage.removeItem(key);
+    }
+    if (kept.length > 0) {
+      for (const name of ['terit:sales', 'terit:credit-records', 'terit:expenses', 'terit:staff']) {
+        window.dispatchEvent(new CustomEvent(name));
+      }
     }
   } catch {}
 };
@@ -854,6 +918,7 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
 
       if (currentUser) {
         const userId = currentUser.uid;
+        restoreDeviceOnlyRecords(userId);
         setIsGuestMode(false);
         localStorage.removeItem('terit_guest_mode');
         setJustLoggedOut(false);
@@ -1113,8 +1178,9 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   const logout = async () => {
     setIsAuthActionPending(true);
     try {
+      const signedOutUid = auth.currentUser?.uid || user?.uid;
       await signOut(auth);
-      clearWorkspaceSessionStorage();
+      clearWorkspaceSessionStorage(signedOutUid ? stashDeviceOnlyRecords(signedOutUid) : new Set());
       await offlineSync.clearOutbox().catch(() => {});
       setUser(null);
       setIsCloudSynced(false);
