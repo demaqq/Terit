@@ -5,7 +5,7 @@ export const FRIDGE_MIN_C = 2;
 export const FRIDGE_MAX_C = 8;
 /** A reading older than this no longer says anything about the fridge now. */
 const STALE_MS = 24 * 60 * 60 * 1000;
-/** Readings kept in the profile: about three months at two checks a day for two fridges. */
+/** Readings kept on screen and on the device: about three months at two checks a day for two fridges. */
 const MAX_READINGS = 400;
 
 export const FRIDGES: { id: FridgeId; nameKey: string }[] = [
@@ -35,8 +35,12 @@ export function fridgeStatus(reading: FridgeReading | undefined, now = Date.now(
   return now - new Date(reading.at).getTime() > STALE_MS ? 'stale' : 'ok';
 }
 
+/** Readings merged from several devices, latest first. */
+export const newestFirst = (readings: FridgeReading[]): FridgeReading[] =>
+  [...readings].sort((a, b) => b.at.localeCompare(a.at)).slice(0, MAX_READINGS);
+
 export const addReading = (readings: FridgeReading[] | undefined, reading: FridgeReading): FridgeReading[] =>
-  [reading, ...(readings || [])].slice(0, MAX_READINGS);
+  newestFirst([reading, ...(readings || [])]);
 
 /**
  * Medicine that has to stay in a fridge, judged by its name, notes and location. The category is
