@@ -659,8 +659,8 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
               </div>
 
               {/* Next Step Action Button */}
-              <div className="flex items-center justify-between pt-3 border-t border-slate-900/10 dark:border-white/10">
-                <div className="text-xs font-mono tabular-nums">
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-900/10 dark:border-white/10">
+                <div className="text-xs font-mono tabular-nums min-w-0">
                   <span className="text-slate-600 dark:text-slate-400">{t('plan_selected_prefix')} </span>
                   <strong className="text-amber-700 dark:text-amber-400 font-bold">
                     {fmt(t('onboarding_etb'), [t(currentModel.titleKey), t('free_plan')])}</strong>
@@ -669,7 +669,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                 <button
                   type="button"
                   onClick={handleNextToCompanyInfo}
-                  className="px-6 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs shadow-lg shadow-amber-500/20 transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+                  className="ml-auto px-6 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs shadow-lg shadow-amber-500/20 transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
                 >
                   <span>{t('next_company_btn')}</span>
                   <ArrowRight className="w-4 h-4" />
@@ -939,11 +939,11 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
               </div>
 
               {/* Form Navigation Buttons */}
-              <div className="flex items-center justify-between pt-5 mt-5 border-t border-slate-900/10 dark:border-white/10">
+              <div className="flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3 pt-5 mt-5 border-t border-slate-900/10 dark:border-white/10">
                 <button
                   type="button"
                   onClick={() => setStep(1)}
-                  className="px-4 py-2.5 rounded-xl terit-glass-sub hover:bg-white/95 dark:hover:bg-slate-800/80 text-slate-800 dark:text-slate-200 font-semibold text-xs transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+                  className="w-full sm:w-auto px-4 py-2.5 rounded-xl terit-glass-sub hover:bg-white/95 dark:hover:bg-slate-800/80 text-slate-800 dark:text-slate-200 font-semibold text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
                 >
                   <ArrowLeft className="w-4 h-4" />
                   <span>{t('back_to_model_btn')}</span>
@@ -951,7 +951,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
 
                 <button
                   type="submit"
-                  className="px-6 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs shadow-lg shadow-amber-500/20 transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+                  className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs shadow-lg shadow-amber-500/20 transition-all flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
                 >
                   <span>{t('next_step_payment')}</span>
                   <ArrowRight className="w-4 h-4" />
