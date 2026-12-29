@@ -109,7 +109,7 @@ const ExpiryInsight: React.FC<{ items: ReturnType<typeof useInventory>['items'];
                 {item.batchNumber ? <span className="text-slate-500 dark:text-slate-400 font-mono"> · {item.batchNumber}</span> : null}
               </span>
               <span
-                className={`shrink-0 font-semibold tabular-nums ${
+                className={`max-w-[60%] text-right font-semibold tabular-nums ${
                   state === 'expired' ? 'text-rose-700 dark:text-rose-400' : 'text-amber-700 dark:text-amber-400'
                 }`}
               >
