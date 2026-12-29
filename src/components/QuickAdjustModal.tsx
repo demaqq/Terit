@@ -51,7 +51,14 @@ export const QuickAdjustModal: React.FC<QuickAdjustModalProps> = ({
     setAmount('1');
     setReason('Stock Inbound Receipt');
     setReferenceNumber('');
-  }, [isOpen, targetItemId, items]);
+    // Reset only when the dialog opens: items change whenever another phone moves stock, and
+    // resetting then switched the form to the first item mid-entry.
+  }, [isOpen, targetItemId]);
+
+  // The chosen item was deleted (or items were still loading when the dialog opened).
+  useEffect(() => {
+    if (isOpen && !items.some((i) => i.id === selectedItemId)) setSelectedItemId(items[0]?.id || '');
+  }, [isOpen, items, selectedItemId]);
 
   if (!isOpen) return null;
 

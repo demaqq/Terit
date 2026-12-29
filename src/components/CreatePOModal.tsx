@@ -64,7 +64,9 @@ export const CreatePOModal: React.FC<CreatePOModalProps> = ({
         setLineItems([]);
       }
     }
-  }, [isOpen, preselectedItemId, items]);
+    // Filled only when the dialog opens: items change whenever another phone moves stock, and
+    // refilling then threw away the lines being typed and gave the order a new number.
+  }, [isOpen, preselectedItemId]);
 
   if (!isOpen) return null;
 

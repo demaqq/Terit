@@ -46,7 +46,8 @@ export const TransferStockModal: React.FC<TransferStockModalProps> = ({
     setSourceLocationId(matchedDefault?.id || '');
     setTargetLocationId(fallbackTarget?.id || '');
     setQuantityText('1');
-  }, [isOpen, defaultWarehouse, items, transferSites]);
+    // Not reset when items change (another phone moving stock), which wiped the form mid-entry.
+  }, [isOpen, defaultWarehouse, transferSites]);
 
   if (!isOpen) return null;
 
