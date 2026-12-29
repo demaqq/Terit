@@ -90,7 +90,9 @@ export const CreatePOModal: React.FC<CreatePOModalProps> = ({
   };
 
   const handleQuantityChange = (index: number, qty: number) => {
-    const safeQty = Math.max(1, qty);
+    // Not forced to 1 while typing: clearing the box and typing 7 used to give 17.
+    // Lines without a quantity above zero are refused when the order is saved.
+    const safeQty = Number.isFinite(qty) && qty > 0 ? qty : 0;
     setLineItems((prev) => {
       const updated = [...prev];
       const line = updated[index];
@@ -155,6 +157,11 @@ export const CreatePOModal: React.FC<CreatePOModalProps> = ({
 
     if (lineItems.length === 0) {
       setFormError(t('create_po_error_items'));
+      return;
+    }
+
+    if (lineItems.some((l) => !(l.quantity > 0) || !(l.unitCost >= 0))) {
+      setFormError(t('adjust_amount_invalid'));
       return;
     }
 
@@ -319,8 +326,8 @@ export const CreatePOModal: React.FC<CreatePOModalProps> = ({
                       <input
                         type="number"
                         min="1"
-                        value={line.quantity}
-                        onChange={(e) => handleQuantityChange(idx, parseInt(e.target.value) || 0)}
+                        value={line.quantity || ''}
+                        onChange={(e) => handleQuantityChange(idx, parseInt(e.target.value, 10) || 0)}
                         className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-2.5 py-1.5 font-mono text-slate-900 dark:text-white text-xs focus:outline-none focus:border-amber-500"
                       />
                     </div>
@@ -384,8 +391,8 @@ export const CreatePOModal: React.FC<CreatePOModalProps> = ({
                           <input
                             type="number"
                             min="1"
-                            value={line.quantity}
-                            onChange={(e) => handleQuantityChange(idx, parseInt(e.target.value) || 0)}
+                            value={line.quantity || ''}
+                            onChange={(e) => handleQuantityChange(idx, parseInt(e.target.value, 10) || 0)}
                             className="w-20 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg px-2 py-1 text-right font-mono text-slate-900 dark:text-white text-xs focus:outline-none focus:border-amber-500"
                           />
                         </td>
