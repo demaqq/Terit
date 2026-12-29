@@ -633,6 +633,7 @@ export const CreditLedgerView: React.FC = () => {
           <div className="terit-modal rounded-3xl max-w-md w-full p-5 sm:p-6 m-auto max-h-[92dvh] overflow-y-auto relative text-slate-900 dark:text-slate-100">
             <button
               onClick={() => setIsReceiptOpen(false)}
+              aria-label={t('close_btn')}
               className="absolute top-4 right-4 p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-900/8 dark:hover:bg-white/10 transition-colors cursor-pointer"
             >
               <X className="w-5 h-5" />
@@ -694,6 +695,7 @@ export const CreditLedgerView: React.FC = () => {
           <div className="terit-modal rounded-3xl max-w-lg w-full p-5 sm:p-8 m-auto max-h-[92dvh] overflow-y-auto relative text-slate-900 dark:text-slate-100">
             <button
               onClick={() => setIsNewCreditOpen(false)}
+              aria-label={t('close_btn')}
               className="absolute top-4 right-4 p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-900/8 dark:hover:bg-white/10 transition-colors cursor-pointer"
             >
               <X className="w-5 h-5" />
