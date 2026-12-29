@@ -132,7 +132,9 @@ export const IndustryToolsPanel: React.FC<IndustryToolsPanelProps> = ({
   const [activeOtherTab, setActiveOtherTab] = useState<'transfer' | 'landed'>('transfer');
   const [transferItemId, setTransferItemId] = useState<string>('');
   const [transferDestLocId, setTransferDestLocId] = useState<string>('');
-  const [transferQty, setTransferQty] = useState<number>(5);
+  // Kept as typed: clamping on every keystroke turned "clear, type 5" into 15.
+  const [transferQtyText, setTransferQtyText] = useState('5');
+  const transferQty = Number(transferQtyText);
   const [transferNotice, setTransferNotice] = useState<string | null>(null);
 
   const [landedFactoryETB, setLandedFactoryETB] = useState<number>(520);
@@ -428,11 +430,15 @@ export const IndustryToolsPanel: React.FC<IndustryToolsPanelProps> = ({
       toast(t('industry_tools_select_different_destination_branch_or'), 'error');
       return;
     }
+    if (!transferQtyText.trim() || !Number.isInteger(transferQty) || transferQty <= 0) {
+      toast(t('adjust_amount_invalid'), 'error');
+      return;
+    }
     const ok = await transferStock(
       transferItem.id,
       sourceLoc.id,
       destLoc.id,
-      Math.max(1, transferQty),
+      transferQty,
       fmt(t('it_requisition_reason'), [sourceLoc.name, destLoc.name])
     );
     if (ok) {
@@ -1947,8 +1953,8 @@ export const IndustryToolsPanel: React.FC<IndustryToolsPanelProps> = ({
                     <input
                       type="number"
                       min="1"
-                      value={transferQty}
-                      onChange={(e) => setTransferQty(Math.max(1, Number(e.target.value)))}
+                      value={transferQtyText}
+                      onChange={(e) => setTransferQtyText(e.target.value)}
                       className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 font-mono font-bold text-xs text-slate-900 dark:text-white"
                     />
                     <button

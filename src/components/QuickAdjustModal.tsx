@@ -36,7 +36,8 @@ export const QuickAdjustModal: React.FC<QuickAdjustModalProps> = ({
   const { toast } = useToast();
   const [selectedItemId, setSelectedItemId] = useState(targetItemId || items[0]?.id || '');
   const [adjustType, setAdjustType] = useState<'in' | 'out' | 'set'>('in');
-  const [amount, setAmount] = useState(1);
+  // Kept as typed: clamping on every keystroke turned "clear, type 5" into 15.
+  const [amount, setAmount] = useState('1');
   const [reason, setReason] = useState('Stock Inbound Receipt');
   const [referenceNumber, setReferenceNumber] = useState('');
   const pinStaff = useStaffWithPins();
@@ -47,7 +48,7 @@ export const QuickAdjustModal: React.FC<QuickAdjustModalProps> = ({
     if (!isOpen) return;
     setSelectedItemId(targetItemId || items[0]?.id || '');
     setAdjustType('in');
-    setAmount(1);
+    setAmount('1');
     setReason('Stock Inbound Receipt');
     setReferenceNumber('');
   }, [isOpen, targetItemId, items]);
@@ -95,7 +96,7 @@ export const QuickAdjustModal: React.FC<QuickAdjustModalProps> = ({
     }
 
     const amt = Number(amount);
-    if (!Number.isFinite(amt) || amt < 0 || (adjustType !== 'set' && amt === 0)) {
+    if (!amount.trim() || !Number.isFinite(amt) || amt < 0 || (adjustType !== 'set' && amt === 0)) {
       toast(t('adjust_amount_invalid'), 'error');
       return;
     }
@@ -257,11 +258,7 @@ export const QuickAdjustModal: React.FC<QuickAdjustModalProps> = ({
               step={fractional ? 'any' : '1'}
               required
               value={amount}
-              onChange={(e) => {
-                const raw = fractional ? parseFloat(e.target.value) : parseInt(e.target.value, 10);
-                const floor = adjustType === 'set' ? 0 : fractional ? 0.01 : 1;
-                setAmount(Math.max(floor, Number.isFinite(raw) ? raw : 0));
-              }}
+              onChange={(e) => setAmount(e.target.value)}
               className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 font-mono text-slate-900 dark:text-white text-base focus:outline-none focus:border-amber-500"
             />
           </div>
