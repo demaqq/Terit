@@ -459,7 +459,7 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         // readings another phone logged since sign-in, and overwriting would erase them. Only the
         // readings added here are appended to the cloud log.
         const { fridgeReadings: _localReadings, ...profileForCloud } = next;
-        const cloudProfile = stripUndefined(profileForCloud) as Record<string, unknown>;
+        const cloudProfile = stripUndefined(profileForCloud) as unknown as Record<string, unknown>;
         const added = newReadings(prev.fridgeReadings, profileUpdate.fridgeReadings);
         if (added.length > 0) cloudProfile.fridgeReadings = arrayUnion(...added.map((r) => stripUndefined(r)));
         setDoc(
