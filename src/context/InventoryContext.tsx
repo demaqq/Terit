@@ -714,7 +714,14 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
 
     const scopeFn = (id: string) => (user && !id.startsWith(`${user.uid}_`) ? `${user.uid}_${id}` : id);
 
-    if (loadPresets && BUSINESS_PRESET_ITEMS[type]) {
+    // Loading the sample catalog replaces every item, order, supplier, location and ledger entry
+    // (in the cloud too), so it is only allowed for a workspace that has none yet.
+    const hasWorkspaceData = items.length > 0 || ledgerEntries.length > 0 || purchaseOrders.length > 0 || suppliers.length > 0;
+    if (loadPresets && hasWorkspaceData) {
+      console.warn('Sample catalog not loaded: this workspace already has records.');
+    }
+
+    if (loadPresets && !hasWorkspaceData && BUSINESS_PRESET_ITEMS[type]) {
       const nextLocations = (BUSINESS_PRESET_LOCATIONS[type] || BUSINESS_PRESET_LOCATIONS.shop).map((loc) => ({
         ...loc,
         id: scopeFn(loc.id),

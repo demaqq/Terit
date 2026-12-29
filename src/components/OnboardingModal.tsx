@@ -184,8 +184,12 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
     setLanguage,
     hasCompletedOnboarding,
     setHasCompletedOnboarding,
+    items,
+    transactions,
     t,
   } = useInventory();
+  // Sample data would replace the business's real records, so it is offered only to an empty workspace.
+  const hasWorkspaceData = items.length > 0 || transactions.length > 0;
   const { toast } = useToast();
 
   // Wizard Step State: 1 = Choose business type, 2 = Enter company info, 3 = Review and finish setup
@@ -333,7 +337,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
     }
     setIsSaving(true);
     try {
-      await setBusinessType(selectedType, loadPresets, false);
+      await setBusinessType(selectedType, loadPresets && !hasWorkspaceData, false);
       setTier('free', false);
       const updatedProfile = {
         companyName: companyName.trim(),
@@ -906,6 +910,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                 </div>
 
                 {/* Preload Presets Checkbox */}
+                {!hasWorkspaceData && (
                 <div
                   onClick={() => setLoadPresets(!loadPresets)}
                   className="p-3 rounded-xl terit-glass-sub flex items-center justify-between cursor-pointer text-xs"
@@ -930,6 +935,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                     {t('instant_test_catalog')}
                   </span>
                 </div>
+                )}
               </div>
 
               {/* Form Navigation Buttons */}
