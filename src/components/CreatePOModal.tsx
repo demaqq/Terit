@@ -226,6 +226,7 @@ export const CreatePOModal: React.FC<CreatePOModalProps> = ({
                 type="text"
                 required
                 value={poNumber}
+                maxLength={64}
                 onChange={(e) => setPoNumber(e.target.value)}
                 className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 font-mono text-slate-900 dark:text-slate-100 focus:outline-none focus:border-amber-500 text-xs"
               />
@@ -475,6 +476,7 @@ export const CreatePOModal: React.FC<CreatePOModalProps> = ({
             <textarea
               rows={2}
               value={notes}
+              maxLength={500}
               onChange={(e) => setNotes(e.target.value)}
               placeholder={t('create_po_notes_placeholder')}
               className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-900 dark:text-slate-100 focus:outline-none focus:border-amber-500 text-xs"
