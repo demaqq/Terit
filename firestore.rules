@@ -305,13 +305,15 @@ service cloud.firestore {
       allow delete: if isVerifiedUser() && isValidId(locationId) && existing().userId == request.auth.uid;
     }
 
-    // Immutable Stock Ledger
+    // Immutable Stock Ledger: the audit trail of every movement. Entries can be added, never
+    // changed or deleted from the browser (corrections are new entries), so stock history and
+    // who-sold-what cannot be erased. The app never deletes ledger entries.
     match /stock_ledger/{entryId} {
       allow get: if isSignedIn() && isValidId(entryId) && existing().userId == request.auth.uid;
       allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
-      allow create: if isVerifiedUser() && isValidId(entryId) && isValidStockLedgerEntry(incoming());
-      allow update: if false;
-      allow delete: if isVerifiedUser() && isValidId(entryId) && existing().userId == request.auth.uid;
+      allow create: if isVerifiedUser() && isValidId(entryId) && isValidStockLedgerEntry(incoming())
+        && incoming().id == entryId;
+      allow update, delete: if false;
     }
 
     // Legacy Stock Transactions Audit Trail
@@ -319,8 +321,7 @@ service cloud.firestore {
       allow get: if isSignedIn() && isValidId(transactionId) && existing().userId == request.auth.uid;
       allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
       allow create: if isVerifiedUser() && isValidId(transactionId) && isValidStockTransaction(incoming());
-      allow update: if false;
-      allow delete: if isVerifiedUser() && isValidId(transactionId) && existing().userId == request.auth.uid;
+      allow update, delete: if false;
     }
 
     // Suppliers
