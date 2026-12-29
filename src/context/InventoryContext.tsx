@@ -713,6 +713,12 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     }
   }, [theme]);
 
+  // Screen readers and the browser's translate/spell-check pick the voice and dictionary from
+  // the page language, so Amharic text must not be announced as English.
+  useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
+
   const setBusinessType = async (
     type: BusinessType,
     loadPresets = false,
