@@ -29,6 +29,8 @@ export const ExpensesView: React.FC = () => {
   const [payment, setPayment] = useState<ExpensePayment>('cash');
   const [note, setNote] = useState('');
   const [photo, setPhoto] = useState<string | null>(null);
+  // A recorded expense is deleted only on a second, explicit tap: one stray tap must not lose it.
+  const [confirmRemoveId, setConfirmRemoveId] = useState<string | null>(null);
 
   const monthList = useMemo(() => list.filter((e) => e.date.startsWith(month)).sort((a, b) => b.date.localeCompare(a.date)), [list, month]);
   const spent = monthList.reduce((s, e) => s + e.amount, 0);
@@ -61,6 +63,7 @@ export const ExpensesView: React.FC = () => {
     toast(fmt(t('exp_added_toast'), [money(amt), t(`exp_cat_${category}`)]), 'success');
   };
   const remove = (x: Expense) => {
+    setConfirmRemoveId(null);
     const next = list.filter((e) => e.id !== x.id);
     saveExpenses(businessType, next);
     if (x.receiptPhoto) void deletePhoto(x.receiptPhoto);
@@ -163,9 +166,20 @@ export const ExpensesView: React.FC = () => {
                     </div>
                   </div>
                   <div className="text-sm font-bold tabular-nums whitespace-nowrap">{fmt(t('barcode_etb'), [money(e.amount)])}</div>
-                  <button type="button" onClick={() => remove(e)} aria-label={t('remove_btn')} className="p-1.5 text-slate-400 hover:text-rose-600 cursor-pointer">
-                    <Trash2 className="w-4 h-4" />
-                  </button>
+                  {confirmRemoveId === e.id ? (
+                    <div className="flex items-center gap-1 shrink-0">
+                      <button type="button" onClick={() => remove(e)} className="px-2 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold cursor-pointer">
+                        {t('confirm_delete_btn')}
+                      </button>
+                      <button type="button" onClick={() => setConfirmRemoveId(null)} className="px-2 py-1 rounded-lg text-xs font-semibold text-slate-500 hover:text-slate-900 dark:hover:text-white cursor-pointer">
+                        {t('cancel_btn')}
+                      </button>
+                    </div>
+                  ) : (
+                    <button type="button" onClick={() => setConfirmRemoveId(e.id)} aria-label={t('remove_btn')} className="p-1.5 text-slate-400 hover:text-rose-600 cursor-pointer">
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  )}
                 </li>
               ))}
             </ul>
