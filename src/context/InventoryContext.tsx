@@ -22,7 +22,11 @@ import {
   getDocs,
   writeBatch,
   deleteField,
+  arrayUnion,
 } from 'firebase/firestore';
+import { bringBackDeviceRecords, setAsideDeviceRecords } from '../lib/deviceRecords';
+import { addReading, newestFirst } from '../lib/fridge';
+import type { FridgeReading } from '../types/inventory';
 import {
   InventoryItem,
   StockLedgerEntry,
@@ -118,6 +122,7 @@ interface InventoryContextType {
   setHasCompletedOnboarding: (completed: boolean) => void;
   companyProfile: CompanyProfile;
   setCompanyProfile: (profile: Partial<CompanyProfile>) => void;
+  logFridgeReading: (reading: FridgeReading) => void;
   // Data
   items: InventoryItem[];
   locations: Location[];
@@ -387,20 +392,35 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     setCompanyProfileState((prev) => {
       const next = { ...prev, ...profileUpdate };
       localStorage.setItem('terit_company_profile', JSON.stringify(next));
-      if (user) {
-        setDoc(
-          doc(db, 'users', user.uid),
-          stripUndefined({
-            userId: user.uid,
-            companyName: (next.companyName || '').slice(0, 128),
-            companyProfile: next,
-            updatedAt: new Date().toISOString(),
-          }),
-          { merge: true }
-        ).catch(() => {});
-      }
       return next;
     });
+    // Send only what changed: a device with an older copy must not undo another device's edits.
+    const changed = stripUndefined(profileUpdate);
+    if (!user || Object.keys(changed).length === 0) return;
+    saveProfileFields(user.uid, changed, changed.companyName);
+  };
+
+  const saveProfileFields = (uid: string, fields: Record<string, unknown>, companyName?: string) => {
+    setDoc(
+      doc(db, 'users', uid),
+      {
+        userId: uid,
+        ...(companyName !== undefined ? { companyName: companyName.slice(0, 128) } : {}),
+        companyProfile: fields,
+        updatedAt: new Date().toISOString(),
+      },
+      { merge: true }
+    ).catch((e) => handleFirestoreError(e, OperationType.UPDATE, `users/${uid}`));
+  };
+
+  /** Adds one reading in the cloud instead of resending the list, so two devices can both log. */
+  const logFridgeReading = (reading: FridgeReading) => {
+    setCompanyProfileState((prev) => {
+      const next = { ...prev, fridgeReadings: addReading(prev.fridgeReadings, reading) };
+      localStorage.setItem('terit_company_profile', JSON.stringify(next));
+      return next;
+    });
+    if (user) saveProfileFields(user.uid, { fridgeReadings: arrayUnion(stripUndefined(reading)) });
   };
 
   // --- Data state ---
@@ -566,7 +586,8 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     return totals;
   }, [stockBalances]);
 
-  // Keep item.quantity and item.status in step with the ledger total.
+  // Keep item.quantity and item.status in step with the ledger total. Also runs when items change:
+  // another device's save can arrive after its ledger entry, carrying a total worked out too early.
   useEffect(() => {
     setItems((prev) => {
       let changed = false;
@@ -582,7 +603,7 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       });
       return changed ? next : prev;
     });
-  }, [itemTotals]);
+  }, [itemTotals, items]);
 
   // --- Translation ---
   // Non-English strings arrive as a separate chunk; re-render once they are loaded.
@@ -850,6 +871,7 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     const unsubscribeAuth = onAuthStateChanged(auth, async (currentUser) => {
       const sessionSeq = ++authSessionSeqRef.current;
       clearSnapshotListeners();
+      if (currentUser) bringBackDeviceRecords(currentUser.uid);
       setUser(currentUser);
 
       if (currentUser) {
@@ -890,6 +912,7 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
             const mergedProfile: CompanyProfile = {
               ...DEFAULT_COMPANY_PROFILE,
               ...remoteProfile,
+              ...(remoteProfile.fridgeReadings ? { fridgeReadings: newestFirst(remoteProfile.fridgeReadings) } : {}),
               companyName: remoteProfile.companyName || profileData.companyName || '',
               contactName: remoteProfile.contactName || currentUser.displayName || '',
               email: remoteProfile.email || currentUser.email || '',
@@ -1055,7 +1078,24 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
           (error) => handleFirestoreError(error, OperationType.GET, 'purchase_orders')
         );
 
+        // Profile edits and fridge readings made on another device show up here live.
+        const unsubProfile = onSnapshot(
+          doc(db, 'users', userId),
+          (snap) => {
+            const remote = snap.data()?.companyProfile as Partial<CompanyProfile> | undefined;
+            if (!remote) return;
+            setCompanyProfileState((prev) => {
+              const next = { ...prev, ...remote };
+              if (remote.fridgeReadings) next.fridgeReadings = newestFirst(remote.fridgeReadings);
+              localStorage.setItem('terit_company_profile', JSON.stringify(next));
+              return next;
+            });
+          },
+          (error) => handleFirestoreError(error, OperationType.GET, 'users')
+        );
+
         snapshotUnsubs = [
+          unsubProfile,
           unsubItems,
           unsubLocations,
           unsubWarehouses,
@@ -1114,6 +1154,7 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     setIsAuthActionPending(true);
     try {
       await signOut(auth);
+      setAsideDeviceRecords();
       clearWorkspaceSessionStorage();
       await offlineSync.clearOutbox().catch(() => {});
       setUser(null);
@@ -1140,6 +1181,7 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   };
 
   const enterGuestMode = () => {
+    setAsideDeviceRecords();
     clearWorkspaceSessionStorage();
     localStorage.setItem('terit_guest_mode', 'true');
     localStorage.setItem('terit_onboarding_done', 'false');
@@ -2142,6 +2184,7 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         setHasCompletedOnboarding,
         companyProfile,
         setCompanyProfile,
+        logFridgeReading,
         items,
         locations,
         warehouses,

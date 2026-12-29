@@ -3,7 +3,7 @@ import { X, Thermometer, CheckCircle2, AlertTriangle } from 'lucide-react';
 import { useInventory } from '../context/InventoryContext';
 import { backdrop } from '../lib/dismiss';
 import { useActiveStaff } from '../lib/staff';
-import { FRIDGES, addReading, inRange, parseTemp } from '../lib/fridge';
+import { FRIDGES, inRange, parseTemp } from '../lib/fridge';
 import type { FridgeId, FridgeReading } from '../types/inventory';
 
 interface ColdChainModalProps {
@@ -12,7 +12,7 @@ interface ColdChainModalProps {
 }
 
 export const ColdChainModal: React.FC<ColdChainModalProps> = ({ isOpen, onClose }) => {
-  const { companyProfile, setCompanyProfile, t } = useInventory();
+  const { logFridgeReading, t } = useInventory();
   const seller = useActiveStaff();
   const [fridge, setFridge] = useState<FridgeId>('vaccine');
   // Starts empty on purpose: a prefilled value could be saved without anyone reading the thermometer.
@@ -35,7 +35,7 @@ export const ColdChainModal: React.FC<ColdChainModalProps> = ({ isOpen, onClose 
     const reading: FridgeReading = { fridge, tempC, at: new Date().toISOString() };
     if (seller?.name) reading.by = seller.name;
     if (note.trim()) reading.note = note.trim().slice(0, 200);
-    setCompanyProfile({ fridgeReadings: addReading(companyProfile?.fridgeReadings, reading) });
+    logFridgeReading(reading);
     setSaved(true);
     setTimeout(() => {
       setSaved(false);
