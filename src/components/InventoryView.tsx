@@ -942,12 +942,12 @@ export const InventoryView: React.FC<InventoryViewProps> = ({
                   className="p-4 space-y-3 active:bg-slate-50 dark:active:bg-slate-800/60 transition-colors sm:border-b sm:odd:border-r border-slate-900/10 dark:border-white/10"
                 >
                   <div className="flex items-start justify-between gap-2">
-                    <div className="space-y-0.5">
-                      <h3 className="font-bold text-sm text-slate-900 dark:text-white leading-tight">
+                    <div className="space-y-0.5 min-w-0">
+                      <h3 className="font-bold text-sm text-slate-900 dark:text-white leading-tight [overflow-wrap:anywhere]">
                         {item.name}
                       </h3>
-                      <div className="flex items-center gap-2 text-[11px] font-mono text-slate-500 dark:text-slate-400">
-                        <span>{item.sku}</span>
+                      <div className="flex flex-wrap items-center gap-x-2 text-[11px] font-mono text-slate-500 dark:text-slate-400">
+                        <span className="min-w-0 [overflow-wrap:anywhere]">{item.sku}</span>
                         <span>·</span>
                         <span className="text-slate-400">{item.category}</span>
                       </div>
@@ -1049,6 +1049,7 @@ export const InventoryView: React.FC<InventoryViewProps> = ({
                     <button
                       onClick={() => setItemToDelete(item)}
                       className="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/30 cursor-pointer"
+                      title={t('delete_item')}
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -1122,7 +1123,7 @@ export const InventoryView: React.FC<InventoryViewProps> = ({
                       {/* Name & SKU */}
                       <td className="py-3 px-4 min-w-[220px] max-w-[340px]">
                         <div className="space-y-0.5">
-                          <div className="font-bold text-slate-900 dark:text-slate-200 group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">
+                          <div className="font-bold text-slate-900 dark:text-slate-200 group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors [overflow-wrap:anywhere]">
                             {item.name}
                           </div>
                           <div className="text-[11px] font-mono text-slate-500 dark:text-slate-400 flex items-center gap-2 whitespace-nowrap min-w-0">
