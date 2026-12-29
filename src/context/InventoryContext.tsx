@@ -22,6 +22,7 @@ import {
   getDocs,
   writeBatch,
   deleteField,
+  arrayUnion,
 } from 'firebase/firestore';
 import {
   InventoryItem,
@@ -34,6 +35,7 @@ import {
   PlanTier,
   ItemStatus,
   CompanyProfile,
+  FridgeReading,
   LedgerEntryType,
   ReorderRecommendation,
   SyncStatus,
@@ -58,6 +60,7 @@ import { useToast } from '../components/Toast';
 import { offlineSync } from '../lib/offlineSync';
 import { fmt } from '../i18n/fmt';
 import { isCompanyProfileComplete } from '../lib/validation';
+import { mergeReadings, newReadings } from '../lib/fridge';
 import { getBusinessProfile, expiryState, roundToPack, BusinessProfile } from '../data/businessProfiles';
 
 export const getPlanForBusinessType = (type: BusinessType): PlanTier => {
@@ -452,16 +455,25 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       const next = { ...prev, ...profileUpdate };
       localStorage.setItem('terit_company_profile', JSON.stringify(next));
       if (user) {
+        // Fridge readings are never written as a whole list: this device's copy may be missing
+        // readings another phone logged since sign-in, and overwriting would erase them. Only the
+        // readings added here are appended to the cloud log.
+        const { fridgeReadings: _localReadings, ...profileForCloud } = next;
+        const cloudProfile = stripUndefined(profileForCloud) as Record<string, unknown>;
+        const added = newReadings(prev.fridgeReadings, profileUpdate.fridgeReadings);
+        if (added.length > 0) cloudProfile.fridgeReadings = arrayUnion(...added.map((r) => stripUndefined(r)));
         setDoc(
           doc(db, 'users', user.uid),
-          stripUndefined({
-            userId: user.uid,
-            companyName: (next.companyName || '').slice(0, 128),
-            companyProfile: next,
-            updatedAt: new Date().toISOString(),
-          }),
+          {
+            ...stripUndefined({
+              userId: user.uid,
+              companyName: (next.companyName || '').slice(0, 128),
+              updatedAt: new Date().toISOString(),
+            }),
+            companyProfile: cloudProfile,
+          },
           { merge: true }
-        ).catch(() => {});
+        ).catch((e) => handleFirestoreError(e, OperationType.UPDATE, `users/${user.uid}`));
       }
       return next;
     });
@@ -969,6 +981,19 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
               address: remoteProfile.address || remoteProfile.subcity || '',
             };
 
+            // Keep fridge readings logged on this device that never reached the cloud (for
+            // example logged offline before the app was closed), for the same account only.
+            let deviceReadings: FridgeReading[] = [];
+            try {
+              const local = JSON.parse(localStorage.getItem('terit_company_profile') || 'null') as Partial<CompanyProfile> | null;
+              const accountEmail = (currentUser.email || '').trim().toLowerCase();
+              if (local && accountEmail && (local.email || '').trim().toLowerCase() === accountEmail) {
+                deviceReadings = Array.isArray(local.fridgeReadings) ? local.fridgeReadings : [];
+              }
+            } catch {}
+            mergedProfile.fridgeReadings = mergeReadings(remoteProfile.fridgeReadings, deviceReadings);
+            const unsentReadings = newReadings(remoteProfile.fridgeReadings, deviceReadings);
+
             const hasStartedSetup =
               remoteProfile.onboardingCompleted === true ||
               Boolean(mergedProfile.companyName.trim());
@@ -991,13 +1016,18 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
 
             await setDoc(
               userDocRef,
-              stripUndefined({
-                userId,
-                email: currentUser.email || undefined,
-                displayName: currentUser.displayName || undefined,
-                photoURL: currentUser.photoURL || undefined,
-                updatedAt: nowIso,
-              }),
+              {
+                ...stripUndefined({
+                  userId,
+                  email: currentUser.email || undefined,
+                  displayName: currentUser.displayName || undefined,
+                  photoURL: currentUser.photoURL || undefined,
+                  updatedAt: nowIso,
+                }),
+                ...(unsentReadings.length > 0
+                  ? { companyProfile: { fridgeReadings: arrayUnion(...unsentReadings.map((r) => stripUndefined(r))) } }
+                  : {}),
+              },
               { merge: true }
             );
           } else {
