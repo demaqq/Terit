@@ -1255,6 +1255,8 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   // Items that already got an opening-balance entry during this session (itemTotals lags
   // one render behind, so several movements in one action must not each post a baseline).
   const baselinedItemsRef = useRef(new Set<string>());
+  // Purchase orders whose goods are being (or have been) received in this session.
+  const receivingPoIdsRef = useRef(new Set<string>());
 
   const getStockBalance = useCallback((itemId: string, locationId: string): StockBalance | undefined => {
     return stockBalances.find((b) => b.itemId === itemId && b.locationId === locationId);
@@ -2043,6 +2045,20 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   const receivePurchaseOrder = async (id: string): Promise<boolean> => {
     const po = purchaseOrders.find((p) => p.id === id);
     if (!po || po.status === 'received' || po.status === 'cancelled') return false;
+    // A second tap while the first receive is still running (or before the screen shows the
+    // order as received) would add the goods twice. The id stays marked once received.
+    if (receivingPoIdsRef.current.has(id)) return false;
+    receivingPoIdsRef.current.add(id);
+    try {
+      return await receivePurchaseOrderLines(po);
+    } catch (error) {
+      receivingPoIdsRef.current.delete(id);
+      throw error;
+    }
+  };
+
+  const receivePurchaseOrderLines = async (po: PurchaseOrder): Promise<boolean> => {
+    const id = po.id;
 
     const now = new Date().toISOString();
     const defaultLoc = locations.find((l) => l.isDefault) || locations[0];
