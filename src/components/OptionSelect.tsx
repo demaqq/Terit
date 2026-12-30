@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Plus, Check, X } from 'lucide-react';
+import { Check, X } from 'lucide-react';
 import { useInventory } from '../context/InventoryContext';
 
 const ADD_NEW = '__add_new__';
@@ -77,5 +77,3 @@ export const OptionSelect: React.FC<{
     </select>
   );
 };
-
-export const AddOptionIcon = Plus;
