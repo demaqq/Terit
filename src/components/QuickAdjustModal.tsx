@@ -13,6 +13,8 @@ interface QuickAdjustModalProps {
   isOpen: boolean;
   onClose: () => void;
   targetItemId?: string;
+  /** The minus buttons open the form on Stock Out, the plus buttons on Stock In. */
+  initialDirection?: 'in' | 'out';
 }
 
 const REASON_KEY_MAP: Record<string, string> = {
@@ -30,6 +32,7 @@ export const QuickAdjustModal: React.FC<QuickAdjustModalProps> = ({
   isOpen,
   onClose,
   targetItemId,
+  initialDirection = 'in',
 }) => {
   const { items, quickAdjustStock, businessType, profile, t } = useInventory();
   const fd = useFormatDate();
@@ -47,13 +50,13 @@ export const QuickAdjustModal: React.FC<QuickAdjustModalProps> = ({
   useEffect(() => {
     if (!isOpen) return;
     setSelectedItemId(targetItemId || items[0]?.id || '');
-    setAdjustType('in');
+    setAdjustType(initialDirection);
     setAmount('1');
-    setReason('Stock Inbound Receipt');
+    setReason(initialDirection === 'out' ? 'Sales Order Dispatch' : 'Stock Inbound Receipt');
     setReferenceNumber('');
     // Reset only when the dialog opens: items change whenever another phone moves stock, and
     // resetting then switched the form to the first item mid-entry.
-  }, [isOpen, targetItemId]);
+  }, [isOpen, targetItemId, initialDirection]);
 
   // The chosen item was deleted (or items were still loading when the dialog opened).
   useEffect(() => {

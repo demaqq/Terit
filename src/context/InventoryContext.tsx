@@ -1020,7 +1020,10 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
               setPurchaseOrders([]);
             }
 
-            await setDoc(
+            // Not awaited: a write only resolves once the server confirms it, so awaiting it kept
+            // the app on "Restoring your workspace..." for as long as the device was offline.
+            // Firestore keeps the write in its offline queue and sends it when back online.
+            void setDoc(
               userDocRef,
               {
                 ...stripUndefined({
@@ -1035,7 +1038,7 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
                   : {}),
               },
               { merge: true }
-            );
+            ).catch((err) => console.warn('User profile sync notice:', err));
           } else {
             // New Google Sign-Up: initialize fresh profile and prompt Business Model onboarding
             const newProfile: CompanyProfile = {
@@ -1063,7 +1066,8 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
             setPurchaseOrders([]);
             await offlineSync.clearOutbox().catch(() => {});
 
-            await setDoc(
+            // Not awaited, for the same reason as above (offline first sign-in on a new device).
+            void setDoc(
               userDocRef,
               stripUndefined({
                 userId,
@@ -1080,7 +1084,7 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
                 createdAt: nowIso,
                 updatedAt: nowIso,
               })
-            );
+            ).catch((err) => console.warn('User profile sync notice:', err));
           }
         } catch (err) {
           console.warn('User profile sync notice:', err);

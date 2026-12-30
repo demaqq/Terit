@@ -50,20 +50,25 @@ function safeName(s) {
 
 // ---- devices -------------------------------------------------------------------------------
 
-async function openWindows(exePath) {
+// Chromium: use the Chrome already installed on GitHub's machines (Playwright's own build is not
+// offered for every runner image).
+const launchChrome = (chromium) => chromium.launch({ channel: process.env.PW_CHANNEL || 'chrome' });
+
+async function openWindows(exePath, { offline = false } = {}) {
   const { _electron, chromium } = require('playwright-core');
   const app = await _electron.launch({ executablePath: exePath, timeout: 60000 });
   // Capture what the app would open in the normal browser, so the test can play the browser.
-  await app.evaluate(({ shell, session }) => {
+  await app.evaluate(({ shell, session }, startOffline) => {
     global.__opened = [];
     shell.openExternal = async (u) => {
       global.__opened.push(u);
     };
     // "No internet": block only the Firebase emulator, as a lost connection would; the app's own
     // local server keeps working, as it does on a real computer.
-    global.__offline = false;
+    global.__offline = startOffline;
     session.defaultSession.webRequest.onBeforeRequest({ urls: ['http://127.0.0.1:9099/*', 'http://127.0.0.1:8080/*', 'http://localhost:9099/*', 'http://localhost:8080/*'] }, (d, cb) => cb({ cancel: global.__offline }));
-  });
+  }, offline);
+  let isOffline = offline;
   const page = await app.firstWindow();
   page.setDefaultTimeout(20000);
   let browser = null;
@@ -81,7 +86,7 @@ async function openWindows(exePath) {
         if (!url) await sleep(250);
       }
       if (!url) throw new Error('the app did not open the browser sign-in page');
-      browser = browser || (await chromium.launch());
+      browser = browser || (await launchChrome(chromium));
       const tab = await browser.newPage();
       await tab.goto(`${url}&testUser=${encodeURIComponent(user.sub)}`);
       await tab.getByRole('button', { name: /Continue with Google/i }).click();
@@ -89,6 +94,7 @@ async function openWindows(exePath) {
       await tab.close();
     },
     async setOffline(off) {
+      isOffline = off;
       await app.evaluate((_e, v) => {
         global.__offline = v;
       }, off);
@@ -100,7 +106,7 @@ async function openWindows(exePath) {
     async restart() {
       // Close and start the app again, like closing the window and opening Terit from the Start menu.
       await device.close();
-      const again = await openWindows(exePath);
+      const again = await openWindows(exePath, { offline: isOffline });
       Object.assign(device, again, { kind: 'windows' });
       return device;
     },
@@ -174,7 +180,7 @@ async function openAndroid(pkg = 'com.terit.app') {
 
 async function openWeb(baseUrl) {
   const { chromium } = require('playwright-core');
-  const browser = await chromium.launch();
+  const browser = await launchChrome(chromium);
   const context = await browser.newContext({ viewport: { width: 412, height: 860 } });
   const page = await context.newPage();
   page.setDefaultTimeout(20000);

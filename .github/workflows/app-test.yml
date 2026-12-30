@@ -76,7 +76,7 @@ jobs:
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
-          (cd .github/app-test && npm init -y >/dev/null && npm i playwright-core@1.56 && npx playwright-core install chromium)
+          (cd .github/app-test && npm init -y >/dev/null && npm i playwright-core@1.56)
           mkdir -p test-out
           nohup npx -y firebase-tools@14 emulators:start --only auth,firestore --project demo-terit --config .github/app-test/firebase.json > test-out/emulator.log 2>&1 &
           nohup node .github/app-test/serve.cjs dist-emu-local 4173 > test-out/serve.log 2>&1 &
@@ -130,7 +130,7 @@ jobs:
           Get-Content exe.txt
       - name: Test tools and Firebase emulator
         run: |
-          (cd .github/app-test && npm init -y >/dev/null && npm i playwright-core@1.56 && npx playwright-core install chromium)
+          (cd .github/app-test && npm init -y >/dev/null && npm i playwright-core@1.56)
           mkdir -p test-out
           nohup npx -y firebase-tools@14 emulators:start --only auth,firestore --project demo-terit --config .github/app-test/firebase.json > test-out/emulator.log 2>&1 &
           nohup node .github/app-test/serve.cjs dist-emu-127 4173 > test-out/serve.log 2>&1 &

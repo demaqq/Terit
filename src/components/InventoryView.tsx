@@ -76,7 +76,7 @@ const escapeCSVField = (value: string | number): string =>
 interface InventoryViewProps {
   onOpenAddItem: () => void;
   onOpenEditItem: (item: InventoryItem) => void;
-  onOpenQuickAdjust: (itemId?: string) => void;
+  onOpenQuickAdjust: (itemId?: string, direction?: 'in' | 'out') => void;
   onOpenBarcode: (item: InventoryItem) => void;
   onViewItemDetails: (item: InventoryItem) => void;
   onOpenPricing: () => void;
@@ -997,7 +997,7 @@ export const InventoryView: React.FC<InventoryViewProps> = ({
 
                     <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
                       <button
-                        onClick={() => onOpenQuickAdjust(item.id)}
+                        onClick={() => onOpenQuickAdjust(item.id, 'out')}
                         className="w-10 h-10 rounded-xl bg-slate-200 dark:bg-slate-800 active:scale-95 text-slate-800 dark:text-slate-100 flex items-center justify-center font-bold"
                         title={t('inv_stock_out')}
                       >
@@ -1189,9 +1189,9 @@ export const InventoryView: React.FC<InventoryViewProps> = ({
                       >
                         <div className="flex items-center justify-end gap-2">
                           <button
-                            onClick={() => onOpenQuickAdjust(item.id)}
+                            onClick={() => onOpenQuickAdjust(item.id, 'out')}
                             className="p-1 rounded bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 transition-colors cursor-pointer"
-                            title={t('inv_quick_adjust_title')}
+                            title={t('inv_stock_out')}
                           >
                             <Minus className="w-3 h-3" />
                           </button>
@@ -1201,7 +1201,7 @@ export const InventoryView: React.FC<InventoryViewProps> = ({
                           <button
                             onClick={() => onOpenQuickAdjust(item.id)}
                             className="p-1 rounded bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 transition-colors cursor-pointer"
-                            title={t('inv_quick_adjust_title')}
+                            title={t('inv_stock_in')}
                           >
                             <Plus className="w-3 h-3" />
                           </button>
