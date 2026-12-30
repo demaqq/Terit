@@ -389,8 +389,16 @@ export const InventoryView: React.FC<InventoryViewProps> = ({
           throw new Error(fmt(t('csv_err_missing_cols'), [missingHeaders.join(', ')]));
         }
 
-        const getField = (columns: string[], header: string) =>
-          unguardCsvText(columns[columnIndexes.get(header) ?? -1]?.trim() ?? '');
+        // Text is cut to the lengths the cloud accepts (the same limits as the item form), so an
+        // imported item is not refused by the cloud while the screen shows it saved.
+        const MAX_LEN: Record<string, number> = {
+          name: 200, sku: 64, category: 100, unit: 32, location: 128, barcode: 64,
+          batch: 64, 'expiry date': 32, color: 64, size: 64, specs: 128,
+        };
+        const getField = (columns: string[], header: string) => {
+          const value = unguardCsvText(columns[columnIndexes.get(header) ?? -1]?.trim() ?? '');
+          return MAX_LEN[header] ? value.slice(0, MAX_LEN[header]).trim() : value;
+        };
         const parseNumber = (value: string, label: string, recordNumber: number) => {
           if (value === '') throw new Error(fmt(t('csv_err_required'), [recordNumber, label]));
           const parsed = Number(value.replace(/,/g, ''));
