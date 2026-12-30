@@ -165,6 +165,13 @@ module.exports = {
     // 5. Leave guest mode with "Exit Guest Mode"; the sign-in screen comes back.
     await ctx.step('exit guest mode back to sign-in', async () => {
       try {
+        // The guest set-up dialog now has its own "Exit Guest Mode" button.
+        const inDialog = page.getByRole('button', { name: 'Exit Guest Mode', exact: true });
+        if (await inDialog.first().isVisible().catch(() => false)) {
+          await inDialog.first().click();
+          await page.getByRole('button', { name: 'Continue with Google' }).waitFor({ timeout: 15000 });
+          return 'sign-in screen (from the set-up dialog)';
+        }
         await pressMenu(page, 'Exit Guest Mode');
         return 'sign-in screen';
       } catch (e) {
