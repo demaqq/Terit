@@ -7,6 +7,7 @@ import { fmt } from '../i18n/fmt';
 import { allowsFraction, defaultDueDate, expiryState } from '../data/businessProfiles';
 import { loadSales, saveSales, newReceiptNo, type SaleLine, type SalePayment } from '../lib/salesRecords';
 import { loadCreditRecords, saveCreditRecords, outstandingForCustomer } from '../lib/creditRecords';
+import { cents } from '../lib/debtPayment';
 import type { CreditRecord } from '../types/inventory';
 import { SellerBar } from './SellerBar';
 import { CameraScanner } from './CameraScanner';
@@ -129,9 +130,9 @@ export const QuickSaleModal: React.FC<{ isOpen: boolean; onClose: () => void }> 
           customerName: custName.trim(),
           customerPhone: custPhone,
           invoiceNumber: receiptNo,
-          totalAmount: saleTotal,
+          totalAmount: cents(saleTotal),
           paidAmount: 0,
-          remainingAmount: saleTotal,
+          remainingAmount: cents(saleTotal),
           dueDate: defaultDueDate(profile),
           status: 'unpaid',
           itemsPurchased: done.map((l) => ({ itemId: l.itemId, itemName: l.name, sku: items.find((i) => i.id === l.itemId)?.sku || '', quantity: l.qty, unitPrice: l.unitPrice })),
