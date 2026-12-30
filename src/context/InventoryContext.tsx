@@ -3,7 +3,6 @@ import {
   auth,
   db,
   googleProvider,
-  signInWithPopup,
   signOut,
   onAuthStateChanged,
   User,
@@ -58,6 +57,7 @@ import {
 } from '../data/businessPresets';
 import { useToast } from '../components/Toast';
 import { offlineSync } from '../lib/offlineSync';
+import { appPlatform, signInWithGoogleOnThisDevice } from '../lib/nativeAuth';
 import { fmt } from '../i18n/fmt';
 import { isCompanyProfileComplete } from '../lib/validation';
 import { mergeReadings, newReadings } from '../lib/fridge';
@@ -1020,7 +1020,10 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
               setPurchaseOrders([]);
             }
 
-            await setDoc(
+            // Not awaited: a write only resolves once the server confirms it, so awaiting it kept
+            // the app on "Restoring your workspace..." for as long as the device was offline.
+            // Firestore keeps the write in its offline queue and sends it when back online.
+            void setDoc(
               userDocRef,
               {
                 ...stripUndefined({
@@ -1035,7 +1038,7 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
                   : {}),
               },
               { merge: true }
-            );
+            ).catch((err) => console.warn('User profile sync notice:', err));
           } else {
             // New Google Sign-Up: initialize fresh profile and prompt Business Model onboarding
             const newProfile: CompanyProfile = {
@@ -1063,7 +1066,8 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
             setPurchaseOrders([]);
             await offlineSync.clearOutbox().catch(() => {});
 
-            await setDoc(
+            // Not awaited, for the same reason as above (offline first sign-in on a new device).
+            void setDoc(
               userDocRef,
               stripUndefined({
                 userId,
@@ -1080,7 +1084,7 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
                 createdAt: nowIso,
                 updatedAt: nowIso,
               })
-            );
+            ).catch((err) => console.warn('User profile sync notice:', err));
           }
         } catch (err) {
           console.warn('User profile sync notice:', err);
@@ -1201,7 +1205,13 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   const loginWithGoogle = async () => {
     setIsAuthActionPending(true);
     try {
-      await signInWithPopup(auth, googleProvider);
+      if (appPlatform() === 'windows') {
+        // Sign-in finishes in the web browser, which may be closed without an answer: keep the
+        // button usable to try again.
+        setIsAuthActionPending(false);
+        toast(t('auth_finish_in_browser_toast'), 'info');
+      }
+      await signInWithGoogleOnThisDevice(auth, googleProvider);
       setJustLoggedOut(false);
     } catch (error: any) {
       const code = error?.code || '';
@@ -1209,6 +1219,8 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         toast(t('auth_popup_closed_toast'), 'info');
       } else if (code === 'auth/popup-blocked') {
         toast(t('auth_popup_blocked_toast'), 'error');
+      } else if (code === 'auth/no-google-account') {
+        toast(t('auth_no_google_account_toast'), 'error');
       } else {
         console.error('Login error:', error);
         toast(t('auth_signin_error_toast'), 'error');

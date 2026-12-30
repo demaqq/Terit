@@ -175,6 +175,7 @@ function AppContent() {
   const [editingItem, setEditingItem] = useState<InventoryItem | null>(null);
 
   const [isQuickAdjustOpen, setIsQuickAdjustOpen] = useState(false);
+  const [adjustDirection, setAdjustDirection] = useState<'in' | 'out'>('in');
   const [adjustTargetItemId, setAdjustTargetItemId] = useState<string | undefined>(undefined);
 
   const [isBarcodeOpen, setIsBarcodeOpen] = useState(false);
@@ -273,8 +274,9 @@ function AppContent() {
     setIsAddItemOpen(true);
   };
 
-  const handleOpenQuickAdjust = (itemId?: string) => {
+  const handleOpenQuickAdjust = (itemId?: string, direction: 'in' | 'out' = 'in') => {
     setAdjustTargetItemId(itemId);
+    setAdjustDirection(direction);
     setIsQuickAdjustOpen(true);
   };
 
@@ -580,6 +582,7 @@ function AppContent() {
             isOpen={isQuickAdjustOpen}
             onClose={() => setIsQuickAdjustOpen(false)}
             targetItemId={adjustTargetItemId}
+            initialDirection={adjustDirection}
           />
         </Suspense>
       )}

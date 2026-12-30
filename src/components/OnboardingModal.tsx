@@ -186,6 +186,8 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
     setHasCompletedOnboarding,
     items,
     transactions,
+    isGuestMode,
+    logout,
     t,
   } = useInventory();
   // Sample data would replace the business's real records, so it is offered only to an empty workspace.
@@ -369,6 +371,17 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
   return (
     <div {...backdrop(allowDismiss ? onClose : () => {})} className="fixed inset-0 z-50 flex p-3 sm:p-5 bg-slate-900/55 dark:bg-slate-950/75 backdrop-blur-md overflow-y-auto">
       <div className="terit-modal rounded-3xl max-w-4xl w-full p-5 sm:p-8 relative m-auto text-slate-900 dark:text-slate-100 transition-colors max-h-[92dvh] flex flex-col">
+        {/* A guest who has not finished setup could not get past this dialog to "Exit Guest
+            Mode" in the menus, so it is offered here too. */}
+        {!allowDismiss && isGuestMode && (
+          <button
+            type="button"
+            onClick={() => void logout()}
+            className="absolute top-4 right-4 sm:top-5 sm:right-5 px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 dark:text-rose-400 terit-glass-sub hover:bg-white/95 dark:hover:bg-slate-800/80 transition-colors cursor-pointer z-10"
+          >
+            {t('exit_guest_mode_label')}
+          </button>
+        )}
         {/* Top Dismiss Button */}
         {allowDismiss && (
           <button
