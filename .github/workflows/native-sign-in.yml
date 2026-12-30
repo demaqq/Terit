@@ -1,0 +1,49 @@
+name: Native sign-in test (temporary)
+on:
+  push:
+    branches: ['test/native-sign-in']
+permissions:
+  contents: read
+  actions: read
+env:
+  GH_TOKEN: ${{ github.token }}
+  RUN: '52102596760'
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v4
+      - run: gh run download $RUN -n Terit-windows-installer -D inst && ls -l inst && cd .github/native-test && npm init -y >/dev/null && npm i playwright-core@1.56
+      - name: Install Terit silently
+        shell: pwsh
+        run: |
+          $e = Get-ChildItem inst/*.exe | Select-Object -First 1
+          Start-Process $e.FullName -ArgumentList '/S' -Wait
+          Get-ChildItem "$env:LOCALAPPDATA\Programs","$env:ProgramFiles" -Recurse -Filter Terit.exe -ErrorAction SilentlyContinue | Select-Object -ExpandProperty FullName | Tee-Object -FilePath exe.txt
+      - run: node .github/native-test/win.cjs
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: win-shots, path: '*.png' }
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          gh run download $RUN -n Terit-android-apk -D apk && ls -l apk
+          cd .github/native-test && npm init -y >/dev/null && npm i playwright-core@1.56
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis_playstore
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          script: bash .github/native-test/android.sh
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: android-shots, path: '*.png' }
