@@ -125,7 +125,7 @@ module.exports = {
 
       // The "ready" screen may close by itself as soon as setup is saved; press Launch if it stays.
       const launch = page.getByRole('button', { name: /Launch Terit Dashboard Now/i });
-      if (await launch.waitFor({ timeout: 4000 }).then(() => true, () => false)) await launch.click();
+      if (await launch.waitFor({ timeout: 4000 }).then(() => true, () => false)) await launch.click({ timeout: 3000 }).catch(() => {});
       await page.getByText('Business & Personal Info').waitFor({ state: 'hidden', timeout: 15000 });
       await page.getByText('Choose Your Business Model & Plan').waitFor({ state: 'hidden', timeout: 5000 });
       await page.getByRole('button', { name: exact('Inventory') }).first().waitFor({ state: 'attached', timeout: 15000 });
