@@ -26,7 +26,10 @@ function makeCtx(persona, device) {
     device,
     async step(name, fn, { critical = false } = {}) {
       try {
-        const detail = await fn();
+        // A step that hangs (a dialog that never opens, a stuck WebView) fails after 2 minutes.
+        let timer;
+        const limit = new Promise((_, rej) => (timer = setTimeout(() => rej(new Error('step took over 2 minutes')), 120000)));
+        const detail = await Promise.race([fn(), limit]).finally(() => clearTimeout(timer));
         record(persona, device.kind, name, true, typeof detail === 'string' ? detail : '');
         return true;
       } catch (e) {

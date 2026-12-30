@@ -27,7 +27,11 @@ const order = ['owner', 'cashier', 'sync', 'signout'];
     const ctx = makeCtx(name, device);
     console.log(`\n===== ${name} on ${kind} =====`);
     try {
-      await persona.run({ ctx, device, users, shared, openSecond, makeCtx });
+      let timer;
+      await Promise.race([
+        persona.run({ ctx, device, users, shared, openSecond, makeCtx }),
+        new Promise((_, rej) => (timer = setTimeout(() => rej(new Error('persona took over 12 minutes')), 12 * 60000))),
+      ]).finally(() => clearTimeout(timer));
     } catch (e) {
       record(name, kind, 'persona stopped', false, e.message);
       await device.shot(`${name}-stopped`).catch(() => {});

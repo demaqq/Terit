@@ -90,27 +90,29 @@ module.exports = {
     // First-time setup: picks "Shop", types the shop details, leaves sample stock unticked.
     await ctx.step('first-time setup for a shop', async () => {
       await page.getByText('Choose Your Business Model & Plan').waitFor({ timeout: 15000 });
-      await page.getByText('Shop & Boutique', { exact: true }).first().click();
-      const shopCard = page.locator('div.cursor-pointer').filter({ hasText: 'Shop & Boutique' }).filter({ hasText: 'Selected Model & Plan' });
+      // Work inside the set-up dialog: the same words also appear in the app behind it.
+      const modal = page.locator('.terit-modal').last();
+      await modal.getByText('Shop & Boutique', { exact: true }).first().click();
+      const shopCard = modal.locator('div.cursor-pointer').filter({ hasText: 'Shop & Boutique' }).filter({ hasText: 'Selected Model & Plan' });
       ctx.expect((await shopCard.count()) > 0, 'Shop & Boutique card did not become selected');
-      await page.getByRole('button', { name: /Next: Company & Contact Info/i }).click();
+      await modal.getByRole('button', { name: /Next: Company & Contact Info/i }).click();
 
-      await page.getByPlaceholder('Enter your business name').fill(SHOP.name);
-      await page.getByPlaceholder('Enter contact name').fill(SHOP.contact);
-      await page.getByPlaceholder('+251 9XX XXX XXXX').fill(SHOP.phone);
-      await page.getByPlaceholder('manager@store.et').fill(users.owner.email);
-      await page.getByPlaceholder(/Addis Ababa, Hawassa/).fill(SHOP.city);
-      await page.getByPlaceholder(/Subcity, Woreda/).fill(SHOP.address);
+      await modal.getByPlaceholder('Enter your business name').fill(SHOP.name);
+      await modal.getByPlaceholder('Enter contact name').fill(SHOP.contact);
+      await modal.getByPlaceholder('+251 9XX XXX XXXX').fill(SHOP.phone);
+      await modal.getByPlaceholder('manager@store.et').fill(users.owner.email);
+      await modal.getByPlaceholder(/Addis Ababa, Hawassa/).fill(SHOP.city);
+      await modal.getByPlaceholder(/Subcity, Woreda/).fill(SHOP.address);
 
       // The "preload sample inventory" box is a clickable div (ticked by default for a new account).
-      const preload = page.locator('div.cursor-pointer').filter({ hasText: /Preload realistic sample inventory/ }).last();
+      const preload = modal.locator('div.cursor-pointer').filter({ hasText: /Preload realistic sample inventory/ }).last();
       if (await preload.count()) {
         const ticked = async () => (await preload.locator('div.w-4.h-4 svg').count()) > 0;
         if (await ticked()) await preload.click();
         ctx.expect(!(await ticked()), 'sample inventory box is still ticked');
       }
-      await page.getByRole('button', { name: /Review Setup/i }).click();
-      await page.getByRole('button', { name: /Start Free Evaluation/i }).click();
+      await modal.getByRole('button', { name: /Review Setup/i }).click();
+      await modal.getByRole('button', { name: /Start Free Evaluation/i }).click();
 
       // The "ready" screen may close by itself as soon as setup is saved; press Launch if it stays.
       const launch = page.getByRole('button', { name: /Launch Terit Dashboard Now/i });
