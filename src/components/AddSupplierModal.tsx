@@ -91,6 +91,7 @@ export const AddSupplierModal: React.FC<AddSupplierModalProps> = ({
       <div className="terit-modal rounded-3xl max-w-md w-full p-5 sm:p-7 relative m-auto max-h-[92dvh] overflow-y-auto text-slate-900 dark:text-slate-100 transition-colors">
         <button
           onClick={onClose}
+          aria-label={t('close_btn')}
           className="absolute top-4 right-4 p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-900/8 dark:hover:bg-white/10 transition-colors cursor-pointer"
         >
           <X className="w-5 h-5" />
@@ -111,6 +112,7 @@ export const AddSupplierModal: React.FC<AddSupplierModalProps> = ({
               type="text"
               required
               value={name}
+              maxLength={128}
               onChange={(e) => setName(e.target.value)}
               placeholder={t('add_supplier_company_placeholder')}
               className="w-full bg-white/80 dark:bg-slate-950/70 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-900 dark:text-white focus:outline-none focus:border-amber-500"
@@ -123,6 +125,7 @@ export const AddSupplierModal: React.FC<AddSupplierModalProps> = ({
               <input
                 type="text"
                 value={contactName}
+                maxLength={128}
                 onChange={(e) => setContactName(e.target.value)}
                 placeholder={t('add_supplier_contact_placeholder')}
                 className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-900 dark:text-white focus:outline-none focus:border-amber-500"
@@ -147,6 +150,7 @@ export const AddSupplierModal: React.FC<AddSupplierModalProps> = ({
               <input
                 type="email"
                 value={email}
+                maxLength={256}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder={t('add_supplier_email_placeholder')}
                 className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-900 dark:text-white focus:outline-none focus:border-amber-500"
@@ -158,6 +162,7 @@ export const AddSupplierModal: React.FC<AddSupplierModalProps> = ({
             <input
               type="text"
               value={phone}
+              maxLength={64}
               onChange={(e) => setPhone(e.target.value)}
               placeholder={t('add_supplier_phone_placeholder')}
                 className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 font-mono text-slate-900 dark:text-white focus:outline-none focus:border-amber-500"
@@ -170,6 +175,7 @@ export const AddSupplierModal: React.FC<AddSupplierModalProps> = ({
           <input
             type="text"
             value={address}
+            maxLength={256}
             onChange={(e) => setAddress(e.target.value)}
             placeholder={t('add_supplier_address_placeholder')}
               className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-900 dark:text-white focus:outline-none focus:border-amber-500"
@@ -181,6 +187,7 @@ export const AddSupplierModal: React.FC<AddSupplierModalProps> = ({
             <textarea
               rows={2}
               value={notes}
+              maxLength={500}
               onChange={(e) => setNotes(e.target.value)}
               placeholder={t('add_supplier_notes_placeholder')}
               className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-900 dark:text-white focus:outline-none focus:border-amber-500"

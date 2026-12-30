@@ -45,6 +45,8 @@ app.use(express.json({ limit: '1mb' }));
 
 // API endpoints
 app.use('/api', apiRouter);
+// An unknown API address answers with a JSON 404, not the app's page with 200, so callers see the mistake.
+app.use('/api', (_req, res) => res.status(404).json({ error: 'Not found.' }));
 
 // Serve static assets from dist in production
 const distPath = path.basename(__dirname) === 'dist'
@@ -69,6 +71,17 @@ app.use(
 app.get('*', (_req, res) => {
   res.setHeader('Cache-Control', 'no-cache');
   res.sendFile(path.join(distPath, 'index.html'));
+});
+
+// Errors (bad JSON, body too large, missing build file) answer with a short message. Express's
+// default page prints the stack trace and server file paths unless NODE_ENV is "production".
+app.use((err: { status?: number; statusCode?: number; expose?: boolean; message?: string }, req: express.Request, res: express.Response, next: express.NextFunction) => {
+  if (res.headersSent) return next(err);
+  const status = Number(err.status || err.statusCode) || 500;
+  if (status >= 500) console.error(err);
+  const message = status === 404 ? 'Not found.' : status < 500 && err.expose ? String(err.message) : status < 500 ? 'Bad request.' : 'Server error.';
+  if (req.path.startsWith('/api')) return res.status(status).json({ error: message });
+  return res.status(status).type('text/plain').send(message);
 });
 
 app.listen(PORT, '0.0.0.0', () => {

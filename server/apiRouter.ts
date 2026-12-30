@@ -2,7 +2,7 @@ import express, { Request, Response } from 'express';
 import { ThinkingLevel } from '@google/genai';
 import { ai } from './gemini.js';
 import { buildCopilotSystemPrompt, getNicheGuidance } from './prompts.js';
-import { requireVerifiedFirebaseUser } from './auth.js';
+import { limitAiRequests, requireVerifiedFirebaseUser } from './auth.js';
 
 export const apiRouter = express.Router();
 
@@ -13,7 +13,7 @@ const safeBusinessType = (value: unknown) =>
 const safeLanguage = (value: unknown) =>
   typeof value === 'string' && languages.has(value) ? value : 'en';
 
-apiRouter.use('/gemini', requireVerifiedFirebaseUser);
+apiRouter.use('/gemini', requireVerifiedFirebaseUser, limitAiRequests);
 
 // Multi-turn chat endpoint
 apiRouter.post('/gemini/chat', async (req: Request, res: Response) => {

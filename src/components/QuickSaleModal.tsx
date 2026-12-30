@@ -234,7 +234,7 @@ export const QuickSaleModal: React.FC<{ isOpen: boolean; onClose: () => void }> 
                   <div className="text-xs font-semibold leading-snug min-w-0">{l.name}</div>
                   <button type="button" onClick={() => setLines((p) => p.filter((x) => x.itemId !== l.itemId))} aria-label={t('remove_btn')} className="p-1 -mt-0.5 text-slate-400 hover:text-rose-600 cursor-pointer shrink-0"><Trash2 className="w-4 h-4" /></button>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
                   <label className="flex items-center gap-1 text-[11px] text-slate-500 shrink-0">
                     <input
                       type="number"

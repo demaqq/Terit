@@ -238,6 +238,7 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
       <div className="terit-modal rounded-3xl max-w-2xl w-full p-5 sm:p-8 relative m-auto max-h-[92dvh] overflow-y-auto text-slate-900 dark:text-slate-100 transition-colors">
         <button
           onClick={onClose}
+          aria-label={t('close_btn')}
           className="absolute top-4 right-4 p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-900/8 dark:hover:bg-white/10 transition-colors cursor-pointer"
         >
           <X className="w-5 h-5" />
@@ -263,6 +264,7 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
               type="text"
               required
               value={name}
+              maxLength={200}
               onChange={(e) => setName(e.target.value)}
               placeholder={nicheConfig.sampleItemName}
               className="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 shadow-2xs focus:outline-none focus:border-amber-500"
@@ -289,6 +291,7 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
                     type="text"
                     required
                     value={sku}
+                    maxLength={64}
                     onChange={(e) => setSku(e.target.value)}
                     className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 font-mono text-slate-900 dark:text-slate-100 focus:outline-none focus:border-amber-500 pr-16"
                   />
@@ -317,6 +320,7 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
                 <input
                   type="text"
                   value={barcode}
+                  maxLength={64}
                   onChange={(e) => setBarcode(e.target.value)}
                   className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 font-mono text-slate-900 dark:text-slate-100 focus:outline-none focus:border-amber-500"
                 />
@@ -450,6 +454,7 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
               <input
                 type="text"
                 value={specs}
+                maxLength={128}
                 onChange={(e) => setSpecs(e.target.value)}
                 placeholder={t(`item_specs_placeholder_${businessType}`) || t('item_specs_placeholder_other')}
                 className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-amber-500"
@@ -650,6 +655,7 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
                   <input
                     type="text"
                     value={batchNumber}
+                    maxLength={64}
                     onChange={(e) => setBatchNumber(e.target.value)}
                     placeholder={t('batch_lot_placeholder')}
                     className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 font-mono text-slate-900 dark:text-slate-100 focus:outline-none focus:border-amber-500"
@@ -681,6 +687,7 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
             <textarea
               rows={2}
               value={description}
+              maxLength={1000}
               onChange={(e) => setDescription(e.target.value)}
               placeholder={nicheConfig.sampleNotesPlaceholder}
               className="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 shadow-2xs focus:outline-none focus:border-amber-500"

@@ -1516,6 +1516,8 @@ const dict: Record<string, string> = {
   "fridge_out_warning": "This is outside the safe range (2°C – 8°C). Save it, then keep the medicine cold and do not dispense it until a pharmacist has checked it.",
   "fridge_recent": "Recent readings",
   "fridge_check_hint": "Read the thermometer on each fridge at least twice a day and log it here.",
+  "auth_finish_in_browser_toast": "Finish signing in in your browser, then come back to Terit.",
+  "auth_no_google_account_toast": "No Google account was found on this phone. Add one in the phone's settings, then try again.",
 };
 
 export default dict;

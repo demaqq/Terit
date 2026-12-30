@@ -142,10 +142,12 @@ export const Navbar: React.FC<NavbarProps> = ({
         {/* Top Row: Brand (left) | Right Controls (right) */}
         <div className="flex items-center justify-between h-16">
           <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+            {/* No aria-label: the visible name (Terit, shop, city) is the button's name, so voice
+                control and screen readers match what is on screen. The title says where it goes. */}
             <button
               type="button"
               onClick={() => setActiveTab('dashboard')}
-              aria-label={`${t('app_name')} dashboard`}
+              title={t('nav_dashboard')}
               className="flex min-w-0 items-center gap-2 sm:gap-2.5 text-left group cursor-pointer"
             >
               <TeritMark className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 drop-shadow-sm" />

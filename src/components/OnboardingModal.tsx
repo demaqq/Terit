@@ -184,8 +184,14 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
     setLanguage,
     hasCompletedOnboarding,
     setHasCompletedOnboarding,
+    items,
+    transactions,
+    isGuestMode,
+    logout,
     t,
   } = useInventory();
+  // Sample data would replace the business's real records, so it is offered only to an empty workspace.
+  const hasWorkspaceData = items.length > 0 || transactions.length > 0;
   const { toast } = useToast();
 
   // Wizard Step State: 1 = Choose business type, 2 = Enter company info, 3 = Review and finish setup
@@ -333,7 +339,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
     }
     setIsSaving(true);
     try {
-      await setBusinessType(selectedType, loadPresets, false);
+      await setBusinessType(selectedType, loadPresets && !hasWorkspaceData, false);
       setTier('free', false);
       const updatedProfile = {
         companyName: companyName.trim(),
@@ -365,6 +371,17 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
   return (
     <div {...backdrop(allowDismiss ? onClose : () => {})} className="fixed inset-0 z-50 flex p-3 sm:p-5 bg-slate-900/55 dark:bg-slate-950/75 backdrop-blur-md overflow-y-auto">
       <div className="terit-modal rounded-3xl max-w-4xl w-full p-5 sm:p-8 relative m-auto text-slate-900 dark:text-slate-100 transition-colors max-h-[92dvh] flex flex-col">
+        {/* A guest who has not finished setup could not get past this dialog to "Exit Guest
+            Mode" in the menus, so it is offered here too. */}
+        {!allowDismiss && isGuestMode && (
+          <button
+            type="button"
+            onClick={() => void logout()}
+            className="absolute top-4 right-4 sm:top-5 sm:right-5 px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 dark:text-rose-400 terit-glass-sub hover:bg-white/95 dark:hover:bg-slate-800/80 transition-colors cursor-pointer z-10"
+          >
+            {t('exit_guest_mode_label')}
+          </button>
+        )}
         {/* Top Dismiss Button */}
         {allowDismiss && (
           <button
@@ -655,8 +672,8 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
               </div>
 
               {/* Next Step Action Button */}
-              <div className="flex items-center justify-between pt-3 border-t border-slate-900/10 dark:border-white/10">
-                <div className="text-xs font-mono tabular-nums">
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-900/10 dark:border-white/10">
+                <div className="text-xs font-mono tabular-nums min-w-0">
                   <span className="text-slate-600 dark:text-slate-400">{t('plan_selected_prefix')} </span>
                   <strong className="text-amber-700 dark:text-amber-400 font-bold">
                     {fmt(t('onboarding_etb'), [t(currentModel.titleKey), t('free_plan')])}</strong>
@@ -665,10 +682,10 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                 <button
                   type="button"
                   onClick={handleNextToCompanyInfo}
-                  className="px-6 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs shadow-lg shadow-amber-500/20 transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+                  className="ml-auto max-w-full px-6 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs shadow-lg shadow-amber-500/20 transition-all flex items-center gap-1.5 cursor-pointer text-left sm:whitespace-nowrap sm:shrink-0"
                 >
                   <span>{t('next_company_btn')}</span>
-                  <ArrowRight className="w-4 h-4" />
+                  <ArrowRight className="w-4 h-4 shrink-0" />
                 </button>
               </div>
             </div>
@@ -906,6 +923,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                 </div>
 
                 {/* Preload Presets Checkbox */}
+                {!hasWorkspaceData && (
                 <div
                   onClick={() => setLoadPresets(!loadPresets)}
                   className="p-3 rounded-xl terit-glass-sub flex items-center justify-between cursor-pointer text-xs"
@@ -930,14 +948,15 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                     {t('instant_test_catalog')}
                   </span>
                 </div>
+                )}
               </div>
 
               {/* Form Navigation Buttons */}
-              <div className="flex items-center justify-between pt-5 mt-5 border-t border-slate-900/10 dark:border-white/10">
+              <div className="flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3 pt-5 mt-5 border-t border-slate-900/10 dark:border-white/10">
                 <button
                   type="button"
                   onClick={() => setStep(1)}
-                  className="px-4 py-2.5 rounded-xl terit-glass-sub hover:bg-white/95 dark:hover:bg-slate-800/80 text-slate-800 dark:text-slate-200 font-semibold text-xs transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+                  className="w-full sm:w-auto px-4 py-2.5 rounded-xl terit-glass-sub hover:bg-white/95 dark:hover:bg-slate-800/80 text-slate-800 dark:text-slate-200 font-semibold text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
                 >
                   <ArrowLeft className="w-4 h-4" />
                   <span>{t('back_to_model_btn')}</span>
@@ -945,7 +964,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
 
                 <button
                   type="submit"
-                  className="px-6 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs shadow-lg shadow-amber-500/20 transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+                  className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs shadow-lg shadow-amber-500/20 transition-all flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
                 >
                   <span>{t('next_step_payment')}</span>
                   <ArrowRight className="w-4 h-4" />

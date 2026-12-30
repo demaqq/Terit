@@ -3,7 +3,6 @@ import {
   auth,
   db,
   googleProvider,
-  signInWithPopup,
   signOut,
   onAuthStateChanged,
   User,
@@ -22,6 +21,7 @@ import {
   getDocs,
   writeBatch,
   deleteField,
+  arrayUnion,
 } from 'firebase/firestore';
 import {
   InventoryItem,
@@ -34,6 +34,7 @@ import {
   PlanTier,
   ItemStatus,
   CompanyProfile,
+  FridgeReading,
   LedgerEntryType,
   ReorderRecommendation,
   SyncStatus,
@@ -56,8 +57,10 @@ import {
 } from '../data/businessPresets';
 import { useToast } from '../components/Toast';
 import { offlineSync } from '../lib/offlineSync';
+import { appPlatform, signInWithGoogleOnThisDevice } from '../lib/nativeAuth';
 import { fmt } from '../i18n/fmt';
 import { isCompanyProfileComplete } from '../lib/validation';
+import { mergeReadings, newReadings } from '../lib/fridge';
 import { getBusinessProfile, expiryState, roundToPack, BusinessProfile } from '../data/businessProfiles';
 
 export const getPlanForBusinessType = (type: BusinessType): PlanTier => {
@@ -254,17 +257,81 @@ const VALID_BUSINESS_TYPES: BusinessType[] = [
   'other',
 ];
 
-const clearWorkspaceSessionStorage = () => {
+const clearWorkspaceSessionStorage = (keep: ReadonlySet<string> = new Set()) => {
   try {
     const keysToRemove: string[] = [];
     for (let i = 0; i < localStorage.length; i++) {
       const key = localStorage.key(i);
-      if (key && key.startsWith('terit_') && key !== 'terit_language' && key !== 'terit_theme') {
+      if (key && key.startsWith('terit_') && key !== 'terit_language' && key !== 'terit_theme' && !keep.has(key)) {
         keysToRemove.push(key);
       }
     }
     for (const key of keysToRemove) {
       localStorage.removeItem(key);
+    }
+  } catch {}
+};
+
+// Records that live only on this device (they are not in the cloud): Quick Sale history, the
+// credit ledger (customer debts), expenses, the staff roster and PINs, attendance and the
+// pharmacy quarantine list. Signing out must not destroy them, and the next account to sign in
+// on a shared device must not see them, so they are set aside under the account's id and put
+// back when that account signs in again.
+const DEVICE_ONLY_PREFIXES = [
+  'terit_sales_',
+  'terit_credit_records_',
+  'terit_expenses_',
+  'terit_staff_',
+  'terit_attendance_',
+  'terit_owner_pin_',
+  'terit_pharma_quarantine',
+];
+const keptKeyPrefix = (uid: string) => `teritkeep_${uid}__`;
+
+/** Set this account's device-only records aside. Returns keys that could not be set aside. */
+const stashDeviceOnlyRecords = (uid: string): Set<string> => {
+  const notStashed = new Set<string>();
+  try {
+    const keys: string[] = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key && DEVICE_ONLY_PREFIXES.some((prefix) => key.startsWith(prefix))) keys.push(key);
+    }
+    for (const key of keys) {
+      const value = localStorage.getItem(key);
+      if (value === null) continue;
+      try {
+        localStorage.setItem(keptKeyPrefix(uid) + key, value);
+      } catch {
+        // Storage full: leave the record where it is rather than lose it.
+        notStashed.add(key);
+      }
+    }
+  } catch {}
+  return notStashed;
+};
+
+/** Put back the device-only records this account had when it last signed out here. */
+const restoreDeviceOnlyRecords = (uid: string) => {
+  try {
+    const prefix = keptKeyPrefix(uid);
+    const kept: string[] = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key && key.startsWith(prefix)) kept.push(key);
+    }
+    for (const key of kept) {
+      const original = key.slice(prefix.length);
+      const value = localStorage.getItem(key);
+      // Never overwrite records already on the device; the set-aside copy stays for later.
+      if (value === null || localStorage.getItem(original) !== null) continue;
+      localStorage.setItem(original, value);
+      localStorage.removeItem(key);
+    }
+    if (kept.length > 0) {
+      for (const name of ['terit:sales', 'terit:credit-records', 'terit:expenses', 'terit:staff']) {
+        window.dispatchEvent(new CustomEvent(name));
+      }
     }
   } catch {}
 };
@@ -388,16 +455,25 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       const next = { ...prev, ...profileUpdate };
       localStorage.setItem('terit_company_profile', JSON.stringify(next));
       if (user) {
+        // Fridge readings are never written as a whole list: this device's copy may be missing
+        // readings another phone logged since sign-in, and overwriting would erase them. Only the
+        // readings added here are appended to the cloud log.
+        const { fridgeReadings: _localReadings, ...profileForCloud } = next;
+        const cloudProfile = stripUndefined(profileForCloud) as unknown as Record<string, unknown>;
+        const added = newReadings(prev.fridgeReadings, profileUpdate.fridgeReadings);
+        if (added.length > 0) cloudProfile.fridgeReadings = arrayUnion(...added.map((r) => stripUndefined(r)));
         setDoc(
           doc(db, 'users', user.uid),
-          stripUndefined({
-            userId: user.uid,
-            companyName: (next.companyName || '').slice(0, 128),
-            companyProfile: next,
-            updatedAt: new Date().toISOString(),
-          }),
+          {
+            ...stripUndefined({
+              userId: user.uid,
+              companyName: (next.companyName || '').slice(0, 128),
+              updatedAt: new Date().toISOString(),
+            }),
+            companyProfile: cloudProfile,
+          },
           { merge: true }
-        ).catch(() => {});
+        ).catch((e) => handleFirestoreError(e, OperationType.UPDATE, `users/${user.uid}`));
       }
       return next;
     });
@@ -637,6 +713,12 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     }
   }, [theme]);
 
+  // Screen readers and the browser's translate/spell-check pick the voice and dictionary from
+  // the page language, so Amharic text must not be announced as English.
+  useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
+
   const setBusinessType = async (
     type: BusinessType,
     loadPresets = false,
@@ -650,7 +732,14 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
 
     const scopeFn = (id: string) => (user && !id.startsWith(`${user.uid}_`) ? `${user.uid}_${id}` : id);
 
-    if (loadPresets && BUSINESS_PRESET_ITEMS[type]) {
+    // Loading the sample catalog replaces every item, order, supplier, location and ledger entry
+    // (in the cloud too), so it is only allowed for a workspace that has none yet.
+    const hasWorkspaceData = items.length > 0 || ledgerEntries.length > 0 || purchaseOrders.length > 0 || suppliers.length > 0;
+    if (loadPresets && hasWorkspaceData) {
+      console.warn('Sample catalog not loaded: this workspace already has records.');
+    }
+
+    if (loadPresets && !hasWorkspaceData && BUSINESS_PRESET_ITEMS[type]) {
       const nextLocations = (BUSINESS_PRESET_LOCATIONS[type] || BUSINESS_PRESET_LOCATIONS.shop).map((loc) => ({
         ...loc,
         id: scopeFn(loc.id),
@@ -854,6 +943,7 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
 
       if (currentUser) {
         const userId = currentUser.uid;
+        restoreDeviceOnlyRecords(userId);
         setIsGuestMode(false);
         localStorage.removeItem('terit_guest_mode');
         setJustLoggedOut(false);
@@ -897,6 +987,19 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
               address: remoteProfile.address || remoteProfile.subcity || '',
             };
 
+            // Keep fridge readings logged on this device that never reached the cloud (for
+            // example logged offline before the app was closed), for the same account only.
+            let deviceReadings: FridgeReading[] = [];
+            try {
+              const local = JSON.parse(localStorage.getItem('terit_company_profile') || 'null') as Partial<CompanyProfile> | null;
+              const accountEmail = (currentUser.email || '').trim().toLowerCase();
+              if (local && accountEmail && (local.email || '').trim().toLowerCase() === accountEmail) {
+                deviceReadings = Array.isArray(local.fridgeReadings) ? local.fridgeReadings : [];
+              }
+            } catch {}
+            mergedProfile.fridgeReadings = mergeReadings(remoteProfile.fridgeReadings, deviceReadings);
+            const unsentReadings = newReadings(remoteProfile.fridgeReadings, deviceReadings);
+
             const hasStartedSetup =
               remoteProfile.onboardingCompleted === true ||
               Boolean(mergedProfile.companyName.trim());
@@ -917,17 +1020,25 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
               setPurchaseOrders([]);
             }
 
-            await setDoc(
+            // Not awaited: a write only resolves once the server confirms it, so awaiting it kept
+            // the app on "Restoring your workspace..." for as long as the device was offline.
+            // Firestore keeps the write in its offline queue and sends it when back online.
+            void setDoc(
               userDocRef,
-              stripUndefined({
-                userId,
-                email: currentUser.email || undefined,
-                displayName: currentUser.displayName || undefined,
-                photoURL: currentUser.photoURL || undefined,
-                updatedAt: nowIso,
-              }),
+              {
+                ...stripUndefined({
+                  userId,
+                  email: currentUser.email || undefined,
+                  displayName: currentUser.displayName || undefined,
+                  photoURL: currentUser.photoURL || undefined,
+                  updatedAt: nowIso,
+                }),
+                ...(unsentReadings.length > 0
+                  ? { companyProfile: { fridgeReadings: arrayUnion(...unsentReadings.map((r) => stripUndefined(r))) } }
+                  : {}),
+              },
               { merge: true }
-            );
+            ).catch((err) => console.warn('User profile sync notice:', err));
           } else {
             // New Google Sign-Up: initialize fresh profile and prompt Business Model onboarding
             const newProfile: CompanyProfile = {
@@ -955,7 +1066,8 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
             setPurchaseOrders([]);
             await offlineSync.clearOutbox().catch(() => {});
 
-            await setDoc(
+            // Not awaited, for the same reason as above (offline first sign-in on a new device).
+            void setDoc(
               userDocRef,
               stripUndefined({
                 userId,
@@ -972,7 +1084,7 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
                 createdAt: nowIso,
                 updatedAt: nowIso,
               })
-            );
+            ).catch((err) => console.warn('User profile sync notice:', err));
           }
         } catch (err) {
           console.warn('User profile sync notice:', err);
@@ -1093,7 +1205,13 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   const loginWithGoogle = async () => {
     setIsAuthActionPending(true);
     try {
-      await signInWithPopup(auth, googleProvider);
+      if (appPlatform() === 'windows') {
+        // Sign-in finishes in the web browser, which may be closed without an answer: keep the
+        // button usable to try again.
+        setIsAuthActionPending(false);
+        toast(t('auth_finish_in_browser_toast'), 'info');
+      }
+      await signInWithGoogleOnThisDevice(auth, googleProvider);
       setJustLoggedOut(false);
     } catch (error: any) {
       const code = error?.code || '';
@@ -1101,6 +1219,8 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         toast(t('auth_popup_closed_toast'), 'info');
       } else if (code === 'auth/popup-blocked') {
         toast(t('auth_popup_blocked_toast'), 'error');
+      } else if (code === 'auth/no-google-account') {
+        toast(t('auth_no_google_account_toast'), 'error');
       } else {
         console.error('Login error:', error);
         toast(t('auth_signin_error_toast'), 'error');
@@ -1113,8 +1233,9 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   const logout = async () => {
     setIsAuthActionPending(true);
     try {
+      const signedOutUid = auth.currentUser?.uid || user?.uid;
       await signOut(auth);
-      clearWorkspaceSessionStorage();
+      clearWorkspaceSessionStorage(signedOutUid ? stashDeviceOnlyRecords(signedOutUid) : new Set());
       await offlineSync.clearOutbox().catch(() => {});
       setUser(null);
       setIsCloudSynced(false);
@@ -1182,6 +1303,8 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   // Items that already got an opening-balance entry during this session (itemTotals lags
   // one render behind, so several movements in one action must not each post a baseline).
   const baselinedItemsRef = useRef(new Set<string>());
+  // Purchase orders whose goods are being (or have been) received in this session.
+  const receivingPoIdsRef = useRef(new Set<string>());
 
   const getStockBalance = useCallback((itemId: string, locationId: string): StockBalance | undefined => {
     return stockBalances.find((b) => b.itemId === itemId && b.locationId === locationId);
@@ -1970,6 +2093,20 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   const receivePurchaseOrder = async (id: string): Promise<boolean> => {
     const po = purchaseOrders.find((p) => p.id === id);
     if (!po || po.status === 'received' || po.status === 'cancelled') return false;
+    // A second tap while the first receive is still running (or before the screen shows the
+    // order as received) would add the goods twice. The id stays marked once received.
+    if (receivingPoIdsRef.current.has(id)) return false;
+    receivingPoIdsRef.current.add(id);
+    try {
+      return await receivePurchaseOrderLines(po);
+    } catch (error) {
+      receivingPoIdsRef.current.delete(id);
+      throw error;
+    }
+  };
+
+  const receivePurchaseOrderLines = async (po: PurchaseOrder): Promise<boolean> => {
+    const id = po.id;
 
     const now = new Date().toISOString();
     const defaultLoc = locations.find((l) => l.isDefault) || locations[0];

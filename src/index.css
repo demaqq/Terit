@@ -55,6 +55,8 @@
     background-attachment: fixed;
     color: #111625;
     font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+    /* A very long word (a pasted code or name with no spaces) wraps instead of pushing the page sideways. */
+    overflow-wrap: break-word;
   }
 
   .dark body {

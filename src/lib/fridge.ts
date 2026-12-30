@@ -38,6 +38,33 @@ export function fridgeStatus(reading: FridgeReading | undefined, now = Date.now(
 export const addReading = (readings: FridgeReading[] | undefined, reading: FridgeReading): FridgeReading[] =>
   [reading, ...(readings || [])].slice(0, MAX_READINGS);
 
+const readingKey = (r: FridgeReading) => `${r.fridge}|${r.at}`;
+
+const isReading = (r: unknown): r is FridgeReading => {
+  const v = r as Partial<FridgeReading> | null;
+  return !!v && typeof v === 'object' && FRIDGES.some((f) => f.id === v.fridge) &&
+    typeof v.tempC === 'number' && Number.isFinite(v.tempC) && typeof v.at === 'string' && !Number.isNaN(Date.parse(v.at));
+};
+
+/**
+ * Every valid reading from all the given lists, once each, newest first. Used so a reading
+ * logged on one phone (or offline) is never dropped when another copy of the log is saved.
+ */
+export function mergeReadings(...lists: (FridgeReading[] | undefined)[]): FridgeReading[] {
+  const byKey = new Map<string, FridgeReading>();
+  for (const list of lists) {
+    if (!Array.isArray(list)) continue;
+    for (const r of list) if (isReading(r) && !byKey.has(readingKey(r))) byKey.set(readingKey(r), r);
+  }
+  return [...byKey.values()].sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0)).slice(0, MAX_READINGS);
+}
+
+/** Readings in `next` that are not in `before`. */
+export const newReadings = (before: FridgeReading[] | undefined, next: FridgeReading[] | undefined): FridgeReading[] => {
+  const known = new Set((before || []).filter(isReading).map(readingKey));
+  return (next || []).filter((r) => isReading(r) && !known.has(readingKey(r)));
+};
+
 /**
  * Medicine that has to stay in a fridge, judged by its name, notes and location. The category is
  * left out: "Antibiotics & Vaccines" and "Cough, Cold & Allergy" hold mostly shelf medicine.
