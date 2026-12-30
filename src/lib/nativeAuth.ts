@@ -58,10 +58,11 @@ export async function signInWithGoogleOnThisDevice(auth: Auth, provider: AuthPro
 
   // Emulator test builds only: the app's tests sign in as a made-up Google account, which the
   // Firebase Auth emulator accepts. Real builds never contain this branch.
-  if (import.meta.env.VITE_FIREBASE_EMULATOR && platform !== 'web' && window.__TERIT_TEST_GOOGLE_USER__) {
+  // (Windows test builds go through the browser page instead, to test that hand-over too.)
+  if (import.meta.env.VITE_FIREBASE_EMULATOR && platform !== 'windows' && window.__TERIT_TEST_GOOGLE_USER__) {
     const u = window.__TERIT_TEST_GOOGLE_USER__;
     const fake = JSON.stringify({ sub: u.sub, email: u.email, email_verified: true, name: u.name || u.email });
-    if (platform === 'android') return signInWithCredential(auth, GoogleAuthProvider.credential(fake));
+    return signInWithCredential(auth, GoogleAuthProvider.credential(fake));
   }
 
   if (platform === 'android') {

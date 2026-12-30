@@ -21,6 +21,15 @@ async function visibleAt(loc, pickLast = false) {
   return null;
 }
 
+// Like visibleAt, but waits (screens load on demand) and fails with a clear message.
+async function waitVisible(loc, what, ms = 15000) {
+  for (const end = Date.now() + ms; Date.now() < end; await new Promise((r) => setTimeout(r, 300))) {
+    const v = await visibleAt(loc);
+    if (v) return v;
+  }
+  throw new Error(`${what} not shown`);
+}
+
 // The form fields have <label> siblings that are not linked to the input, so find by label text.
 const field = (scope, labelRe) =>
   scope.locator('label').filter({ hasText: labelRe }).first().locator('xpath=following-sibling::*[self::input or self::select][1]');
@@ -181,7 +190,7 @@ module.exports = {
     // She sets her owner PIN, then adds her cashier and gives him a till PIN.
     await ctx.step('set owner PIN', async () => {
       await goTo(page, ctx, 'Staff & Roster', 'staff');
-      await (await visibleAt(page.getByRole('button', { name: exact('Owner PIN') }))).click();
+      await (await waitVisible(page.getByRole('button', { name: exact('Owner PIN') }), 'Owner PIN button')).click();
       const current = page.getByLabel('Current PIN');
       if (await current.isVisible().catch(() => false)) await current.fill(STAFF.ownerPin);
       await page.getByLabel('New PIN').fill(STAFF.ownerPin);
@@ -193,7 +202,7 @@ module.exports = {
 
     await ctx.step('add cashier with PIN', async () => {
       await goTo(page, ctx, 'Staff & Roster', 'staff');
-      await (await visibleAt(page.getByRole('button', { name: /Add Staff Member/i }))).click();
+      await (await waitVisible(page.getByRole('button', { name: /Add Staff Member/i }), 'Add Staff Member button')).click();
       const form = page.locator('form').filter({ has: page.getByPlaceholder('e.g. Full Name') });
       await form.waitFor({ timeout: 10000 });
       await form.getByPlaceholder('e.g. Full Name').fill(STAFF.name);

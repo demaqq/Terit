@@ -11,6 +11,8 @@ const OUT = path.resolve(process.env.TEST_OUT || 'test-out');
 fs.mkdirSync(OUT, { recursive: true });
 const results = [];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+// Never wait more than ms for a promise (a stuck WebView must not hang the whole run).
+const within = (p, ms, fallback) => Promise.race([Promise.resolve(p).catch(() => fallback), sleep(ms).then(() => fallback)]);
 
 function record(persona, device, step, ok, detail = '') {
   const row = { persona, device, step, ok, detail: String(detail).slice(0, 400) };
@@ -34,8 +36,8 @@ function makeCtx(persona, device) {
         return true;
       } catch (e) {
         record(persona, device.kind, name, false, e && e.message ? e.message.split('\n')[0] : e);
-        await device.shot(`${persona}-${name}`).catch(() => {});
-        const body = await device.page.locator('body').innerText({ timeout: 3000 }).catch(() => '');
+        await within(device.shot(`${persona}-${name}`), 10000);
+        const body = (await within(device.page.locator('body').innerText({ timeout: 3000 }), 5000, '')) || '(no answer from the app window)';
         console.log(`SCREEN [${device.kind}] ${persona} :: ${name} :: ${body.replace(/\s+/g, ' ').slice(0, 500)}`);
         if (critical) throw new Error(`critical step failed: ${name}`);
         return false;
@@ -163,6 +165,13 @@ async function openAndroid(pkg = 'com.terit.app') {
         window.__TERIT_TEST_GOOGLE_USER__ = u;
       }, user);
       await page.getByRole('button', { name: /Continue with Google/i }).first().click();
+      // Report what the app shows while signing in, to explain a failure.
+      for (let i = 0; i < 4; i++) {
+        await sleep(4000);
+        const txt = await within(page.evaluate(() => document.body.innerText.replace(/\s+/g, ' ').slice(0, 160)), 5000, '(no answer)');
+        console.log(`SIGNIN [android] +${(i + 1) * 4}s: ${txt}`);
+        if (!/Continue with Google/.test(txt)) break;
+      }
     },
     async setOffline(off) {
       // The phone reaches the emulator through adb port forwarding; removing it is "no internet".
@@ -208,20 +217,11 @@ async function openWeb(baseUrl) {
     kind: 'web',
     page,
     async signIn(user) {
-      // The web app uses the Auth emulator's own Google popup; pick (or add) the same account.
-      const popupP = page.waitForEvent('popup');
+      // Emulator builds accept a made-up Google account (src/lib/nativeAuth.ts).
+      await page.evaluate((u) => {
+        window.__TERIT_TEST_GOOGLE_USER__ = u;
+      }, user);
       await page.getByRole('button', { name: /Continue with Google/i }).first().click();
-      const popup = await popupP;
-      await popup.waitForLoadState();
-      const existing = popup.getByText(user.email);
-      if (await existing.count()) await existing.first().click();
-      else {
-        await popup.getByRole('button', { name: /Add new account/i }).click();
-        await popup.getByLabel(/Email/i).fill(user.email);
-        await popup.getByLabel(/Display name/i).fill(user.name || user.sub).catch(() => {});
-        await popup.getByRole('button', { name: /Sign in with Google/i }).click();
-      }
-      await popup.waitForEvent('close', { timeout: 15000 }).catch(() => {});
     },
     async setOffline(off) {
       offline = off;
