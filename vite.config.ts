@@ -27,6 +27,11 @@ export default defineConfig(() => {
     },
     build: {
       rollupOptions: {
+        // native-sign-in.html: the page the Windows app opens in the web browser to sign in.
+        input: {
+          main: path.resolve(import.meta.dirname, 'index.html'),
+          nativeSignIn: path.resolve(import.meta.dirname, 'native-sign-in.html'),
+        },
         output: {
           // Only libraries every page needs get their own long-cached chunk. Everything else
           // (charts, QR codes, AI SDK...) stays with the screen that uses it and loads on demand.

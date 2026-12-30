@@ -7,6 +7,7 @@ import {
   User,
   onAuthStateChanged,
   getAdditionalUserInfo,
+  connectAuthEmulator,
 } from 'firebase/auth';
 import {
   initializeFirestore,
@@ -14,8 +15,18 @@ import {
   persistentMultipleTabManager,
   doc,
   getDocFromServer,
+  connectFirestoreEmulator,
 } from 'firebase/firestore';
-import firebaseConfig from '../firebase-applet-config.json';
+import liveFirebaseConfig from '../firebase-applet-config.json';
+
+// Test builds only: VITE_FIREBASE_EMULATOR=<host> points the app at a local Firebase emulator
+// (Auth on port 9099, Firestore on 8080) under a "demo-" project, which Firebase guarantees can
+// never reach the live project. Normal builds leave it unset and use the live project.
+const EMULATOR_HOST = (import.meta.env.VITE_FIREBASE_EMULATOR as string | undefined) || '';
+export const isEmulatorBuild = !!import.meta.env.VITE_FIREBASE_EMULATOR;
+const firebaseConfig = isEmulatorBuild
+  ? { ...liveFirebaseConfig, projectId: 'demo-terit', apiKey: 'demo-api-key', authDomain: 'demo-terit.firebaseapp.com', appId: '1:000000000000:web:0000000000000000' }
+  : liveFirebaseConfig;
 
 const app = initializeApp(firebaseConfig);
 // Keep Firestore's cache and queued writes in IndexedDB, so stock movements made offline survive
@@ -27,6 +38,10 @@ export const db = initializeFirestore(
   firebaseConfig.firestoreDatabaseId
 );
 export const auth = getAuth(app);
+if (isEmulatorBuild) {
+  connectAuthEmulator(auth, `http://${EMULATOR_HOST}:9099`, { disableWarnings: true });
+  connectFirestoreEmulator(db, EMULATOR_HOST, 8080);
+}
 export const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: 'select_account' });
 

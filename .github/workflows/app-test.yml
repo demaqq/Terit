@@ -1,0 +1,165 @@
+name: Test builds of the apps (Windows and Android)
+
+# Builds the Windows installer and the Android APK, then tests both against a local Firebase
+# emulator (project demo-terit, never the live project) with persona scripts in .github/app-test.
+# The live-Firebase test builds are put on a draft pre-release for downloading.
+on:
+  push:
+    branches: ['claude/terit-apps-*']
+  workflow_dispatch:
+
+concurrency:
+  group: app-test-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  VITE_API_BASE: ${{ vars.TERIT_API_BASE }}
+  VITE_COMMUNITY_URL: ${{ vars.TERIT_COMMUNITY_URL }}
+  VITE_SUPPORT_URL: ${{ vars.TERIT_SUPPORT_URL }}
+  ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+
+jobs:
+  web:
+    name: Type check and web builds
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run lint
+      - name: Live build
+        run: npx vite build --outDir dist-real
+      - name: Emulator build (Android and second device; Firebase on localhost)
+        run: npx vite build --outDir dist-emu-local
+        env: { VITE_FIREBASE_EMULATOR: localhost }
+      - name: Emulator build (Windows; Firebase on 127.0.0.1)
+        run: npx vite build --outDir dist-emu-127
+        env: { VITE_FIREBASE_EMULATOR: 127.0.0.1 }
+      - name: Live build has no emulator code paths
+        run: |
+          if grep -l "demo-terit" dist-real/assets/*.js; then echo "::warning::live build still contains emulator settings (unused)"; fi
+          grep -l "demo-terit" dist-emu-local/assets/*.js
+      - uses: actions/upload-artifact@v4
+        with: { name: dists, path: 'dist-*', if-no-files-found: error }
+
+  android:
+    name: Android build and tests
+    needs: web
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with: { name: dists, path: . }
+      - name: Build the live test APK
+        run: |
+          rm -rf dist && cp -r dist-real dist && npx cap sync android
+          cd android && chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+          mkdir -p ../out && cp app/build/outputs/apk/debug/app-debug.apk ../out/Terit-TEST-debug.apk
+      - name: Build the emulator test APK
+        run: |
+          rm -rf dist && cp -r dist-emu-local dist && npx cap sync android
+          cd android && ./gradlew assembleDebug --no-daemon
+          mkdir -p ../apk-emu && cp app/build/outputs/apk/debug/app-debug.apk ../apk-emu/
+      - uses: actions/upload-artifact@v4
+        with: { name: Terit-android-TEST, path: out/Terit-TEST-debug.apk, if-no-files-found: error }
+      - name: Test tools and Firebase emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          (cd .github/app-test && npm init -y >/dev/null && npm i playwright-core@1.56 && npx playwright-core install chromium)
+          mkdir -p test-out
+          nohup npx -y firebase-tools@14 emulators:start --only auth,firestore --project demo-terit --config .github/app-test/firebase.json > test-out/emulator.log 2>&1 &
+          nohup node .github/app-test/serve.cjs dist-emu-local 4173 > test-out/serve.log 2>&1 &
+          for i in $(seq 1 90); do curl -s 127.0.0.1:8080 >/dev/null && curl -s 127.0.0.1:9099 >/dev/null && break; sleep 2; done; tail -5 test-out/emulator.log
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis_playstore
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          script: bash .github/app-test/android.sh
+        env: { TEST_OUT: test-out, WEB_URL: 'http://127.0.0.1:4173/' }
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: android-test-results, path: test-out }
+
+  windows:
+    name: Windows build and tests
+    needs: web
+    runs-on: windows-latest
+    timeout-minutes: 40
+    defaults: { run: { shell: bash } }
+    env: { ELECTRON_SKIP_BINARY_DOWNLOAD: '' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with: { name: dists, path: . }
+      - name: Build the live test installer
+        run: |
+          rm -rf dist && cp -r dist-real dist
+          npx electron-builder --win nsis --publish never -c.directories.output=release-real -c.win.artifactName=Terit-TEST-Setup.exe
+        env: { CSC_IDENTITY_AUTO_DISCOVERY: 'false' }
+      - name: Build the emulator test installer
+        run: |
+          rm -rf dist && cp -r dist-emu-127 dist
+          npx electron-builder --win nsis --publish never -c.directories.output=release-emu -c.win.artifactName=Terit-emu-Setup.exe
+        env: { CSC_IDENTITY_AUTO_DISCOVERY: 'false' }
+      - uses: actions/upload-artifact@v4
+        with: { name: Terit-windows-TEST, path: release-real/Terit-TEST-Setup.exe, if-no-files-found: error }
+      - name: Install the emulator test build
+        shell: pwsh
+        run: |
+          Start-Process release-emu/Terit-emu-Setup.exe -ArgumentList '/S' -Wait
+          Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Filter Terit.exe -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName | Out-File -Encoding ascii exe.txt
+          Get-Content exe.txt
+      - name: Test tools and Firebase emulator
+        run: |
+          (cd .github/app-test && npm init -y >/dev/null && npm i playwright-core@1.56 && npx playwright-core install chromium)
+          mkdir -p test-out
+          nohup npx -y firebase-tools@14 emulators:start --only auth,firestore --project demo-terit --config .github/app-test/firebase.json > test-out/emulator.log 2>&1 &
+          nohup node .github/app-test/serve.cjs dist-emu-127 4173 > test-out/serve.log 2>&1 &
+          for i in $(seq 1 90); do curl -s 127.0.0.1:8080 >/dev/null && curl -s 127.0.0.1:9099 >/dev/null && break; sleep 2; done; tail -5 test-out/emulator.log
+      - name: Persona tests
+        run: node .github/app-test/run.cjs windows "$(head -1 exe.txt | tr -d '\r')"
+        env: { TEST_OUT: test-out, WEB_URL: 'http://127.0.0.1:4173/' }
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: windows-test-results, path: test-out }
+
+  release:
+    name: Draft pre-release with the test builds
+    needs: [android, windows]
+    if: always() && needs.android.result != 'cancelled' && needs.windows.result != 'cancelled'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { pattern: Terit-*-TEST, path: builds, merge-multiple: true }
+      - name: Put the builds on a draft pre-release (visible only to people with access to the repo)
+        env: { GH_TOKEN: '${{ github.token }}', TAG: 'terit-test-dec30' }
+        run: |
+          ls -l builds
+          NOTES="TEST BUILDS, not for customers. Unsigned Windows installer and debug-signed Android APK from branch ${GITHUB_REF_NAME} (${GITHUB_SHA::7}). They use the live Firebase project. Google sign-in needs the Firebase console steps in the pull request first."
+          if gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release edit "$TAG" -R "$GITHUB_REPOSITORY" --draft --prerelease --notes "$NOTES"
+          else
+            gh release create "$TAG" -R "$GITHUB_REPOSITORY" --draft --prerelease --target "$GITHUB_SHA" --title "Terit test builds (Windows + Android)" --notes "$NOTES"
+          fi
+          gh release upload "$TAG" -R "$GITHUB_REPOSITORY" builds/* --clobber

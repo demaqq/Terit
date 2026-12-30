@@ -3,7 +3,6 @@ import {
   auth,
   db,
   googleProvider,
-  signInWithPopup,
   signOut,
   onAuthStateChanged,
   User,
@@ -58,6 +57,7 @@ import {
 } from '../data/businessPresets';
 import { useToast } from '../components/Toast';
 import { offlineSync } from '../lib/offlineSync';
+import { signInWithGoogleOnThisDevice } from '../lib/nativeAuth';
 import { fmt } from '../i18n/fmt';
 import { isCompanyProfileComplete } from '../lib/validation';
 import { mergeReadings, newReadings } from '../lib/fridge';
@@ -1201,7 +1201,7 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   const loginWithGoogle = async () => {
     setIsAuthActionPending(true);
     try {
-      await signInWithPopup(auth, googleProvider);
+      await signInWithGoogleOnThisDevice(auth, googleProvider);
       setJustLoggedOut(false);
     } catch (error: any) {
       const code = error?.code || '';
