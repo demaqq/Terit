@@ -4,6 +4,8 @@ import {
   db,
   googleProvider,
   signInWithPopup,
+  signInWithCredential,
+  googleCredential,
   signOut,
   onAuthStateChanged,
   User,
@@ -23,6 +25,7 @@ import {
   writeBatch,
   deleteField,
 } from 'firebase/firestore';
+import { getGoogleIdToken, nativeApp } from '../lib/nativeSignIn';
 import {
   InventoryItem,
   StockLedgerEntry,
@@ -1093,14 +1096,28 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   const loginWithGoogle = async () => {
     setIsAuthActionPending(true);
     try {
-      await signInWithPopup(auth, googleProvider);
+      const app = nativeApp();
+      if (app) {
+        if (app === 'desktop') {
+          // The browser may be closed without an answer, so the button stays usable to try again.
+          setIsAuthActionPending(false);
+          toast(t('auth_finish_in_browser_toast'), 'info');
+        }
+        await signInWithCredential(auth, googleCredential(await getGoogleIdToken()));
+      } else {
+        await signInWithPopup(auth, googleProvider);
+      }
       setJustLoggedOut(false);
     } catch (error: any) {
       const code = error?.code || '';
-      if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+      if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request' || code === 'cancelled') {
         toast(t('auth_popup_closed_toast'), 'info');
       } else if (code === 'auth/popup-blocked') {
         toast(t('auth_popup_blocked_toast'), 'error');
+      } else if (code === 'restarted') {
+        // The button was pressed again; the newer attempt reports its own result.
+      } else if (code === 'not-configured') {
+        toast(t('auth_app_not_ready_toast'), 'error');
       } else {
         console.error('Login error:', error);
         toast(t('auth_signin_error_toast'), 'error');

@@ -3,6 +3,7 @@ import {
   getAuth,
   GoogleAuthProvider,
   signInWithPopup,
+  signInWithCredential,
   signOut,
   User,
   onAuthStateChanged,
@@ -19,6 +20,7 @@ const app = initializeApp(firebaseConfig);
 export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
 export const auth = getAuth(app);
 export const googleProvider = new GoogleAuthProvider();
+export const googleCredential = (idToken: string) => GoogleAuthProvider.credential(idToken);
 googleProvider.setCustomParameters({ prompt: 'select_account' });
 
 export enum OperationType {
@@ -104,5 +106,5 @@ export async function testFirestoreConnection() {
 
 // Not called at startup: it cost a network round-trip on every load just to log a message.
 
-export { signInWithPopup, signOut, onAuthStateChanged, getAdditionalUserInfo };
+export { signInWithPopup, signInWithCredential, signOut, onAuthStateChanged, getAdditionalUserInfo };
 export type { User };

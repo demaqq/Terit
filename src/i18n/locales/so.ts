@@ -1516,6 +1516,8 @@ const dict: Record<string, string> = {
   "fridge_out_warning": "Tani way ka baxsan tahay heerka ammaanka ah (2°C – 8°C). Diiwaangeli, kadib daawada meel qabow ku hay, hana bixin ilaa farmashiiste hubiyo.",
   "fridge_recent": "Diiwaannadii ugu dambeeyay",
   "fridge_check_hint": "Akhri heerkulbeegga qaboojiye kasta ugu yaraan laba jeer maalintii oo halkan ku diiwaangeli.",
+  "auth_finish_in_browser_toast": "Ku dhammaystir gelitaanka biraawsarkaaga, kadibna ku soo noqo Terit.",
+  "auth_app_not_ready_toast": "Gelitaanka Google weli laguma diyaarin nooca app-kan. Isticmaal habka martida ama website-ka.",
 };
 
 export default dict;

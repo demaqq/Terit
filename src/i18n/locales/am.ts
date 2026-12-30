@@ -1516,6 +1516,8 @@ const dict: Record<string, string> = {
   "fridge_out_warning": "ይህ ከአስተማማኙ መጠን (2°C – 8°C) ውጭ ነው። ይመዝግቡት፤ ከዚያ መድኃኒቱን በቀዝቃዛ ቦታ ያቆዩ፣ ፋርማሲስት እስኪያረጋግጥ ድረስም አይስጡ።",
   "fridge_recent": "የቅርብ ጊዜ ምዝገባዎች",
   "fridge_check_hint": "በየቀኑ ቢያንስ ሁለት ጊዜ የእያንዳንዱን ማቀዝቀዣ ቴርሞሜትር አንብበው እዚህ ይመዝግቡ።",
+  "auth_finish_in_browser_toast": "በአሳሽዎ ውስጥ መግባቱን ይጨርሱ፣ ከዚያ ወደ ጥሪት ይመለሱ።",
+  "auth_app_not_ready_toast": "በዚህ የመተግበሪያ ስሪት በGoogle መግባት ገና አልተዘጋጀም። የእንግዳ ሁነታን ወይም ድረ-ገጹን ይጠቀሙ።",
 };
 
 export default dict;
