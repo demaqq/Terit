@@ -1116,6 +1116,8 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         toast(t('auth_popup_blocked_toast'), 'error');
       } else if (code === 'restarted') {
         // The button was pressed again; the newer attempt reports its own result.
+      } else if (code === 'no-account') {
+        toast(t('auth_no_google_account_toast'), 'error');
       } else if (code === 'not-configured') {
         toast(t('auth_app_not_ready_toast'), 'error');
       } else {

@@ -1518,6 +1518,7 @@ const dict: Record<string, string> = {
   "fridge_check_hint": "በየቀኑ ቢያንስ ሁለት ጊዜ የእያንዳንዱን ማቀዝቀዣ ቴርሞሜትር አንብበው እዚህ ይመዝግቡ።",
   "auth_finish_in_browser_toast": "በአሳሽዎ ውስጥ መግባቱን ይጨርሱ፣ ከዚያ ወደ ጥሪት ይመለሱ።",
   "auth_app_not_ready_toast": "በዚህ የመተግበሪያ ስሪት በGoogle መግባት ገና አልተዘጋጀም። የእንግዳ ሁነታን ወይም ድረ-ገጹን ይጠቀሙ።",
+  "auth_no_google_account_toast": "በዚህ ስልክ ላይ የGoogle መለያ አልተገኘም። በስልኩ ቅንብሮች ውስጥ ያክሉ፣ ከዚያ እንደገና ይሞክሩ።",
 };
 
 export default dict;

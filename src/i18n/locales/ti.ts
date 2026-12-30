@@ -1518,6 +1518,7 @@ const dict: Record<string, string> = {
   "fridge_check_hint": "ቴርሞሜተር ነፍሲ ወከፍ ፍሪጅ መዓልታዊ እንተወሓደ ክልተ ግዜ ኣንቢብኩም ኣብዚ መዝግቡ።",
   "auth_finish_in_browser_toast": "ኣብ መርበብ መፈለጢኹም ምእታው ዛዝሙ፣ ድሕሪኡ ናብ ጥሪት ተመለሱ።",
   "auth_app_not_ready_toast": "ኣብዚ ስሪት መተግበሪ ብGoogle ምእታው ገና ኣይተዳለወን። ናይ ጋሻ ኩነታት ወይ መርበብ ሓበሬታ ተጠቐሙ።",
+  "auth_no_google_account_toast": "ኣብዚ ስልኪ ናይ Google ሕሳብ ኣይተረኽበን። ኣብ ቅጥዕታት ስልኪ ወስኹ፣ ድሕሪኡ እንደገና ፈትኑ።",
 };
 
 export default dict;

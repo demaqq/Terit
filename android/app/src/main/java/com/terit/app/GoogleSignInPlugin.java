@@ -11,6 +11,7 @@ import androidx.credentials.GetCredentialRequest;
 import androidx.credentials.GetCredentialResponse;
 import androidx.credentials.exceptions.GetCredentialCancellationException;
 import androidx.credentials.exceptions.GetCredentialException;
+import androidx.credentials.exceptions.NoCredentialException;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
@@ -62,7 +63,8 @@ public class GoogleSignInPlugin extends Plugin {
 
                 @Override
                 public void onError(@NonNull GetCredentialException e) {
-                    String code = e instanceof GetCredentialCancellationException ? "cancelled" : "failed";
+                    String code = e instanceof GetCredentialCancellationException ? "cancelled"
+                        : e instanceof NoCredentialException ? "no-account" : "failed";
                     call.reject(e.getType() + ": " + e.getMessage(), code, e);
                 }
             }
