@@ -84,11 +84,11 @@ jobs:
           up=0; for i in $(seq 1 90); do curl -s 127.0.0.1:8080 >/dev/null && curl -s 127.0.0.1:9099 >/dev/null && up=1 && break; sleep 2; done; tail -8 test-out/emulator.log; test $up = 1
       - uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 34
-          target: google_apis_playstore
+          api-level: 33
+          target: google_apis
           arch: x86_64
           profile: pixel_6
-          cores: 4
+          cores: 3
           ram-size: 4096M
           heap-size: 576M
           # Graphics drawn inside the emulator: the default host renderer crashed the emulator when the

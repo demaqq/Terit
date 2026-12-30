@@ -6,4 +6,4 @@ adb logcat -c
 timeout 40m node .github/app-test/run.cjs android
 echo "----- device state -----"; adb devices; free -m; uptime
 echo "----- logcat (app, WebView, crashes) -----"
-grep -iE "Capacitor|chromium|AndroidRuntime|FATAL|terit|lowmemory|ANR|watchdog" test-out/android-logcat-full.txt | sed -E 's/key=[^&" ]*/key=…/Ig' | tail -120 | cut -c1-300 || true
+grep -iE "has died|FATAL|Fatal signal|WATCHDOG KILLING|ANR in|lowmemorykiller.*Kill|Start proc.*terit|Force stopping|backtrace|Abort message|system_server|AndroidRuntime: (Shutting|FATAL)|zygote.*died|Restarting" test-out/android-logcat-full.txt | sed -E 's/key=[^&" ]*/key=…/Ig' | head -80 | cut -c1-300 || true
