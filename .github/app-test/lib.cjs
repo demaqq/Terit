@@ -32,6 +32,8 @@ function makeCtx(persona, device) {
       } catch (e) {
         record(persona, device.kind, name, false, e && e.message ? e.message.split('\n')[0] : e);
         await device.shot(`${persona}-${name}`).catch(() => {});
+        const body = await device.page.locator('body').innerText({ timeout: 3000 }).catch(() => '');
+        console.log(`SCREEN [${device.kind}] ${persona} :: ${name} :: ${body.replace(/\s+/g, ' ').slice(0, 500)}`);
         if (critical) throw new Error(`critical step failed: ${name}`);
         return false;
       }
@@ -42,6 +44,14 @@ function makeCtx(persona, device) {
     sleep,
   };
   return ctx;
+}
+
+// Everything the app logs goes to the job log, so a failed step can be explained.
+function watchConsole(page, kind) {
+  page.on('console', (m) => {
+    if (['error', 'warning', 'log'].includes(m.type())) console.log(`CONSOLE [${kind}] ${m.type()}: ${m.text().replace(/key=[^&"\s]*/gi, 'key=…').slice(0, 300)}`);
+  });
+  page.on('pageerror', (e) => console.log(`PAGEERROR [${kind}] ${String(e.message).slice(0, 300)}`));
 }
 
 function safeName(s) {
@@ -71,6 +81,7 @@ async function openWindows(exePath, { offline = false } = {}) {
   let isOffline = offline;
   const page = await app.firstWindow();
   page.setDefaultTimeout(20000);
+  watchConsole(page, 'windows');
   let browser = null;
   const device = {
     kind: 'windows',
@@ -88,6 +99,7 @@ async function openWindows(exePath, { offline = false } = {}) {
       if (!url) throw new Error('the app did not open the browser sign-in page');
       browser = browser || (await launchChrome(chromium));
       const tab = await browser.newPage();
+      watchConsole(tab, 'windows-browser');
       await tab.goto(`${url}&testUser=${encodeURIComponent(user.sub)}`);
       await tab.getByRole('button', { name: /Continue with Google/i }).click();
       await tab.getByText(/Signed in\. You can close this tab/).waitFor({ timeout: 15000 });
@@ -138,6 +150,7 @@ async function openAndroid(pkg = 'com.terit.app') {
   const webview = await dev.webView({ pkg });
   const page = await webview.page();
   page.setDefaultTimeout(20000);
+  watchConsole(page, 'android');
   const device = {
     kind: 'android',
     page,
@@ -184,6 +197,7 @@ async function openWeb(baseUrl) {
   const context = await browser.newContext({ viewport: { width: 412, height: 860 } });
   const page = await context.newPage();
   page.setDefaultTimeout(20000);
+  watchConsole(page, 'web');
   await page.goto(baseUrl);
   let offline = false;
   await context.route(/:(9099|8080)\//, (route) => (offline ? route.abort('internetdisconnected') : route.continue()));
