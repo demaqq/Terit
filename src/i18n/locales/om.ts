@@ -1516,6 +1516,8 @@ const dict: Record<string, string> = {
   "fridge_out_warning": "Kun hamma nageenyaa (2°C – 8°C) ala. Galmeessaa; sana booda qoricha qorraa keessa tursaa, hanga faarmaasistiin mirkaneessutti hin kenninaa.",
   "fridge_recent": "Galmee dhiyoo",
   "fridge_check_hint": "Teermoomeetira firiijii hundaa guyyaatti yoo xiqqaate si'a lama dubbisaatii asitti galmeessaa.",
+  "auth_finish_in_browser_toast": "Seensa kee biraawzarii keessatti xumuri, sana booda gara Terit deebi'i.",
+  "auth_app_not_ready_toast": "Appii kana keessatti Google'n seenuun ammaaf hin qophoofne. Haala keessummaa yookaan marsariitii fayyadami.",
 };
 
 export default dict;

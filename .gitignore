@@ -7,5 +7,10 @@ coverage/
 .env*
 !.env.example
 
+# Sign-in and signing keys, supplied to the build from repository secrets
+electron/google-client.json
+*.keystore
+*.jks
+
 # Packaged app outputs
 release/

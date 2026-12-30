@@ -37,11 +37,29 @@ jobs:
         run: npx vite build && npx cap sync android
       - name: Build APK
         working-directory: android
-        run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+        env:
+          TERIT_KEYSTORE_BASE64: ${{ secrets.TERIT_KEYSTORE_BASE64 }}
+          TERIT_KEYSTORE_PASSWORD: ${{ secrets.TERIT_KEYSTORE_PASSWORD }}
+          VERSION_CODE: ${{ github.run_number }}
+        # With the permanent key: a release app that can be updated and can use Google sign-in.
+        # Without it (key not added yet): a test app signed with a throwaway key.
+        run: |
+          chmod +x gradlew
+          mkdir -p ../apk-out
+          if [ -n "$TERIT_KEYSTORE_BASE64" ]; then
+            export TERIT_KEYSTORE_FILE="$RUNNER_TEMP/terit.keystore"
+            echo "$TERIT_KEYSTORE_BASE64" | base64 -d > "$TERIT_KEYSTORE_FILE"
+            ./gradlew assembleRelease --no-daemon
+            cp app/build/outputs/apk/release/app-release.apk ../apk-out/Terit.apk
+          else
+            echo "::warning::TERIT_KEYSTORE_BASE64 is not set: Google sign-in will not work in this APK."
+            ./gradlew assembleDebug --no-daemon
+            cp app/build/outputs/apk/debug/app-debug.apk ../apk-out/Terit-test.apk
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: Terit-android-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: apk-out/*.apk
           if-no-files-found: error
 
   web:
@@ -81,6 +99,17 @@ jobs:
         with:
           name: web-dist
           path: dist
+      - name: Add the Google sign-in client
+        shell: bash
+        env:
+          CLIENT_ID: ${{ secrets.TERIT_GOOGLE_DESKTOP_CLIENT_ID }}
+          CLIENT_SECRET: ${{ secrets.TERIT_GOOGLE_DESKTOP_CLIENT_SECRET }}
+        run: |
+          if [ -n "$CLIENT_ID" ]; then
+            node -e "require('fs').writeFileSync('electron/google-client.json', JSON.stringify({ clientId: process.env.CLIENT_ID.trim(), clientSecret: (process.env.CLIENT_SECRET || '').trim() }))"
+          else
+            echo "::warning::TERIT_GOOGLE_DESKTOP_CLIENT_ID is not set: Google sign-in will not work in this installer."
+          fi
       - name: Build installer
         run: npx electron-builder --win nsis --publish never
         env:

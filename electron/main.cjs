@@ -1,10 +1,11 @@
 // Terit for Windows: an Electron window around the built web app (dist/). A tiny local
 // server serves the app over http://127.0.0.1 so absolute paths, offline storage and the
 // camera work exactly as in the browser. Copilot uses the hosted API set at build time.
-const { app, BrowserWindow, shell, session } = require('electron');
+const { app, BrowserWindow, ipcMain, net, shell, session } = require('electron');
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const { signInWithGoogle } = require('./google-sign-in.cjs');
 
 const DIST = path.join(__dirname, '..', 'dist');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.woff2': 'font/woff2', '.ico': 'image/x-icon' };
@@ -35,6 +36,15 @@ function startServer() {
   });
 }
 
+/** The Google "Desktop app" client, written by the build from repository secrets (never committed). */
+function googleClient() {
+  try {
+    return JSON.parse(fs.readFileSync(path.join(__dirname, 'google-client.json'), 'utf8'));
+  } catch {
+    return null;
+  }
+}
+
 async function createWindow() {
   const url = await startServer();
   const win = new BrowserWindow({
@@ -45,7 +55,21 @@ async function createWindow() {
     backgroundColor: '#E2E6EC',
     icon: path.join(__dirname, '..', 'build', 'icon.png'),
     autoHideMenuBar: true,
-    webPreferences: { contextIsolation: true, sandbox: true },
+    webPreferences: { contextIsolation: true, sandbox: true, preload: path.join(__dirname, 'preload.cjs') },
+  });
+  ipcMain.handle('terit:google-sign-in', async (event) => {
+    if (!event.senderFrame || new URL(event.senderFrame.url).origin !== url) return { code: 'failed' };
+    try {
+      const idToken = await signInWithGoogle(googleClient(), {
+        openExternal: (target) => shell.openExternal(target),
+        fetch: (target, options) => net.fetch(target, options),
+      });
+      if (win.isMinimized()) win.restore();
+      win.focus();
+      return { idToken };
+    } catch (err) {
+      return { code: ['cancelled', 'restarted', 'not-configured'].includes(err.code) ? err.code : 'failed', message: err.message };
+    }
   });
   // Camera for the barcode scanner and receipt photos; nothing else.
   session.defaultSession.setPermissionRequestHandler((_wc, permission, cb) => cb(permission === 'media'));
