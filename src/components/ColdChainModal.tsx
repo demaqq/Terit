@@ -51,6 +51,7 @@ export const ColdChainModal: React.FC<ColdChainModalProps> = ({ isOpen, onClose 
       <div className="terit-modal rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl relative text-slate-900 dark:text-slate-100 transition-colors">
         <button
           onClick={onClose}
+          aria-label={t('close_btn')}
           className="absolute top-4 right-4 p-1.5 rounded-lg text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
         >
           <X className="w-5 h-5" />

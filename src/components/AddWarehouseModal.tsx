@@ -42,6 +42,7 @@ export const AddWarehouseModal: React.FC<AddWarehouseModalProps> = ({ isOpen, on
       <div className="terit-modal rounded-3xl max-w-md w-full p-5 sm:p-7 relative m-auto max-h-[92dvh] overflow-y-auto text-slate-900 dark:text-slate-100 transition-colors">
         <button
           onClick={onClose}
+          aria-label={t('close_btn')}
           className="absolute top-4 right-4 p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-900/8 dark:hover:bg-white/10 transition-colors cursor-pointer"
         >
           <X className="w-5 h-5" />

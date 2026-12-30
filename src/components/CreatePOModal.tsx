@@ -64,7 +64,9 @@ export const CreatePOModal: React.FC<CreatePOModalProps> = ({
         setLineItems([]);
       }
     }
-  }, [isOpen, preselectedItemId, items]);
+    // Filled only when the dialog opens: items change whenever another phone moves stock, and
+    // refilling then threw away the lines being typed and gave the order a new number.
+  }, [isOpen, preselectedItemId]);
 
   if (!isOpen) return null;
 
@@ -90,7 +92,9 @@ export const CreatePOModal: React.FC<CreatePOModalProps> = ({
   };
 
   const handleQuantityChange = (index: number, qty: number) => {
-    const safeQty = Math.max(1, qty);
+    // Not forced to 1 while typing: clearing the box and typing 7 used to give 17.
+    // Lines without a quantity above zero are refused when the order is saved.
+    const safeQty = Number.isFinite(qty) && qty > 0 ? qty : 0;
     setLineItems((prev) => {
       const updated = [...prev];
       const line = updated[index];
@@ -158,6 +162,11 @@ export const CreatePOModal: React.FC<CreatePOModalProps> = ({
       return;
     }
 
+    if (lineItems.some((l) => !(l.quantity > 0) || !(l.unitCost >= 0))) {
+      setFormError(t('adjust_amount_invalid'));
+      return;
+    }
+
     await createPurchaseOrder({
       poNumber,
       supplierId,
@@ -178,6 +187,7 @@ export const CreatePOModal: React.FC<CreatePOModalProps> = ({
       <div className="terit-modal rounded-3xl max-w-3xl w-full p-4 sm:p-7 relative m-auto max-h-[92dvh] overflow-y-auto text-slate-900 dark:text-slate-100 transition-colors">
         <button
           onClick={onClose}
+          aria-label={t('close_btn')}
           className="absolute top-3.5 right-3.5 p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-900/8 dark:hover:bg-white/10 transition-colors cursor-pointer"
         >
           <X className="w-5 h-5" />
@@ -218,6 +228,7 @@ export const CreatePOModal: React.FC<CreatePOModalProps> = ({
                 type="text"
                 required
                 value={poNumber}
+                maxLength={64}
                 onChange={(e) => setPoNumber(e.target.value)}
                 className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 font-mono text-slate-900 dark:text-slate-100 focus:outline-none focus:border-amber-500 text-xs"
               />
@@ -318,8 +329,8 @@ export const CreatePOModal: React.FC<CreatePOModalProps> = ({
                       <input
                         type="number"
                         min="1"
-                        value={line.quantity}
-                        onChange={(e) => handleQuantityChange(idx, parseInt(e.target.value) || 0)}
+                        value={line.quantity || ''}
+                        onChange={(e) => handleQuantityChange(idx, parseInt(e.target.value, 10) || 0)}
                         className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-2.5 py-1.5 font-mono text-slate-900 dark:text-white text-xs focus:outline-none focus:border-amber-500"
                       />
                     </div>
@@ -383,8 +394,8 @@ export const CreatePOModal: React.FC<CreatePOModalProps> = ({
                           <input
                             type="number"
                             min="1"
-                            value={line.quantity}
-                            onChange={(e) => handleQuantityChange(idx, parseInt(e.target.value) || 0)}
+                            value={line.quantity || ''}
+                            onChange={(e) => handleQuantityChange(idx, parseInt(e.target.value, 10) || 0)}
                             className="w-20 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg px-2 py-1 text-right font-mono text-slate-900 dark:text-white text-xs focus:outline-none focus:border-amber-500"
                           />
                         </td>
@@ -467,6 +478,7 @@ export const CreatePOModal: React.FC<CreatePOModalProps> = ({
             <textarea
               rows={2}
               value={notes}
+              maxLength={500}
               onChange={(e) => setNotes(e.target.value)}
               placeholder={t('create_po_notes_placeholder')}
               className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-900 dark:text-slate-100 focus:outline-none focus:border-amber-500 text-xs"

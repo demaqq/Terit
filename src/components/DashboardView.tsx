@@ -298,10 +298,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   <div key={item.id} className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div className="space-y-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="font-semibold text-sm text-slate-900 dark:text-slate-100">
+                        <span className="font-semibold text-sm text-slate-900 dark:text-slate-100 min-w-0 [overflow-wrap:anywhere]">
                           {item.name}
                         </span>
-                        <span className="text-[11px] font-mono text-slate-600 dark:text-slate-400">
+                        <span className="text-[11px] font-mono text-slate-600 dark:text-slate-400 min-w-0 [overflow-wrap:anywhere]">
                           · {item.sku}
                         </span>
                       </div>

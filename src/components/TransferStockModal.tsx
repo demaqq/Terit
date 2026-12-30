@@ -26,7 +26,9 @@ export const TransferStockModal: React.FC<TransferStockModalProps> = ({
   const [selectedItemId, setSelectedItemId] = useState(items[0]?.id || '');
   const [sourceLocationId, setSourceLocationId] = useState('');
   const [targetLocationId, setTargetLocationId] = useState('');
-  const [quantity, setQuantity] = useState(1);
+  // Kept as typed: clamping on every keystroke turned "clear, type 5" into 15.
+  const [quantityText, setQuantityText] = useState('1');
+  const quantity = Number(quantityText);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -43,8 +45,9 @@ export const TransferStockModal: React.FC<TransferStockModalProps> = ({
 
     setSourceLocationId(matchedDefault?.id || '');
     setTargetLocationId(fallbackTarget?.id || '');
-    setQuantity(1);
-  }, [isOpen, defaultWarehouse, items, transferSites]);
+    setQuantityText('1');
+    // Not reset when items change (another phone moving stock), which wiped the form mid-entry.
+  }, [isOpen, defaultWarehouse, transferSites]);
 
   if (!isOpen) return null;
 
@@ -71,7 +74,11 @@ export const TransferStockModal: React.FC<TransferStockModalProps> = ({
       return;
     }
 
-    if (!currentItem || availableQty < quantity || quantity <= 0) {
+    if (!quantityText.trim() || !Number.isInteger(quantity) || quantity <= 0) {
+      toast(t('adjust_amount_invalid'), 'error');
+      return;
+    }
+    if (!currentItem || availableQty < quantity) {
       toast(t('transfer_insufficient_stock').replace('{available}', String(availableQty)), 'error');
       return;
     }
@@ -174,8 +181,8 @@ export const TransferStockModal: React.FC<TransferStockModalProps> = ({
               type="number"
               min="1"
               max={Math.max(1, availableQty)}
-              value={quantity}
-              onChange={(e) => setQuantity(Math.max(1, parseInt(e.target.value, 10) || 1))}
+              value={quantityText}
+              onChange={(e) => setQuantityText(e.target.value)}
               className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 font-mono text-slate-900 dark:text-white text-base focus:outline-none focus:border-amber-500"
             />
           </div>

@@ -13,6 +13,8 @@ interface QuickAdjustModalProps {
   isOpen: boolean;
   onClose: () => void;
   targetItemId?: string;
+  /** The minus buttons open the form on Stock Out, the plus buttons on Stock In. */
+  initialDirection?: 'in' | 'out';
 }
 
 const REASON_KEY_MAP: Record<string, string> = {
@@ -30,13 +32,15 @@ export const QuickAdjustModal: React.FC<QuickAdjustModalProps> = ({
   isOpen,
   onClose,
   targetItemId,
+  initialDirection = 'in',
 }) => {
   const { items, quickAdjustStock, businessType, profile, t } = useInventory();
   const fd = useFormatDate();
   const { toast } = useToast();
   const [selectedItemId, setSelectedItemId] = useState(targetItemId || items[0]?.id || '');
   const [adjustType, setAdjustType] = useState<'in' | 'out' | 'set'>('in');
-  const [amount, setAmount] = useState(1);
+  // Kept as typed: clamping on every keystroke turned "clear, type 5" into 15.
+  const [amount, setAmount] = useState('1');
   const [reason, setReason] = useState('Stock Inbound Receipt');
   const [referenceNumber, setReferenceNumber] = useState('');
   const pinStaff = useStaffWithPins();
@@ -46,11 +50,18 @@ export const QuickAdjustModal: React.FC<QuickAdjustModalProps> = ({
   useEffect(() => {
     if (!isOpen) return;
     setSelectedItemId(targetItemId || items[0]?.id || '');
-    setAdjustType('in');
-    setAmount(1);
-    setReason('Stock Inbound Receipt');
+    setAdjustType(initialDirection);
+    setAmount('1');
+    setReason(initialDirection === 'out' ? 'Sales Order Dispatch' : 'Stock Inbound Receipt');
     setReferenceNumber('');
-  }, [isOpen, targetItemId, items]);
+    // Reset only when the dialog opens: items change whenever another phone moves stock, and
+    // resetting then switched the form to the first item mid-entry.
+  }, [isOpen, targetItemId, initialDirection]);
+
+  // The chosen item was deleted (or items were still loading when the dialog opened).
+  useEffect(() => {
+    if (isOpen && !items.some((i) => i.id === selectedItemId)) setSelectedItemId(items[0]?.id || '');
+  }, [isOpen, items, selectedItemId]);
 
   if (!isOpen) return null;
 
@@ -95,7 +106,7 @@ export const QuickAdjustModal: React.FC<QuickAdjustModalProps> = ({
     }
 
     const amt = Number(amount);
-    if (!Number.isFinite(amt) || amt < 0 || (adjustType !== 'set' && amt === 0)) {
+    if (!amount.trim() || !Number.isFinite(amt) || amt < 0 || (adjustType !== 'set' && amt === 0)) {
       toast(t('adjust_amount_invalid'), 'error');
       return;
     }
@@ -257,11 +268,7 @@ export const QuickAdjustModal: React.FC<QuickAdjustModalProps> = ({
               step={fractional ? 'any' : '1'}
               required
               value={amount}
-              onChange={(e) => {
-                const raw = fractional ? parseFloat(e.target.value) : parseInt(e.target.value, 10);
-                const floor = adjustType === 'set' ? 0 : fractional ? 0.01 : 1;
-                setAmount(Math.max(floor, Number.isFinite(raw) ? raw : 0));
-              }}
+              onChange={(e) => setAmount(e.target.value)}
               className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 font-mono text-slate-900 dark:text-white text-base focus:outline-none focus:border-amber-500"
             />
           </div>
