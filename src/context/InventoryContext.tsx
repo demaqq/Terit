@@ -312,6 +312,25 @@ const stashDeviceOnlyRecords = (uid: string): Set<string> => {
   return notStashed;
 };
 
+/**
+ * A guest who signs in from Guest Mode: move the guest's sales, debts and staff aside first.
+ * Otherwise the account's own records, set aside when it last signed out here, are not put back
+ * (records already on the device are never overwritten), the guest's records show under the
+ * account instead, and the account's next sign-out sets the guest's records aside over its own.
+ */
+const setAsideGuestRecords = () => {
+  try {
+    if (localStorage.getItem('terit_guest_mode') !== 'true') return;
+    const notStashed = stashDeviceOnlyRecords('guest');
+    const keys: string[] = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key && DEVICE_ONLY_PREFIXES.some((prefix) => key.startsWith(prefix)) && !notStashed.has(key)) keys.push(key);
+    }
+    for (const key of keys) localStorage.removeItem(key);
+  } catch {}
+};
+
 /** Put back the device-only records this account had when it last signed out here. */
 const restoreDeviceOnlyRecords = (uid: string) => {
   try {
@@ -949,6 +968,7 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
 
       if (currentUser) {
         const userId = currentUser.uid;
+        setAsideGuestRecords();
         restoreDeviceOnlyRecords(userId);
         setIsGuestMode(false);
         localStorage.removeItem('terit_guest_mode');
