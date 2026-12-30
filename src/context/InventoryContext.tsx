@@ -57,7 +57,7 @@ import {
 } from '../data/businessPresets';
 import { useToast } from '../components/Toast';
 import { offlineSync } from '../lib/offlineSync';
-import { signInWithGoogleOnThisDevice } from '../lib/nativeAuth';
+import { appPlatform, signInWithGoogleOnThisDevice } from '../lib/nativeAuth';
 import { fmt } from '../i18n/fmt';
 import { isCompanyProfileComplete } from '../lib/validation';
 import { mergeReadings, newReadings } from '../lib/fridge';
@@ -1205,6 +1205,12 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   const loginWithGoogle = async () => {
     setIsAuthActionPending(true);
     try {
+      if (appPlatform() === 'windows') {
+        // Sign-in finishes in the web browser, which may be closed without an answer: keep the
+        // button usable to try again.
+        setIsAuthActionPending(false);
+        toast(t('auth_finish_in_browser_toast'), 'info');
+      }
       await signInWithGoogleOnThisDevice(auth, googleProvider);
       setJustLoggedOut(false);
     } catch (error: any) {
@@ -1213,6 +1219,8 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         toast(t('auth_popup_closed_toast'), 'info');
       } else if (code === 'auth/popup-blocked') {
         toast(t('auth_popup_blocked_toast'), 'error');
+      } else if (code === 'auth/no-google-account') {
+        toast(t('auth_no_google_account_toast'), 'error');
       } else {
         console.error('Login error:', error);
         toast(t('auth_signin_error_toast'), 'error');

@@ -70,7 +70,7 @@ export async function signInWithGoogleOnThisDevice(auth: Auth, provider: AuthPro
     try {
       ({ idToken } = await GoogleSignIn.signIn({ serverClientId: firebaseConfig.oAuthClientId }));
     } catch (e: any) {
-      const code = e?.code === 'CANCELLED' ? 'auth/popup-closed-by-user' : 'auth/native-google-failed';
+      const code = e?.code === 'CANCELLED' ? 'auth/popup-closed-by-user' : e?.code === 'NO_CREDENTIAL' ? 'auth/no-google-account' : 'auth/native-google-failed';
       throw authError(code, e?.message || 'Google sign-in failed on this phone', e);
     }
     return signInWithCredential(auth, GoogleAuthProvider.credential(idToken));

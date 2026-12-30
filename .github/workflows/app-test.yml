@@ -61,17 +61,32 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { name: dists, path: . }
       - name: Build the live test APK
+        env:
+          TERIT_KEYSTORE_BASE64: ${{ secrets.TERIT_KEYSTORE_BASE64 }}
+          TERIT_KEYSTORE_PASSWORD: ${{ secrets.TERIT_KEYSTORE_PASSWORD }}
+          VERSION_CODE: ${{ github.run_number }}
+        # With the permanent signing key (repository secrets), Google sign-in can work in this APK.
+        # Without it, a throwaway debug key: the app runs, but Google sign-in cannot.
         run: |
           rm -rf dist && cp -r dist-real dist && npx cap sync android
-          cd android && chmod +x gradlew && ./gradlew assembleDebug --no-daemon
-          mkdir -p ../out && cp app/build/outputs/apk/debug/app-debug.apk ../out/Terit-TEST-debug.apk
+          cd android && chmod +x gradlew && mkdir -p ../out
+          if [ -n "$TERIT_KEYSTORE_BASE64" ]; then
+            export TERIT_KEYSTORE_FILE="$RUNNER_TEMP/terit.keystore"
+            echo "$TERIT_KEYSTORE_BASE64" | base64 -d > "$TERIT_KEYSTORE_FILE"
+            ./gradlew assembleRelease --no-daemon
+            cp app/build/outputs/apk/release/app-release.apk ../out/Terit-TEST.apk
+          else
+            echo "::warning::TERIT_KEYSTORE_BASE64 is not set: Google sign-in will not work in this APK."
+            ./gradlew assembleDebug --no-daemon
+            cp app/build/outputs/apk/debug/app-debug.apk ../out/Terit-TEST-debug.apk
+          fi
       - name: Build the emulator test APK
         run: |
           rm -rf dist && cp -r dist-emu-local dist && npx cap sync android
           cd android && ./gradlew assembleDebug --no-daemon
           mkdir -p ../apk-emu && cp app/build/outputs/apk/debug/app-debug.apk ../apk-emu/
       - uses: actions/upload-artifact@v4
-        with: { name: Terit-android-TEST, path: out/Terit-TEST-debug.apk, if-no-files-found: error }
+        with: { name: Terit-android-TEST, path: 'out/*.apk', if-no-files-found: error }
       - name: Test tools and Firebase emulator
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
