@@ -13,11 +13,13 @@ Items marked **(you)** need the owner's accounts or decisions; everything else i
 
 ### Android APK
 - Every push to `main`, a `feat/**` branch or a `v*` tag runs **Build apps** in GitHub Actions
-  and attaches **Terit-android-apk** (`app-debug.apk`) to the run.
+  and attaches **Terit-android-apk** to the run: `Terit.apk` once the signing key below is added,
+  `Terit-test.apk` (no Google sign-in) until then.
 - Locally (Android Studio / SDK installed): `npm run android:apk`.
 - **(you) Google Play:** create a Play Console account (one-time US$25), create the app
-  `com.terit.app`, generate an upload keystore, add a release signing config, then build
-  `./gradlew bundleRelease` and upload the `.aab`. Store listing: Amharic + English
+  `com.terit.app`, build `./gradlew bundleRelease` with the signing key below and upload the
+  `.aab`. Google signs Play installs with its own key: add that SHA-1 (Play Console → App signing)
+  in Firebase too, or sign-in fails for Play installs. Store listing: Amharic + English
   screenshots of Sell, Today, Credit and Expenses.
 
 ### Windows installer
@@ -25,6 +27,24 @@ Items marked **(you)** need the owner's accounts or decisions; everything else i
 - Locally on Windows: `npm run dist:win` → `release/Terit-Setup-1.0.0.exe`.
 - **(you) Optional:** buy a code-signing certificate so Windows SmartScreen does not warn on
   first install.
+
+### Google sign-in in the apps **(you, once)**
+Sign-in in the installed apps stays off until these are done. All values go in GitHub → Settings →
+Secrets and variables → Actions → **Secrets**. This repository is public: never commit them.
+
+1. **Android signing key.** Create it once, keep a safe backup, and never replace it: Android refuses
+   to update an app signed with a different key.
+   `keytool -genkeypair -keystore terit.keystore -alias terit -keyalg RSA -keysize 2048 -validity 10000`
+   Save the file as base64 in `TERIT_KEYSTORE_BASE64` and its password in `TERIT_KEYSTORE_PASSWORD`.
+2. **Firebase** → Project settings → Your apps → Add app → Android: package `com.terit.app` and the
+   key's SHA-1 (`keytool -list -v -keystore terit.keystore -alias terit`). `google-services.json` is
+   not needed.
+3. **Google Cloud** (same project) → Google Auth Platform → Clients → Create client → **Desktop app**.
+   Save its ID in `TERIT_GOOGLE_DESKTOP_CLIENT_ID` and secret in `TERIT_GOOGLE_DESKTOP_CLIENT_SECRET`.
+4. **Google Auth Platform → Audience**: the status must be *In production*, otherwise only listed test
+   users can sign in.
+5. Run **Build apps** again and install the new files. An older test APK has a different key and must
+   be uninstalled first, which erases records kept only on that phone.
 
 ### Settings for packaged apps (GitHub → Settings → Secrets and variables → Actions → Variables)
 | Variable | Value |

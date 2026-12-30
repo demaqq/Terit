@@ -1518,6 +1518,7 @@ const dict: Record<string, string> = {
   "fridge_check_hint": "Teermoomeetira firiijii hundaa guyyaatti yoo xiqqaate si'a lama dubbisaatii asitti galmeessaa.",
   "auth_finish_in_browser_toast": "Seensa kee biraawzarii keessatti xumuri, sana booda gara Terit deebi'i.",
   "auth_app_not_ready_toast": "Appii kana keessatti Google'n seenuun ammaaf hin qophoofne. Haala keessummaa yookaan marsariitii fayyadami.",
+  "auth_no_google_account_toast": "Herregni Google bilbila kana irratti hin argamne. Qindaa'ina bilbilaa keessatti dabaliitii irra deebi'ii yaali.",
 };
 
 export default dict;

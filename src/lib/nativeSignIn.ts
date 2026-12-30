@@ -18,7 +18,7 @@ export type NativeApp = 'android' | 'desktop' | null;
 export const nativeApp = (): NativeApp =>
   window.teritDesktop ? 'desktop' : Capacitor.getPlatform() === 'android' ? 'android' : null;
 
-/** Rejects with an error whose `code` is 'cancelled', 'restarted', 'not-configured' or 'failed'. */
+/** Rejects with an error whose `code` is 'cancelled', 'restarted', 'no-account', 'not-configured' or 'failed'. */
 export async function getGoogleIdToken(): Promise<string> {
   if (window.teritDesktop) {
     const result = await window.teritDesktop.signInWithGoogle();

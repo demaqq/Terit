@@ -1518,6 +1518,7 @@ const dict: Record<string, string> = {
   "fridge_check_hint": "Read the thermometer on each fridge at least twice a day and log it here.",
   "auth_finish_in_browser_toast": "Finish signing in in your browser, then come back to Terit.",
   "auth_app_not_ready_toast": "Google sign-in is not set up in this version of the app yet. Use guest mode or the website.",
+  "auth_no_google_account_toast": "No Google account was found on this phone. Add one in the phone's settings, then try again.",
 };
 
 export default dict;

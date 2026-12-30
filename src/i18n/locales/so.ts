@@ -1518,6 +1518,7 @@ const dict: Record<string, string> = {
   "fridge_check_hint": "Akhri heerkulbeegga qaboojiye kasta ugu yaraan laba jeer maalintii oo halkan ku diiwaangeli.",
   "auth_finish_in_browser_toast": "Ku dhammaystir gelitaanka biraawsarkaaga, kadibna ku soo noqo Terit.",
   "auth_app_not_ready_toast": "Gelitaanka Google weli laguma diyaarin nooca app-kan. Isticmaal habka martida ama website-ka.",
+  "auth_no_google_account_toast": "Akoon Google ah lagama helin taleefankan. Ku dar dejinta taleefanka, kadibna isku day mar kale.",
 };
 
 export default dict;
