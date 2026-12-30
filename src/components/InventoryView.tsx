@@ -17,6 +17,7 @@ import { useInventory } from '../context/InventoryContext';
 import { InventoryItem, ItemStatus } from '../types/inventory';
 import { useToast } from '../components/Toast';
 import { escapeHtml, printHtmlDocument } from '../lib/posHardware';
+import { csvCell, unguardCsvText } from '../lib/csv';
 import { fmt } from '../i18n/fmt';
 import { allowsFraction } from '../data/businessProfiles';
 import { CameraScanner } from './CameraScanner';
@@ -70,8 +71,6 @@ const parseCSV = (text: string): string[][] => {
   return rows;
 };
 
-const escapeCSVField = (value: string | number): string =>
-  `"${String(value).replace(/"/g, '""')}"`;
 
 interface InventoryViewProps {
   onOpenAddItem: () => void;
@@ -335,10 +334,10 @@ export const InventoryView: React.FC<InventoryViewProps> = ({
         item.expiryDate || '',
         item.status,
       ]
-        .map(escapeCSVField)
+        .map(csvCell)
         .join(',')
     );
-    const csvContent = [headers.map(escapeCSVField).join(','), ...rows].join('\r\n');
+    const csvContent = [headers.map(csvCell).join(','), ...rows].join('\r\n');
     const objectUrl = URL.createObjectURL(new Blob(['\uFEFF', csvContent], { type: 'text/csv;charset=utf-8' }));
     const link = document.createElement('a');
     link.setAttribute('href', objectUrl);
@@ -391,7 +390,7 @@ export const InventoryView: React.FC<InventoryViewProps> = ({
         }
 
         const getField = (columns: string[], header: string) =>
-          columns[columnIndexes.get(header) ?? -1]?.trim() ?? '';
+          unguardCsvText(columns[columnIndexes.get(header) ?? -1]?.trim() ?? '');
         const parseNumber = (value: string, label: string, recordNumber: number) => {
           if (value === '') throw new Error(fmt(t('csv_err_required'), [recordNumber, label]));
           const parsed = Number(value.replace(/,/g, ''));
