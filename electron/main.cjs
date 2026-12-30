@@ -71,9 +71,24 @@ function handleSignInPost(req, res) {
   });
 }
 
+// Sent with every file: no other site may frame the app, and no plugins or <base> tricks.
+const SECURITY_HEADERS = {
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'DENY',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'Content-Security-Policy': "frame-ancestors 'none'; object-src 'none'; base-uri 'self'",
+};
+
 function startServer() {
   return new Promise((resolve) => {
     const server = http.createServer((req, res) => {
+      for (const [name, value] of Object.entries(SECURITY_HEADERS)) res.setHeader(name, value);
+      // Only answer requests made to this address. A web page that points its own domain name at
+      // 127.0.0.1 (DNS rebinding) sends a different Host and gets nothing.
+      if (req.headers.host !== ORIGIN.slice('http://'.length)) {
+        res.writeHead(421);
+        return res.end();
+      }
       if (req.method === 'POST' && (req.url || '').split('?')[0] === '/__terit-native-auth') return handleSignInPost(req, res);
       if (req.method !== 'GET' && req.method !== 'HEAD') {
         res.writeHead(405);
@@ -92,8 +107,16 @@ function startServer() {
         return res.end();
       }
       if (!fs.existsSync(file) || fs.statSync(file).isDirectory()) file = path.join(DIST, 'index.html');
-      res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream' });
-      fs.createReadStream(file).pipe(res);
+      const stream = fs.createReadStream(file);
+      // A missing or unreadable file answers 404 instead of crashing the app's main process.
+      stream.on('error', () => {
+        if (!res.headersSent) res.writeHead(404);
+        res.end();
+      });
+      stream.on('open', () => {
+        res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream' });
+        stream.pipe(res);
+      });
     });
     // A fixed port keeps the origin (and so the saved data) the same between launches.
     server.on('error', (err) => {
@@ -152,8 +175,20 @@ async function createWindow() {
     }
     return { action: 'allow' };
   });
+  // The app window itself never leaves the app: a link or redirect to another site opens in the
+  // normal browser instead of loading that site inside Terit (with Terit's camera permission).
+  win.webContents.on('will-navigate', (event, target) => {
+    if (target.startsWith(url + '/') || target === url) return;
+    event.preventDefault();
+    if (/^(https?:|tg:|mailto:)/i.test(target)) shell.openExternal(target);
+  });
   win.loadURL(url);
 }
+
+// No <webview> tags: they could load other sites with their own settings.
+app.on('web-contents-created', (_event, contents) => {
+  contents.on('will-attach-webview', (event) => event.preventDefault());
+});
 
 const single = app.requestSingleInstanceLock();
 if (!single) app.quit();
