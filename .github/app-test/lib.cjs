@@ -152,7 +152,16 @@ async function openAndroid(pkg = 'com.terit.app') {
   adb('reverse tcp:8080 tcp:8080');
   adb(`shell am start -W -n ${pkg}/.MainActivity`);
   await sleep(4000);
-  const webview = await dev.webView({ pkg });
+  // A busy test phone can take a while to show the app's WebView; try twice.
+  let webview;
+  for (let attempt = 1; attempt <= 2 && !webview; attempt++) {
+    webview = await dev.webView({ pkg, timeout: 120000 }).catch((e) => {
+      console.log(`WEBVIEW attempt ${attempt} failed: ${e.message.split('\n')[0]}`);
+      if (attempt === 1) adb(`shell am start -W -n ${pkg}/.MainActivity`);
+      return null;
+    });
+  }
+  if (!webview) throw new Error('the app window did not appear on the Android test phone');
   const page = await webview.page();
   page.setDefaultTimeout(20000);
   watchConsole(page, 'android');
