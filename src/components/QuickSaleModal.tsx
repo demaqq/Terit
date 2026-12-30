@@ -8,6 +8,7 @@ import { allowsFraction, defaultDueDate, expiryState } from '../data/businessPro
 import { loadSales, saveSales, newReceiptNo, type SaleLine, type SalePayment } from '../lib/salesRecords';
 import { loadCreditRecords, saveCreditRecords, outstandingForCustomer } from '../lib/creditRecords';
 import { cents } from '../lib/debtPayment';
+import { localIsoDay } from '../lib/localDay';
 import type { CreditRecord } from '../types/inventory';
 import { SellerBar } from './SellerBar';
 import { CameraScanner } from './CameraScanner';
@@ -136,7 +137,7 @@ export const QuickSaleModal: React.FC<{ isOpen: boolean; onClose: () => void }> 
           dueDate: defaultDueDate(profile),
           status: 'unpaid',
           itemsPurchased: done.map((l) => ({ itemId: l.itemId, itemName: l.name, sku: items.find((i) => i.id === l.itemId)?.sku || '', quantity: l.qty, unitPrice: l.unitPrice })),
-          createdAt: new Date().toISOString().split('T')[0],
+          createdAt: localIsoDay(),
         };
         saveCreditRecords(businessType, [rec, ...credits]);
       }
