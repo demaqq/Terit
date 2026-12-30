@@ -78,9 +78,10 @@ jobs:
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
           (cd .github/app-test && npm init -y >/dev/null && npm i playwright-core@1.56)
           mkdir -p test-out
-          nohup npx -y firebase-tools@14 emulators:start --only auth,firestore --project demo-terit --config .github/app-test/firebase.json > test-out/emulator.log 2>&1 &
+          cp .github/app-test/firebase.json firebase.json  # only on the test machine; the repo has no firebase.json
+          nohup npx -y firebase-tools@14 emulators:start --only auth,firestore --project demo-terit > test-out/emulator.log 2>&1 &
           nohup node .github/app-test/serve.cjs dist-emu-local 4173 > test-out/serve.log 2>&1 &
-          for i in $(seq 1 90); do curl -s 127.0.0.1:8080 >/dev/null && curl -s 127.0.0.1:9099 >/dev/null && break; sleep 2; done; tail -5 test-out/emulator.log
+          up=0; for i in $(seq 1 90); do curl -s 127.0.0.1:8080 >/dev/null && curl -s 127.0.0.1:9099 >/dev/null && up=1 && break; sleep 2; done; tail -8 test-out/emulator.log; test $up = 1
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
@@ -132,9 +133,10 @@ jobs:
         run: |
           (cd .github/app-test && npm init -y >/dev/null && npm i playwright-core@1.56)
           mkdir -p test-out
-          nohup npx -y firebase-tools@14 emulators:start --only auth,firestore --project demo-terit --config .github/app-test/firebase.json > test-out/emulator.log 2>&1 &
+          cp .github/app-test/firebase.json firebase.json  # only on the test machine; the repo has no firebase.json
+          nohup npx -y firebase-tools@14 emulators:start --only auth,firestore --project demo-terit > test-out/emulator.log 2>&1 &
           nohup node .github/app-test/serve.cjs dist-emu-127 4173 > test-out/serve.log 2>&1 &
-          for i in $(seq 1 90); do curl -s 127.0.0.1:8080 >/dev/null && curl -s 127.0.0.1:9099 >/dev/null && break; sleep 2; done; tail -5 test-out/emulator.log
+          up=0; for i in $(seq 1 90); do curl -s 127.0.0.1:8080 >/dev/null && curl -s 127.0.0.1:9099 >/dev/null && up=1 && break; sleep 2; done; tail -8 test-out/emulator.log; test $up = 1
       - name: Persona tests
         run: node .github/app-test/run.cjs windows "$(head -1 exe.txt | tr -d '\r')"
         env: { TEST_OUT: test-out, WEB_URL: 'http://127.0.0.1:4173/' }
