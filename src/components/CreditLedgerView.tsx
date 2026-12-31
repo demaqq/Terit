@@ -20,6 +20,8 @@ import {
 import { useInventory } from '../context/InventoryContext';
 import { CreditRecord, DebtStatus, PaymentMethod } from '../types/inventory';
 import { loadCreditRecords, saveCreditRecords, outstandingForCustomer, isOverdue } from '../lib/creditRecords';
+import { localIsoDay } from '../lib/localDay';
+import { amountOwed, isValidPayment, paymentResult } from '../lib/debtPayment';
 import { allowsFraction, defaultDueDate, expiryState } from '../data/businessProfiles';
 import { useToast } from '../components/Toast';
 import { ETRReceiptModal } from './ETRReceiptModal';
@@ -48,6 +50,17 @@ export const CreditLedgerView: React.FC = () => {
     }
     saveCreditRecords(businessType, records);
   }, [businessType, records]);
+
+  // Another tab or window of Terit on this device may record a credit sale while this ledger is
+  // open. Reload when that happens; otherwise the next payment here would save this older list
+  // over it and the new debt would be lost.
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === null || e.key === `terit_credit_records_${businessType}`) setRecords(loadCreditRecords(businessType));
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, [businessType]);
 
   // Status follows the due date: an unpaid balance past its due date is overdue.
   const effectiveStatus = (r: CreditRecord): DebtStatus =>
@@ -100,7 +113,7 @@ export const CreditLedgerView: React.FC = () => {
 
   const handleOpenSettle = (record: CreditRecord) => {
     setSelectedRecord(record);
-    setSettleAmount(record.remainingAmount);
+    setSettleAmount(amountOwed(record));
     setSettleMethod('cash');
     setSettleNote('');
     setSettlePhoto(null);
@@ -113,9 +126,9 @@ export const CreditLedgerView: React.FC = () => {
     e.preventDefault();
     if (!selectedRecord) return;
 
-    if (!Number.isFinite(settleAmount) || settleAmount <= 0 || settleAmount > selectedRecord.remainingAmount) {
+    if (!isValidPayment(selectedRecord, settleAmount)) {
       toast(
-        t('credit_amount_range_error').replace('{max}', selectedRecord.remainingAmount.toLocaleString()),
+        t('credit_amount_range_error').replace('{max}', amountOwed(selectedRecord).toLocaleString()),
         'error'
       );
       return;
@@ -123,9 +136,7 @@ export const CreditLedgerView: React.FC = () => {
 
     const newPhotoId = `pay-${selectedRecord.id}-${Date.now()}`;
     const photoId = settlePhoto && (await savePhoto(newPhotoId, settlePhoto)) ? newPhotoId : undefined;
-    const newPaid = selectedRecord.paidAmount + settleAmount;
-    const newRemaining = selectedRecord.totalAmount - newPaid;
-    const newStatus: DebtStatus = newRemaining === 0 ? 'paid' : 'partial';
+    const { paidAmount: newPaid, remainingAmount: newRemaining, status: newStatus } = paymentResult(selectedRecord, settleAmount);
 
     setRecords((prev) =>
       prev.map((r) =>
@@ -136,7 +147,7 @@ export const CreditLedgerView: React.FC = () => {
               remainingAmount: newRemaining,
               status: newStatus,
               paymentMethod: settleMethod,
-              settledAt: newRemaining === 0 ? new Date().toISOString().split('T')[0] : r.settledAt,
+              settledAt: newRemaining === 0 ? localIsoDay() : r.settledAt,
               notes: settleNote.trim() ? [r.notes, `${t('payment_reference_label')}: ${settleNote.trim()}`].filter(Boolean).join(' | ') : r.notes,
               paymentPhotos: photoId ? [...(r.paymentPhotos || []), photoId] : r.paymentPhotos,
             }
@@ -212,7 +223,7 @@ export const CreditLedgerView: React.FC = () => {
       ],
       paymentMethod: 'telebirr',
       notes: newNotes,
-      createdAt: new Date().toISOString().split('T')[0],
+      createdAt: localIsoDay(),
     };
 
     setRecords((prev) => [newRec, ...prev]);
@@ -571,7 +582,7 @@ export const CreditLedgerView: React.FC = () => {
                   required
                   min="0.01"
                   step="0.01"
-                  max={selectedRecord.remainingAmount}
+                  max={amountOwed(selectedRecord)}
                   value={settleAmount}
                   onChange={(e) => setSettleAmount(Number(e.target.value))}
                   className="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 font-mono text-sm font-bold"

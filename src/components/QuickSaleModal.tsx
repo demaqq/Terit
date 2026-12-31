@@ -7,6 +7,8 @@ import { fmt } from '../i18n/fmt';
 import { allowsFraction, defaultDueDate, expiryState } from '../data/businessProfiles';
 import { loadSales, saveSales, newReceiptNo, type SaleLine, type SalePayment } from '../lib/salesRecords';
 import { loadCreditRecords, saveCreditRecords, outstandingForCustomer } from '../lib/creditRecords';
+import { cents } from '../lib/debtPayment';
+import { localIsoDay } from '../lib/localDay';
 import type { CreditRecord } from '../types/inventory';
 import { SellerBar } from './SellerBar';
 import { CameraScanner } from './CameraScanner';
@@ -116,8 +118,9 @@ export const QuickSaleModal: React.FC<{ isOpen: boolean; onClose: () => void }> 
       else failed.push(l.name);
     }
     if (done.length) {
-      const saleTotal = done.reduce((s, l) => s + l.qty * l.unitPrice, 0);
-      const saleCost = done.reduce((s, l) => s + l.qty * l.unitCost, 0);
+      // To the cent, like the credit record (3 x 0.10 is 0.30000000000000004 in floating point).
+      const saleTotal = cents(done.reduce((s, l) => s + l.qty * l.unitPrice, 0));
+      const saleCost = cents(done.reduce((s, l) => s + l.qty * (Number(l.unitCost) || 0), 0));
       const photoId = photo && (await savePhoto(`sale-${receiptNo}`, photo)) ? `sale-${receiptNo}` : undefined;
       saveSales(businessType, [
         { id: `sale-${Date.now()}`, receiptNo, createdAt: new Date().toISOString(), payment, lines: done, total: saleTotal, cost: saleCost, customerName: custName.trim() || undefined, staffName: seller?.name, photoId },
@@ -129,15 +132,16 @@ export const QuickSaleModal: React.FC<{ isOpen: boolean; onClose: () => void }> 
           customerName: custName.trim(),
           customerPhone: custPhone,
           invoiceNumber: receiptNo,
-          totalAmount: saleTotal,
+          totalAmount: cents(saleTotal),
           paidAmount: 0,
-          remainingAmount: saleTotal,
+          remainingAmount: cents(saleTotal),
           dueDate: defaultDueDate(profile),
           status: 'unpaid',
           itemsPurchased: done.map((l) => ({ itemId: l.itemId, itemName: l.name, sku: items.find((i) => i.id === l.itemId)?.sku || '', quantity: l.qty, unitPrice: l.unitPrice })),
-          createdAt: new Date().toISOString().split('T')[0],
+          createdAt: localIsoDay(),
         };
-        saveCreditRecords(businessType, [rec, ...credits]);
+        // Re-read: another tab may have recorded a credit sale while the stock was being updated.
+        saveCreditRecords(businessType, [rec, ...loadCreditRecords(businessType)]);
       }
       toast(fmt(t('qs_done_toast'), [receiptNo, money(saleTotal)]), 'success');
       if (failed.length) {

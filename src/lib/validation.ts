@@ -28,12 +28,6 @@ export const isValidPhone = (phone: string): boolean => {
   return true;
 };
 
-export const isValidAddress = (city?: string, streetOrSubcity?: string): boolean => {
-  const cleanCity = (city || '').trim();
-  const cleanStreet = (streetOrSubcity || '').trim();
-  return cleanCity.length >= 2 && cleanStreet.length >= 3;
-};
-
 export interface ProfileCriteriaResult {
   valid: boolean;
   missingFields: ('companyName' | 'contactName' | 'phone' | 'email' | 'city' | 'address')[];

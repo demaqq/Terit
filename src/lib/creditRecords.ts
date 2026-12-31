@@ -1,6 +1,7 @@
 import type { BusinessType } from '../i18n/translations';
 import type { CreditRecord } from '../types/inventory';
 import { isSampleCredit } from './sampleData';
+import { cents } from './debtPayment';
 
 const key = (biz: BusinessType) => `terit_credit_records_${biz}`;
 
@@ -13,9 +14,11 @@ function repairCreditRecord(value: unknown, index: number): CreditRecord | null 
   const r = value as Partial<CreditRecord>;
   const str = (v: unknown, fallback: string) => (typeof v === 'string' && v ? v : fallback);
   const num = (v: unknown, fallback: number) => (v !== null && v !== '' && Number.isFinite(Number(v)) ? Number(v) : fallback);
-  const paidAmount = num(r.paidAmount, 0);
-  const totalAmount = num(r.totalAmount, paidAmount + num(r.remainingAmount, 0));
-  const remainingAmount = num(r.remainingAmount, Math.max(0, totalAmount - paidAmount));
+  // Amounts to the cent: older versions saved float leftovers (0.19999999999999998, 2.8e-15) that
+  // left a fully paid debt open with nothing payable.
+  const paidAmount = cents(num(r.paidAmount, 0));
+  const totalAmount = cents(num(r.totalAmount, paidAmount + num(r.remainingAmount, 0)));
+  const remainingAmount = cents(num(r.remainingAmount, Math.max(0, totalAmount - paidAmount)));
   const createdAt = str(r.createdAt, str(r.dueDate, new Date().toISOString()));
   return {
     ...r,

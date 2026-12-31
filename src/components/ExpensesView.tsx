@@ -51,7 +51,8 @@ export const ExpensesView: React.FC = () => {
     const id = `exp-${Date.now()}`;
     let photoId: string | undefined;
     if (photo && (await savePhoto(id, photo))) photoId = id;
-    const next = [{ id, date, category, amount: amt, payment, note: note.trim() || undefined, recordedBy: staff?.name, receiptPhoto: photoId }, ...list];
+    // Start from what is saved now, not this screen's copy: another tab may have added one since.
+    const next = [{ id, date, category, amount: amt, payment, note: note.trim() || undefined, recordedBy: staff?.name, receiptPhoto: photoId }, ...loadExpenses(businessType)];
     if (!saveExpenses(businessType, next)) {
       toast(t('photo_storage_full'), 'error');
       return;
@@ -64,7 +65,7 @@ export const ExpensesView: React.FC = () => {
   };
   const remove = (x: Expense) => {
     setConfirmRemoveId(null);
-    const next = list.filter((e) => e.id !== x.id);
+    const next = loadExpenses(businessType).filter((e) => e.id !== x.id);
     saveExpenses(businessType, next);
     if (x.receiptPhoto) void deletePhoto(x.receiptPhoto);
     setList(next);

@@ -61,6 +61,7 @@ import { appPlatform, signInWithGoogleOnThisDevice } from '../lib/nativeAuth';
 import { fmt } from '../i18n/fmt';
 import { isCompanyProfileComplete } from '../lib/validation';
 import { mergeReadings, newReadings } from '../lib/fridge';
+import { profileFieldsToSend, remoteProfileChanges } from '../lib/profileSync';
 import { getBusinessProfile, expiryState, roundToPack, BusinessProfile } from '../data/businessProfiles';
 
 export const getPlanForBusinessType = (type: BusinessType): PlanTier => {
@@ -311,6 +312,25 @@ const stashDeviceOnlyRecords = (uid: string): Set<string> => {
   return notStashed;
 };
 
+/**
+ * A guest who signs in from Guest Mode: move the guest's sales, debts and staff aside first.
+ * Otherwise the account's own records, set aside when it last signed out here, are not put back
+ * (records already on the device are never overwritten), the guest's records show under the
+ * account instead, and the account's next sign-out sets the guest's records aside over its own.
+ */
+const setAsideGuestRecords = () => {
+  try {
+    if (localStorage.getItem('terit_guest_mode') !== 'true') return;
+    const notStashed = stashDeviceOnlyRecords('guest');
+    const keys: string[] = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key && DEVICE_ONLY_PREFIXES.some((prefix) => key.startsWith(prefix)) && !notStashed.has(key)) keys.push(key);
+    }
+    for (const key of keys) localStorage.removeItem(key);
+  } catch {}
+};
+
 /** Put back the device-only records this account had when it last signed out here. */
 const restoreDeviceOnlyRecords = (uid: string) => {
   try {
@@ -455,25 +475,28 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       const next = { ...prev, ...profileUpdate };
       localStorage.setItem('terit_company_profile', JSON.stringify(next));
       if (user) {
-        // Fridge readings are never written as a whole list: this device's copy may be missing
-        // readings another phone logged since sign-in, and overwriting would erase them. Only the
-        // readings added here are appended to the cloud log.
-        const { fridgeReadings: _localReadings, ...profileForCloud } = next;
-        const cloudProfile = stripUndefined(profileForCloud) as unknown as Record<string, unknown>;
+        // Only the fields changed here are sent: this device's copy of the profile can be older
+        // than another device's edits, and resending all of it would undo them.
+        // Fridge readings are never written as a whole list either: only the readings added here
+        // are appended to the cloud log.
+        const changedFields = profileFieldsToSend(profileUpdate);
+        const cloudProfile = stripUndefined(changedFields) as unknown as Record<string, unknown>;
         const added = newReadings(prev.fridgeReadings, profileUpdate.fridgeReadings);
         if (added.length > 0) cloudProfile.fridgeReadings = arrayUnion(...added.map((r) => stripUndefined(r)));
-        setDoc(
-          doc(db, 'users', user.uid),
-          {
-            ...stripUndefined({
-              userId: user.uid,
-              companyName: (next.companyName || '').slice(0, 128),
-              updatedAt: new Date().toISOString(),
-            }),
-            companyProfile: cloudProfile,
-          },
-          { merge: true }
-        ).catch((e) => handleFirestoreError(e, OperationType.UPDATE, `users/${user.uid}`));
+        if (Object.keys(cloudProfile).length > 0) {
+          setDoc(
+            doc(db, 'users', user.uid),
+            {
+              ...stripUndefined({
+                userId: user.uid,
+                ...('companyName' in changedFields ? { companyName: (next.companyName || '').slice(0, 128) } : {}),
+                updatedAt: new Date().toISOString(),
+              }),
+              companyProfile: cloudProfile,
+            },
+            { merge: true }
+          ).catch((e) => handleFirestoreError(e, OperationType.UPDATE, `users/${user.uid}`));
+        }
       }
       return next;
     });
@@ -658,7 +681,9 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       });
       return changed ? next : prev;
     });
-  }, [itemTotals]);
+    // Also runs when items change: another device's item save can arrive after its ledger entry,
+    // carrying a total that device worked out before this one's sale reached it.
+  }, [itemTotals, items]);
 
   // --- Translation ---
   // Non-English strings arrive as a separate chunk; re-render once they are loaded.
@@ -943,6 +968,7 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
 
       if (currentUser) {
         const userId = currentUser.uid;
+        setAsideGuestRecords();
         restoreDeviceOnlyRecords(userId);
         setIsGuestMode(false);
         localStorage.removeItem('terit_guest_mode');
@@ -953,6 +979,9 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         const savedLang = (localStorage.getItem('terit_language') as SupportedLanguage) || 'en';
         const savedTheme = (localStorage.getItem('terit_theme') as 'light' | 'dark') || 'light';
 
+        // The profile as last read from the cloud: the live listener below applies only what
+        // changes after this, so the sign-in defaults filled in here are not overwritten.
+        let lastRemoteProfile: Partial<CompanyProfile> | null = null;
         try {
           const userDocRef = doc(db, 'users', userId);
           const userSnap = await getDoc(userDocRef);
@@ -977,6 +1006,7 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
             localStorage.setItem('terit_plan_tier', 'free');
 
             const remoteProfile = (profileData.companyProfile || {}) as Partial<CompanyProfile>;
+            lastRemoteProfile = remoteProfile;
             const mergedProfile: CompanyProfile = {
               ...DEFAULT_COMPANY_PROFILE,
               ...remoteProfile,
@@ -1167,7 +1197,33 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
           (error) => handleFirestoreError(error, OperationType.GET, 'purchase_orders')
         );
 
+        // Business profile edits and fridge readings made on another device show up here live
+        // (before, only after signing in again). Readings are merged, never replaced, so one this
+        // device logged a moment ago cannot vanish.
+        const unsubProfile = onSnapshot(
+          doc(db, 'users', userId),
+          (snap) => {
+            const remote = snap.data()?.companyProfile as Partial<CompanyProfile> | undefined;
+            if (!remote || typeof remote !== 'object') return;
+            const changed = remoteProfileChanges(lastRemoteProfile, remote) as Partial<CompanyProfile>;
+            lastRemoteProfile = remote;
+            const readings = Array.isArray(remote.fridgeReadings) ? remote.fridgeReadings : [];
+            setCompanyProfileState((prev) => {
+              if (Object.keys(changed).length === 0 && newReadings(prev.fridgeReadings, readings).length === 0) return prev;
+              const next: CompanyProfile = {
+                ...prev,
+                ...changed,
+                fridgeReadings: mergeReadings(readings, prev.fridgeReadings),
+              };
+              localStorage.setItem('terit_company_profile', JSON.stringify(next));
+              return next;
+            });
+          },
+          (error) => handleFirestoreError(error, OperationType.GET, `users/${userId}`)
+        );
+
         snapshotUnsubs = [
+          unsubProfile,
           unsubItems,
           unsubLocations,
           unsubWarehouses,
