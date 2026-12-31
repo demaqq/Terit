@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mergeRecords, cloudDocId, toCloudData } from '../src/lib/cloudRecordsCore.ts';
+import { mergeRecords, cloudDocId, toCloudData, isSample } from '../src/lib/cloudRecordsCore.ts';
 
 const sale = (id: string, createdAt: string) => ({ id, receiptNo: id, createdAt, payment: 'cash', lines: [], total: 1, cost: 0 });
 
@@ -53,4 +53,10 @@ test('an expense photo stays on this device', () => {
 test('document ids start with the account and use only safe characters', () => {
   const id = cloudDocId('uid123', 'shop', 'S-261230/07244 x');
   assert.match(id, /^uid123_shop_[A-Za-z0-9_-]+$/);
+});
+
+test('made-up debts and staff from older versions are never synced', () => {
+  assert.equal(isSample('credit', { id: 'cr-ph-1', invoiceNumber: 'INV-PH-2026-081' }), true);
+  assert.equal(isSample('credit', { id: 'cr-171', invoiceNumber: 'INV-1' }), false);
+  assert.equal(isSample('sales', { id: 'cr-ph-1', invoiceNumber: 'INV-PH-2026-081' }), false);
 });

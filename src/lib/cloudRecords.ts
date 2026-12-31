@@ -15,7 +15,7 @@
 // (expense photos are too big for a record and stay on the phone that took them).
 import { collection, deleteDoc, doc, onSnapshot, query, setDoc, where } from 'firebase/firestore';
 import { db } from '../firebase';
-import { BUSINESS_TYPES, KINDS, cloudDocId, mergeRecords, same, stable, toCloudData, type Kind } from './cloudRecordsCore';
+import { BUSINESS_TYPES, KINDS, MAX_LOCAL, cloudDocId, isSample, mergeRecords, same, stable, toCloudData, type Kind } from './cloudRecordsCore';
 
 /** A short fingerprint of a record (FNV-1a of its stable JSON), to tell copies apart. */
 const fingerprint = (v: unknown): string => {
@@ -31,7 +31,7 @@ const fingerprint = (v: unknown): string => {
 function readLocal(kind: Kind, biz: string): any[] {
   try {
     const parsed = JSON.parse(localStorage.getItem(KINDS[kind].storageKey(biz)) || '[]');
-    return Array.isArray(parsed) ? parsed.filter((r) => r && typeof r === 'object' && r.id) : [];
+    return Array.isArray(parsed) ? parsed.filter((r) => r && typeof r === 'object' && r.id && !isSample(kind, r)) : [];
   } catch {
     return [];
   }
@@ -144,7 +144,9 @@ export function startCloudRecordSync(uid: string, onError: (e: unknown, path: st
         if (!c) write(kind, biz, r);
         else if (!cfg.immutable && !same(kind, c, r)) write(kind, biz, r);
       }
-      if (cfg.deletable) for (const id of cloud.keys()) if (!localIds.has(id)) remove(kind, biz, id);
+      // A full list keeps only its newest MAX_LOCAL records on the device. The older ones it
+      // dropped are still in the cloud and must stay there.
+      if (cfg.deletable && local.length < MAX_LOCAL) for (const id of cloud.keys()) if (!localIds.has(id)) remove(kind, biz, id);
     }
   };
 
@@ -166,6 +168,7 @@ export function startCloudRecordSync(uid: string, onError: (e: unknown, path: st
           const v = d.data() as any;
           if (!v || typeof v.businessType !== 'string' || !v.data || typeof v.data !== 'object') return;
           const rec = { ...v.data, id: v.recordId };
+          if (isSample(kind, rec)) return;
           if (!byBiz.has(v.businessType)) byBiz.set(v.businessType, new Map());
           byBiz.get(v.businessType)!.set(String(v.recordId), rec);
         });

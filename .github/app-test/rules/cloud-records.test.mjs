@@ -48,6 +48,15 @@ test('a debt can be paid down but not deleted or have its total changed', async 
   await assertFails(deleteDoc(ref));
 });
 
+test('an older debt saved without a date can still be paid down', async () => {
+  const db = owner();
+  const ref = doc(db, 'credit_records', 'tigist_shop_c2');
+  const { createdAt, ...old } = { ...debt, id: 'c2' };
+  await assertSucceeds(setDoc(ref, rec('tigist', 'c2', old)));
+  await assertSucceeds(setDoc(ref, rec('tigist', 'c2', { ...old, paidAmount: 60, remainingAmount: 200 })));
+  await assertFails(setDoc(ref, rec('tigist', 'c2', { ...old, createdAt: '2020-01-01' })));
+});
+
 test('expenses and staff can be changed and deleted by the owner', async () => {
   const db = owner();
   const e = doc(db, 'expenses', 'tigist_shop_e1');

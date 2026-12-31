@@ -406,7 +406,7 @@ service cloud.firestore {
         && isMoney(incoming().data.paidAmount)
         && isMoney(incoming().data.remainingAmount)
         && incoming().data.totalAmount == existing().data.totalAmount
-        && incoming().data.createdAt == existing().data.createdAt;
+        && incoming().data.get('createdAt', null) == existing().data.get('createdAt', null);
       allow delete: if false;
     }
 

@@ -1,6 +1,7 @@
 // The parts of cloud record sync that need no Firebase: which lists sync and how a cloud copy
 // and this device's copy are merged. Kept apart so they can be tested on their own.
 import type { BusinessType } from '../i18n/translations';
+import { isSampleCredit, isSampleStaff } from './sampleData';
 
 export type Kind = 'sales' | 'credit' | 'expenses' | 'staff';
 
@@ -59,7 +60,14 @@ export const KINDS: Record<Kind, KindConfig> = {
 
 export const BUSINESS_TYPES: BusinessType[] = ['shop', 'building', 'minimarket', 'pharmacy', 'supermarket', 'store', 'other'];
 
-const MAX_LOCAL = 5000;
+export const MAX_LOCAL = 5000;
+
+/**
+ * Made-up debts and staff that earlier versions saved on the device. The app hides them on load;
+ * they are never sent to the cloud, and a copy already there is not brought back.
+ */
+export const isSample = (kind: Kind, r: any): boolean =>
+  (kind === 'credit' && isSampleCredit(r)) || (kind === 'staff' && isSampleStaff(r));
 
 /** Firestore document id: account, business type and record id (only safe characters). */
 export const cloudDocId = (uid: string, biz: string, recordId: string) =>
