@@ -81,6 +81,7 @@ export const StaffRosterView: React.FC = () => {
   };
 
   const [staffList, setStaffList] = useState<StaffMember[]>(() => loadStaffList(businessType));
+  const lastSavedRef = useRef<string>('');
   const [attendance, setAttendance] = useState<AttendanceLog[]>(() => loadAttForBiz(businessType));
   const previousBusinessType = useRef(businessType);
 
@@ -119,6 +120,11 @@ export const StaffRosterView: React.FC = () => {
       return;
     }
 
+    // Save only when the roster or attendance really changed: this also runs when warehouses or
+    // the language change, and saving an older roster then could undo another device's change.
+    const next = JSON.stringify([staffList, attendance]);
+    if (next === lastSavedRef.current) return;
+    lastSavedRef.current = next;
     try {
       localStorage.setItem(`terit_staff_${businessType}`, JSON.stringify(staffList));
       localStorage.setItem(`terit_attendance_${businessType}`, JSON.stringify(attendance));

@@ -62,8 +62,13 @@ export function startCloudRecordSync(uid: string, onError: (e: unknown, path: st
     }
   }
 
+  // Records this device has written whose newer copy the cloud has not shown back yet. A cloud
+  // answer that was on its way before such a write must not replace the newer local copy.
+  const unconfirmed: Record<Kind, Map<string, Map<string, string>>> = { sales: new Map(), credit: new Map(), expenses: new Map(), staff: new Map() };
   const write = (kind: Kind, biz: string, record: any) => {
     const cfg = KINDS[kind];
+    if (!unconfirmed[kind].has(biz)) unconfirmed[kind].set(biz, new Map());
+    unconfirmed[kind].get(biz)!.set(String(record.id), stable(toCloudData(kind, record)));
     const ref = doc(db, cfg.collection, cloudDocId(uid, biz, record.id));
     const body = {
       userId: uid,
@@ -154,7 +159,19 @@ export function startCloudRecordSync(uid: string, onError: (e: unknown, path: st
               continue;
             }
             const seen = readSeen(uid, kind, biz);
-            const { merged, upload } = mergeRecords(kind, local, cloud, seen, fromServer, changedEarly[kind].get(biz));
+            const keepLocal = new Set<string>(changedEarly[kind].get(biz) || []);
+            const waiting = unconfirmed[kind].get(biz);
+            if (waiting) {
+              for (const r of local) {
+                const id = String(r.id);
+                const mine = waiting.get(id);
+                if (mine === undefined) continue;
+                const c = cloud.get(id);
+                if (c && stable(toCloudData(kind, c)) === mine) waiting.delete(id); // the cloud shows our write
+                else if (mine === stable(toCloudData(kind, r))) keepLocal.add(id); // still on its way
+              }
+            }
+            const { merged, upload } = mergeRecords(kind, local, cloud, seen, fromServer, keepLocal);
             lastCloud[kind].set(biz, cloud);
             for (const id of cloud.keys()) seen.add(id);
             writeSeen(uid, kind, biz, seen);
