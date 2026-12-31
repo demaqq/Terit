@@ -17,6 +17,17 @@ import { collection, deleteDoc, doc, onSnapshot, query, setDoc, where } from 'fi
 import { db } from '../firebase';
 import { BUSINESS_TYPES, KINDS, cloudDocId, mergeRecords, same, stable, toCloudData, type Kind } from './cloudRecordsCore';
 
+/** A short fingerprint of a record (FNV-1a of its stable JSON), to tell copies apart. */
+const fingerprint = (v: unknown): string => {
+  const str = stable(v);
+  let h = 0x811c9dc5;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  return `${(h >>> 0).toString(36)}:${str.length}`;
+};
+
 function readLocal(kind: Kind, biz: string): any[] {
   try {
     const parsed = JSON.parse(localStorage.getItem(KINDS[kind].storageKey(biz)) || '[]');
@@ -62,13 +73,29 @@ export function startCloudRecordSync(uid: string, onError: (e: unknown, path: st
     }
   }
 
-  // Records this device has written whose newer copy the cloud has not shown back yet. A cloud
-  // answer that was on its way before such a write must not replace the newer local copy.
-  const unconfirmed: Record<Kind, Map<string, Map<string, string>>> = { sales: new Map(), credit: new Map(), expenses: new Map(), staff: new Map() };
+  // Records this device has written whose copy the cloud has not shown back yet. They are kept
+  // in localStorage at once, because the app can be closed before Firestore has stored the write
+  // in its own offline queue: on the next start, the cloud's older copy must not replace them,
+  // and they are sent again.
+  const unconfirmedKey = `teritcloud_unconfirmed_${uid}`;
+  const unconfirmed: Record<string, Record<string, Record<string, string>>> = (() => {
+    try {
+      const v = JSON.parse(localStorage.getItem(unconfirmedKey) || '{}');
+      return v && typeof v === 'object' ? v : {};
+    } catch {
+      return {};
+    }
+  })();
+  const saveUnconfirmed = () => {
+    try {
+      localStorage.setItem(unconfirmedKey, JSON.stringify(unconfirmed));
+    } catch {}
+  };
+  const waitingFor = (kind: Kind, biz: string) => ((unconfirmed[kind] ||= {})[biz] ||= {});
   const write = (kind: Kind, biz: string, record: any) => {
     const cfg = KINDS[kind];
-    if (!unconfirmed[kind].has(biz)) unconfirmed[kind].set(biz, new Map());
-    unconfirmed[kind].get(biz)!.set(String(record.id), stable(toCloudData(kind, record)));
+    waitingFor(kind, biz)[String(record.id)] = fingerprint(toCloudData(kind, record));
+    saveUnconfirmed();
     const ref = doc(db, cfg.collection, cloudDocId(uid, biz, record.id));
     const body = {
       userId: uid,
@@ -160,17 +187,24 @@ export function startCloudRecordSync(uid: string, onError: (e: unknown, path: st
             }
             const seen = readSeen(uid, kind, biz);
             const keepLocal = new Set<string>(changedEarly[kind].get(biz) || []);
-            const waiting = unconfirmed[kind].get(biz);
-            if (waiting) {
-              for (const r of local) {
-                const id = String(r.id);
-                const mine = waiting.get(id);
-                if (mine === undefined) continue;
-                const c = cloud.get(id);
-                if (c && stable(toCloudData(kind, c)) === mine) waiting.delete(id); // the cloud shows our write
-                else if (mine === stable(toCloudData(kind, r))) keepLocal.add(id); // still on its way
+            const waiting = waitingFor(kind, biz);
+            let changedWaiting = false;
+            for (const r of local) {
+              const id = String(r.id);
+              const mine = waiting[id];
+              if (mine === undefined) continue;
+              const c = cloud.get(id);
+              if (c && fingerprint(toCloudData(kind, c)) === mine) {
+                delete waiting[id]; // the cloud shows our write
+                changedWaiting = true;
+              } else if (mine === fingerprint(toCloudData(kind, r))) {
+                keepLocal.add(id); // still on its way, or lost when the app closed: keep and resend
+              } else {
+                delete waiting[id]; // changed again since; the newer save is tracked instead
+                changedWaiting = true;
               }
             }
+            if (changedWaiting) saveUnconfirmed();
             const { merged, upload } = mergeRecords(kind, local, cloud, seen, fromServer, keepLocal);
             lastCloud[kind].set(biz, cloud);
             for (const id of cloud.keys()) seen.add(id);
