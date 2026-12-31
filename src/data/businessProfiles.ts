@@ -1,5 +1,6 @@
 import type { BusinessType } from '../i18n/translations';
 import type { InventoryItem } from '../types/inventory';
+import { localIsoDay } from '../lib/localDay';
 
 /**
  * How each business model actually operates. These rules drive core behaviour
@@ -156,6 +157,7 @@ export function roundToPack(qty: number, packSize: number | undefined, profile: 
 
 /** Days until a credit sale made today is due, as an ISO date (YYYY-MM-DD). */
 export function defaultDueDate(profile: BusinessProfile, from = new Date()): string {
-  const d = new Date(from.getTime() + profile.credit.termDays * DAY_MS);
-  return d.toISOString().split('T')[0];
+  const d = new Date(from);
+  d.setDate(d.getDate() + profile.credit.termDays);
+  return localIsoDay(d);
 }

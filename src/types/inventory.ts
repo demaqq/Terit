@@ -1,5 +1,4 @@
 export type ItemStatus = 'in_stock' | 'low_stock' | 'out_of_stock';
-export type MovementType = 'inbound' | 'outbound' | 'adjustment' | 'transfer';
 export type POStatus = 'draft' | 'ordered' | 'received' | 'cancelled';
 export type PlanTier = 'free' | 'starter' | 'pro' | 'enterprise' | 'shop' | 'warehouse' | 'pharmacy';
 export type CostingMethod = 'fifo' | 'lifo' | 'wac';
@@ -106,18 +105,6 @@ export interface StockBalance {
   lastUpdated: string;
 }
 
-export interface LandedCostAllocation {
-  id: string;
-  purchaseOrderId: string;
-  lineItemId: string;
-  costType: 'shipping' | 'customs_duty' | 'handling' | 'insurance' | 'other';
-  description: string;
-  amount: number; // total amount allocated across line items
-  currency: string;
-  allocatedTo: string[]; // line item IDs
-  createdAt: string;
-}
-
 export interface Supplier {
   id: string;
   userId?: string;
@@ -180,36 +167,12 @@ export interface ReorderRecommendation {
   reason: string;
 }
 
-export interface SyncOutboxEntry {
-  id: string;
-  localId: string;
-  operation: 'create' | 'update' | 'delete';
-  collection: 'inventory_items' | 'stock_ledger' | 'items' | 'ledger_entries' | 'locations' | 'purchase_orders' | 'suppliers' | 'bundles';
-  payload: any;
-  timestamp: string;
-  retryCount: number;
-  lastError?: string;
-}
-
 export interface ChatMessage {
   id: string;
   role: 'user' | 'model' | 'assistant';
   content: string;
   timestamp: string;
   modelUsed?: string;
-}
-
-export interface GroundingSource {
-  title: string;
-  url: string;
-}
-
-export interface MarketSearchResult {
-  query: string;
-  analysis: string;
-  sources: GroundingSource[];
-  searchQueries: string[];
-  timestamp: string;
 }
 
 export type DebtStatus = 'unpaid' | 'partial' | 'paid' | 'overdue';
@@ -272,28 +235,6 @@ export interface StaffMember {
   lastPaymentDate?: string;
   /** SHA-256 of the staff member's 4-digit PIN (never the PIN itself). */
   pinHash?: string;
-}
-
-export interface AlertSettings {
-  emailEnabled: boolean;
-  recipientEmail: string;
-  smsEnabled: boolean;
-  recipientPhone: string;
-  alertOnLowStock: boolean;
-  alertOnOutOfStock: boolean;
-  alertOnExpiry: boolean;
-  alertOnPOReceipt: boolean;
-  digestMode: 'instant' | 'daily';
-}
-
-export interface AlertDispatchLog {
-  id: string;
-  channel: 'sms' | 'email';
-  recipient: string;
-  subjectOrPreview: string;
-  status: 'delivered' | 'pending' | 'failed';
-  timestamp: string;
-  triggeredBy: string;
 }
 
 export type FridgeId = 'vaccine' | 'insulin';

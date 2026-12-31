@@ -17,6 +17,7 @@ import { useInventory } from '../context/InventoryContext';
 import { ledgerDirection } from '../lib/ledger';
 import { LedgerEntryType } from '../types/inventory';
 import { escapeHtml, printHtmlDocument } from '../lib/posHardware';
+import { csvCell } from '../lib/csv';
 import { useToast } from './Toast';
 import { fmt } from '../i18n/fmt';
 import { useFormatDate } from '../lib/dates';
@@ -101,10 +102,10 @@ export const LedgerView: React.FC = () => {
         entry.reason,
         entry.syncStatus ?? 'synced',
       ]
-        .map((v) => `"${String(v).replace(/"/g, '""')}"`)
+        .map(csvCell)
         .join(',')
     );
-    const csvContent = [headers.map((h) => `"${h}"`).join(','), ...rows].join('\r\n');
+    const csvContent = [headers.map(csvCell).join(','), ...rows].join('\r\n');
     const objectUrl = URL.createObjectURL(new Blob(['\uFEFF', csvContent], { type: 'text/csv;charset=utf-8' }));
     const link = document.createElement('a');
     link.setAttribute('href', objectUrl);

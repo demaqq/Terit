@@ -28,12 +28,6 @@ export const DEFAULT_TAX_SETTINGS: TaxSettings = {
   vatRegistrationNo: '',
 };
 
-export const validateEthiopianTIN = (tin: string): boolean => {
-  const clean = tin.trim();
-  // Ethiopian TIN is typically 10 digits
-  return /^\d{10}$/.test(clean);
-};
-
 export const calculateEthiopianTax = (
   items: { price: number; quantity: number; isService?: boolean }[],
   settings: TaxSettings

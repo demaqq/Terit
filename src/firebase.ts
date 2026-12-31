@@ -13,8 +13,6 @@ import {
   initializeFirestore,
   persistentLocalCache,
   persistentMultipleTabManager,
-  doc,
-  getDocFromServer,
   connectFirestoreEmulator,
 } from 'firebase/firestore';
 import liveFirebaseConfig from '../firebase-applet-config.json';
@@ -112,21 +110,6 @@ export function handleFirestoreError(
     window.dispatchEvent(new CustomEvent('terit:cloud-error', { detail: errInfo }));
   }
 }
-
-// Test connection on boot
-export async function testFirestoreConnection() {
-  try {
-    await getDocFromServer(doc(db, 'test', 'connection'));
-  } catch (error) {
-    if (error instanceof Error && error.message.includes('the client is offline')) {
-      console.error('Please check your Firebase configuration.');
-    } else {
-      console.warn('Firestore initial connection status (operating with local cache):', error);
-    }
-  }
-}
-
-// Not called at startup: it cost a network round-trip on every load just to log a message.
 
 export { signInWithPopup, signOut, onAuthStateChanged, getAdditionalUserInfo };
 export type { User };
