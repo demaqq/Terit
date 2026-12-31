@@ -115,12 +115,21 @@ module.exports = {
     // 3. Today's sales and Abebe's debt: today these are kept on the first phone only.
     await ctx.step("second phone sees today's sales and Abebe's debt", async () => {
       ctx.expect(exp.salesCount != null && exp.abebeOwes != null, 'no expected sales/debt from earlier personas');
-      const count = await salesCount(p2);
+      // Synced records can take a few seconds to arrive on a newly signed-in device.
+      let count = null;
+      for (let i = 0; i < 10 && count !== exp.salesCount; i++) {
+        count = await salesCount(p2);
+        if (count !== exp.salesCount) await ctx.sleep(1500);
+      }
       await goTab(p2, ['Credit', 'Credit & Debt Ledger']);
-      const debt = await mainHas(p2, 'Abebe Kebede');
+      let debt = false;
+      for (let i = 0; i < 10 && !debt; i++) {
+        debt = await mainHas(p2, 'Abebe Kebede');
+        if (!debt) await ctx.sleep(1500);
+      }
       const seen = `second phone: ${count ?? 'no'} sales today (first phone ${exp.salesCount}); Abebe's debt ${debt ? 'shown' : 'absent'}`;
-      ctx.expect(debt, `device-only: second phone does not see debts (${seen})`);
-      ctx.expect(count === exp.salesCount, `device-only: second phone does not see today's sales (${seen})`);
+      ctx.expect(debt, `second phone does not see Abebe's debt (${seen})`);
+      ctx.expect(count === exp.salesCount, `second phone does not see all of today's sales (${seen})`);
       return seen;
     });
 

@@ -57,8 +57,17 @@ export const CreditLedgerView: React.FC = () => {
     const onStorage = (e: StorageEvent) => {
       if (e.key === null || e.key === `terit_credit_records_${businessType}`) setRecords(loadCreditRecords(businessType));
     };
+    // The same for debts recorded or paid on another device of this account (cloud sync).
+    const onCloud = (e: Event) => {
+      const d = (e as CustomEvent).detail;
+      if (d?.kind === 'credit' && d?.biz === businessType) setRecords(loadCreditRecords(businessType));
+    };
     window.addEventListener('storage', onStorage);
-    return () => window.removeEventListener('storage', onStorage);
+    window.addEventListener('terit:cloud-records', onCloud);
+    return () => {
+      window.removeEventListener('storage', onStorage);
+      window.removeEventListener('terit:cloud-records', onCloud);
+    };
   }, [businessType]);
 
   // Status follows the due date: an unpaid balance past its due date is overdue.

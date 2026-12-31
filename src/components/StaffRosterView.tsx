@@ -126,6 +126,17 @@ export const StaffRosterView: React.FC = () => {
     } catch {}
   }, [businessType, staffList, attendance, warehouses, t]);
 
+  // Staff added, changed or removed on another device of this account (cloud sync). Without
+  // this, the next change here would save this older roster over theirs.
+  useEffect(() => {
+    const onCloud = (e: Event) => {
+      const d = (e as CustomEvent).detail;
+      if (d?.kind === 'staff' && d?.biz === businessType) setStaffList(loadStaffList(businessType));
+    };
+    window.addEventListener('terit:cloud-records', onCloud);
+    return () => window.removeEventListener('terit:cloud-records', onCloud);
+  }, [businessType]);
+
   const totalMonthlyPayroll = staffList.reduce((sum, s) => sum + (s.monthlySalary || 0), 0);
   const onShiftCount = staffList.filter((s) => s.status === 'on_shift').length;
   const pendingPayrollCount = staffList.filter((s) => s.paymentStatus === 'pending').length;

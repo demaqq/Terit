@@ -5,7 +5,7 @@ name: Test builds of the apps (Windows and Android)
 # The live-Firebase test builds are put on a draft pre-release for downloading.
 on:
   push:
-    branches: ['claude/terit-apps-*']
+    branches: ['claude/terit-apps-*', 'claude/terit-cloud-*']
   workflow_dispatch:
 
 concurrency:
@@ -31,6 +31,7 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: npm run lint
+      - run: npm test
       - name: Live build
         run: npx vite build --outDir dist-real
       - name: Emulator build (Android and second device; Firebase on localhost)
@@ -45,6 +46,22 @@ jobs:
           grep -l "demo-terit" dist-emu-local/assets/*.js
       - uses: actions/upload-artifact@v4
         with: { name: dists, path: 'dist-*', if-no-files-found: error }
+
+  rules:
+    name: Firestore rules tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: npm ci
+      - run: npm i --no-save @firebase/rules-unit-testing@5
+      - name: Rules tests against the emulator
+        run: |
+          cp .github/app-test/firebase.json firebase.json
+          npx -y firebase-tools@14 emulators:exec --only firestore --project demo-terit "node --test .github/app-test/rules/cloud-records.test.mjs"
 
   android:
     name: Android build and tests
