@@ -185,7 +185,8 @@ jobs:
   release:
     name: Draft pre-release with the test builds
     needs: [android, windows]
-    if: always() && needs.android.result != 'cancelled' && needs.windows.result != 'cancelled'
+    # Only when both builds exist (a test step may fail, but the builds must have been made).
+    if: always() && needs.android.result != 'cancelled' && needs.windows.result != 'cancelled' && needs.android.result != 'skipped' && needs.windows.result != 'skipped'
     runs-on: ubuntu-latest
     permissions:
       contents: write

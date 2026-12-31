@@ -15,7 +15,7 @@
 // (expense photos are too big for a record and stay on the phone that took them).
 import { collection, deleteDoc, doc, onSnapshot, query, setDoc, where } from 'firebase/firestore';
 import { db } from '../firebase';
-import { BUSINESS_TYPES, KINDS, cloudDocId, mergeRecords, stable, toCloudData, type Kind } from './cloudRecordsCore';
+import { BUSINESS_TYPES, KINDS, cloudDocId, mergeRecords, same, stable, toCloudData, type Kind } from './cloudRecordsCore';
 
 function readLocal(kind: Kind, biz: string): any[] {
   try {
