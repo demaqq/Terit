@@ -20,6 +20,7 @@ import {
 import { useInventory } from '../context/InventoryContext';
 import { CreditRecord, DebtStatus, PaymentMethod } from '../types/inventory';
 import { loadCreditRecords, saveCreditRecords, outstandingForCustomer, isOverdue } from '../lib/creditRecords';
+import { localIsoDay } from '../lib/localDay';
 import { amountOwed, isValidPayment, paymentResult } from '../lib/debtPayment';
 import { allowsFraction, defaultDueDate, expiryState } from '../data/businessProfiles';
 import { useToast } from '../components/Toast';
@@ -155,7 +156,7 @@ export const CreditLedgerView: React.FC = () => {
               remainingAmount: newRemaining,
               status: newStatus,
               paymentMethod: settleMethod,
-              settledAt: newRemaining === 0 ? new Date().toISOString().split('T')[0] : r.settledAt,
+              settledAt: newRemaining === 0 ? localIsoDay() : r.settledAt,
               notes: settleNote.trim() ? [r.notes, `${t('payment_reference_label')}: ${settleNote.trim()}`].filter(Boolean).join(' | ') : r.notes,
               paymentPhotos: photoId ? [...(r.paymentPhotos || []), photoId] : r.paymentPhotos,
             }
@@ -231,7 +232,7 @@ export const CreditLedgerView: React.FC = () => {
       ],
       paymentMethod: 'telebirr',
       notes: newNotes,
-      createdAt: new Date().toISOString().split('T')[0],
+      createdAt: localIsoDay(),
     };
 
     setRecords((prev) => [newRec, ...prev]);

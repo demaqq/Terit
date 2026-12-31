@@ -255,12 +255,6 @@ service cloud.firestore {
       return isValidLocation(data);
     }
 
-    // Connection testing doc
-    match /test/{testId} {
-      allow get: if isValidId(testId);
-      allow list, write: if false;
-    }
-
     // A paid plan can only be granted by a trusted server (Admin SDK), never by the browser:
     // a new profile starts on the free plan, and the browser may only keep its plan or drop to free.
     function planUnchangedOrFree(data, before, field) {

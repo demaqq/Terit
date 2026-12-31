@@ -17,6 +17,7 @@ import { useToast } from './Toast';
 import { checkOwnerPin, getOwnerPinHash, hashPin, loadStaffList, setOwnerPin } from '../lib/staff';
 import { isSampleAttendance } from '../lib/sampleData';
 import { summariseSales } from '../lib/salesSummary';
+import { localIsoDay } from '../lib/localDay';
 
 export const StaffRosterView: React.FC = () => {
   const { warehouses, businessType, items, transactions, t } = useInventory();
@@ -130,7 +131,21 @@ export const StaffRosterView: React.FC = () => {
       localStorage.setItem(`terit_attendance_${businessType}`, JSON.stringify(attendance));
       window.dispatchEvent(new CustomEvent('terit:staff'));
     } catch {}
-  }, [businessType, staffList, attendance, warehouses, t]);
+    // Saves only when the roster or attendance changes here. (It used to save on every change of
+    // the warehouse list too, so a cloud update could write this screen's older copy over staff
+    // or PINs added in another tab.) warehouses/t are read above only when the business changes.
+  }, [businessType, staffList, attendance]);
+
+  // Another tab or window changed the roster or attendance: show that, instead of saving this
+  // screen's older copy over it with the next change made here.
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === null || e.key === `terit_staff_${businessType}`) setStaffList(loadStaffList(businessType));
+      if (e.key === null || e.key === `terit_attendance_${businessType}`) setAttendance(loadAttForBiz(businessType));
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, [businessType]);
 
   // Staff added, changed or removed on another device of this account (cloud sync). Without
   // this, the next change here would save this older roster over theirs.
@@ -162,28 +177,24 @@ export const StaffRosterView: React.FC = () => {
   };
 
   const handleToggleShift = (staffId: string) => {
-    setStaffList((prev) =>
-      prev.map((s) => {
-        if (s.id === staffId) {
-          const nextStatus = s.status === 'on_shift' ? 'active' : 'on_shift';
-          if (nextStatus === 'on_shift') {
-            setAttendance([
-              {
-                id: `att-${Date.now()}`,
-                staffId: s.id,
-                staffName: s.name,
-                date: new Date().toISOString().split('T')[0],
-                checkIn: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-                status: 'present',
-              },
-              ...attendance,
-            ]);
-          }
-          return { ...s, status: nextStatus };
-        }
-        return s;
-      })
-    );
+    const member = staffList.find((s) => s.id === staffId);
+    if (!member) return;
+    const nextStatus = member.status === 'on_shift' ? 'active' : 'on_shift';
+    setStaffList((prev) => prev.map((s) => (s.id === staffId ? { ...s, status: nextStatus } : s)));
+    if (nextStatus === 'on_shift') {
+      const nowDate = new Date();
+      setAttendance((prev) => [
+        {
+          id: `att-${nowDate.getTime()}`,
+          staffId: member.id,
+          staffName: member.name,
+          date: localIsoDay(nowDate),
+          checkIn: nowDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          status: 'present',
+        },
+        ...prev,
+      ]);
+    }
   };
 
   const handleTogglePayment = (staffId: string) => {
@@ -212,11 +223,11 @@ export const StaffRosterView: React.FC = () => {
       monthlySalary: safeSalary,
       hourlyWage: Math.round(safeSalary / 160),
       status: 'active',
-      hiredDate: new Date().toISOString().split('T')[0],
+      hiredDate: localIsoDay(),
       paymentStatus: 'pending',
     };
 
-    setStaffList([...staffList, newStaff]);
+    setStaffList((prev) => [...prev, newStaff]);
     setIsAddStaffOpen(false);
     setNewName('');
     setNewPhone('+251 9');
