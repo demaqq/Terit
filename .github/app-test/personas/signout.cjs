@@ -28,12 +28,23 @@ async function goTab(page, names) {
   throw new Error(`no visible tab button: ${names.join(' / ')}`);
 }
 
+let knownStaff = null;
+
 async function readQtys(page, names) {
   await goTab(page, ['Dashboard']);
   if (!(await clickVisible(page.getByRole('button', { name: 'Stock In/Out', exact: true })))) {
     throw new Error('no visible "Stock In/Out" button on the dashboard');
   }
   const form = page.locator('form').filter({ has: page.getByRole('button', { name: 'Commit Adjustment' }) });
+  const lock = page.getByText('Who is selling? Enter your PIN.');
+  await form.or(lock).first().waitFor();
+  if (await lock.isVisible().catch(() => false)) {
+    // The till is locked (staff PINs sync to every device): unlock as the shop's cashier.
+    if (!knownStaff || !knownStaff.pin) throw new Error('the till asks for a seller PIN but no staff PIN is known');
+    await page.getByLabel('Seller', { exact: true }).selectOption({ label: knownStaff.name }).catch(() => {});
+    await page.getByLabel('PIN', { exact: true }).fill(knownStaff.pin);
+    await page.getByRole('button', { name: 'Unlock', exact: true }).click();
+  }
   await form.waitFor();
   const options = await form.locator('option').allTextContents();
   const out = {};
@@ -91,6 +102,7 @@ async function snapshot(page, exp) {
 
 module.exports = {
   async run({ ctx, device, users, shared }) {
+    knownStaff = shared.staff || null;
     const exp = shared.expected || {};
     const page = device.page;
     let before = null;

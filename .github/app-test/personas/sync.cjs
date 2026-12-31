@@ -30,7 +30,10 @@ async function goTab(page, names) {
   throw new Error(`no visible tab button: ${names.join(' / ')}`);
 }
 
-async function openAdjust(page, staff) {
+// The cashier the owner persona added; the staff roster (with PINs) syncs to every device.
+let knownStaff = null;
+
+async function openAdjust(page, staff = knownStaff) {
   await goTab(page, ['Dashboard']);
   if (!(await clickVisible(page.getByRole('button', { name: 'Stock In/Out', exact: true })))) {
     throw new Error('no visible "Stock In/Out" button on the dashboard');
@@ -99,6 +102,7 @@ async function fridgeReadings(page) {
 
 module.exports = {
   async run({ ctx, device, users, shared, openSecond }) {
+    knownStaff = shared.staff || null;
     const exp = shared.expected || {};
     let second = null;
 
