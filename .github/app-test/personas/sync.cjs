@@ -30,12 +30,22 @@ async function goTab(page, names) {
   throw new Error(`no visible tab button: ${names.join(' / ')}`);
 }
 
-async function openAdjust(page) {
+async function openAdjust(page, staff) {
   await goTab(page, ['Dashboard']);
   if (!(await clickVisible(page.getByRole('button', { name: 'Stock In/Out', exact: true })))) {
     throw new Error('no visible "Stock In/Out" button on the dashboard');
   }
   const form = page.locator('form').filter({ has: page.getByRole('button', { name: 'Commit Adjustment' }) });
+  const lock = page.getByText('Who is selling? Enter your PIN.');
+  await form.or(lock).first().waitFor();
+  // The staff roster (with PINs) now syncs, so the second device asks for the seller's PIN too.
+  if (await lock.isVisible().catch(() => false)) {
+    if (!staff || !staff.pin) throw new Error('the second device asks for a seller PIN but no staff PIN is known');
+    await page.getByLabel('Seller', { exact: true }).selectOption({ label: staff.name }).catch(() => {});
+    await page.getByLabel('PIN', { exact: true }).fill(staff.pin);
+    await page.getByRole('button', { name: 'Unlock', exact: true }).click();
+    await page.getByText(new RegExp(`Seller:\\s*${staff.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`)).first().waitFor({ timeout: 8000 });
+  }
   await form.waitFor();
   return form;
 }
@@ -136,7 +146,7 @@ module.exports = {
     // 4. Stock Out 5 sugar on the second phone (reason "Damaged" so the sales count stays put);
     //    the first phone's live listener shows it within ~15 s without a reload.
     await ctx.step('stock out on second phone shows live on first phone', async () => {
-      const form = await openAdjust(p2);
+      const form = await openAdjust(p2, shared.staff);
       const before = await qtyIn(form, SUGAR);
       ctx.expect(before != null && before >= 5, `second phone shows ${before} "${SUGAR}", cannot take out 5`);
       const pick = form.locator('select').filter({ has: p2.locator('option', { hasText: 'Current On Hand' }) });
