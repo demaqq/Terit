@@ -167,16 +167,16 @@ jobs:
           Start-Process release-emu/Terit-emu-Setup.exe -ArgumentList '/S' -Wait
           Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Filter Terit.exe -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName | Out-File -Encoding ascii exe.txt
           Get-Content exe.txt
-      - name: Test tools and Firebase emulator
+      - name: Test tools
         run: |
           (cd .github/app-test && npm init -y >/dev/null && npm i playwright-core@1.56)
           mkdir -p test-out
           cp .github/app-test/firebase.json firebase.json  # only on the test machine; the repo has no firebase.json
-          nohup npx -y firebase-tools@14 emulators:start --only auth,firestore --project demo-terit > test-out/emulator.log 2>&1 &
           nohup node .github/app-test/serve.cjs dist-emu-127 4173 > test-out/serve.log 2>&1 &
-          up=0; for i in $(seq 1 90); do curl -s 127.0.0.1:8080 >/dev/null && curl -s 127.0.0.1:9099 >/dev/null && up=1 && break; sleep 2; done; tail -8 test-out/emulator.log; test $up = 1
-      - name: Persona tests
-        run: node .github/app-test/run.cjs windows "$(head -1 exe.txt | tr -d '\r')"
+      - name: Persona tests (the Firebase emulator runs for exactly as long as the tests)
+        run: |
+          export TERIT_EXE="$(head -1 exe.txt | tr -d '\r')"
+          npx -y firebase-tools@14 emulators:exec --only auth,firestore --project demo-terit "node .github/app-test/run.cjs windows"
         env: { TEST_OUT: test-out, WEB_URL: 'http://127.0.0.1:4173/' }
       - if: always()
         uses: actions/upload-artifact@v4
