@@ -20,6 +20,15 @@ export const ExpensesView: React.FC = () => {
   const staff = useActiveStaff();
   const [list, setList] = useState<Expense[]>(() => loadExpenses(businessType));
   useEffect(() => setList(loadExpenses(businessType)), [businessType]);
+  // Expenses recorded or deleted on another device of this account (cloud sync).
+  useEffect(() => {
+    const onCloud = (e: Event) => {
+      const d = (e as CustomEvent).detail;
+      if (d?.kind === 'expenses' && d?.biz === businessType) setList(loadExpenses(businessType));
+    };
+    window.addEventListener('terit:cloud-records', onCloud);
+    return () => window.removeEventListener('terit:cloud-records', onCloud);
+  }, [businessType]);
 
   const now = new Date();
   const [month, setMonth] = useState(`${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`);

@@ -82,6 +82,7 @@ export const StaffRosterView: React.FC = () => {
   };
 
   const [staffList, setStaffList] = useState<StaffMember[]>(() => loadStaffList(businessType));
+  const lastSavedRef = useRef<string>('');
   const [attendance, setAttendance] = useState<AttendanceLog[]>(() => loadAttForBiz(businessType));
   const previousBusinessType = useRef(businessType);
 
@@ -120,6 +121,11 @@ export const StaffRosterView: React.FC = () => {
       return;
     }
 
+    // Save only when the roster or attendance really changed: this also runs when warehouses or
+    // the language change, and saving an older roster then could undo another device's change.
+    const next = JSON.stringify([staffList, attendance]);
+    if (next === lastSavedRef.current) return;
+    lastSavedRef.current = next;
     try {
       localStorage.setItem(`terit_staff_${businessType}`, JSON.stringify(staffList));
       localStorage.setItem(`terit_attendance_${businessType}`, JSON.stringify(attendance));
@@ -139,6 +145,17 @@ export const StaffRosterView: React.FC = () => {
     };
     window.addEventListener('storage', onStorage);
     return () => window.removeEventListener('storage', onStorage);
+  }, [businessType]);
+
+  // Staff added, changed or removed on another device of this account (cloud sync). Without
+  // this, the next change here would save this older roster over theirs.
+  useEffect(() => {
+    const onCloud = (e: Event) => {
+      const d = (e as CustomEvent).detail;
+      if (d?.kind === 'staff' && d?.biz === businessType) setStaffList(loadStaffList(businessType));
+    };
+    window.addEventListener('terit:cloud-records', onCloud);
+    return () => window.removeEventListener('terit:cloud-records', onCloud);
   }, [businessType]);
 
   const totalMonthlyPayroll = staffList.reduce((sum, s) => sum + (s.monthlySalary || 0), 0);

@@ -30,12 +30,25 @@ async function goTab(page, names) {
   throw new Error(`no visible tab button: ${names.join(' / ')}`);
 }
 
-async function openAdjust(page) {
+// The cashier the owner persona added; the staff roster (with PINs) syncs to every device.
+let knownStaff = null;
+
+async function openAdjust(page, staff = knownStaff) {
   await goTab(page, ['Dashboard']);
   if (!(await clickVisible(page.getByRole('button', { name: 'Stock In/Out', exact: true })))) {
     throw new Error('no visible "Stock In/Out" button on the dashboard');
   }
   const form = page.locator('form').filter({ has: page.getByRole('button', { name: 'Commit Adjustment' }) });
+  const lock = page.getByText('Who is selling? Enter your PIN.');
+  await form.or(lock).first().waitFor();
+  // The staff roster (with PINs) now syncs, so the second device asks for the seller's PIN too.
+  if (await lock.isVisible().catch(() => false)) {
+    if (!staff || !staff.pin) throw new Error('the second device asks for a seller PIN but no staff PIN is known');
+    await page.getByLabel('Seller', { exact: true }).selectOption({ label: staff.name }).catch(() => {});
+    await page.getByLabel('PIN', { exact: true }).fill(staff.pin);
+    await page.getByRole('button', { name: 'Unlock', exact: true }).click();
+    await page.getByText(new RegExp(`Seller:\\s*${staff.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`)).first().waitFor({ timeout: 8000 });
+  }
   await form.waitFor();
   return form;
 }
@@ -89,6 +102,7 @@ async function fridgeReadings(page) {
 
 module.exports = {
   async run({ ctx, device, users, shared, openSecond }) {
+    knownStaff = shared.staff || null;
     const exp = shared.expected || {};
     let second = null;
 
@@ -115,19 +129,28 @@ module.exports = {
     // 3. Today's sales and Abebe's debt: today these are kept on the first phone only.
     await ctx.step("second phone sees today's sales and Abebe's debt", async () => {
       ctx.expect(exp.salesCount != null && exp.abebeOwes != null, 'no expected sales/debt from earlier personas');
-      const count = await salesCount(p2);
+      // Synced records can take a few seconds to arrive on a newly signed-in device.
+      let count = null;
+      for (let i = 0; i < 10 && count !== exp.salesCount; i++) {
+        count = await salesCount(p2);
+        if (count !== exp.salesCount) await ctx.sleep(1500);
+      }
       await goTab(p2, ['Credit', 'Credit & Debt Ledger']);
-      const debt = await mainHas(p2, 'Abebe Kebede');
+      let debt = false;
+      for (let i = 0; i < 10 && !debt; i++) {
+        debt = await mainHas(p2, 'Abebe Kebede');
+        if (!debt) await ctx.sleep(1500);
+      }
       const seen = `second phone: ${count ?? 'no'} sales today (first phone ${exp.salesCount}); Abebe's debt ${debt ? 'shown' : 'absent'}`;
-      ctx.expect(debt, `device-only: second phone does not see debts (${seen})`);
-      ctx.expect(count === exp.salesCount, `device-only: second phone does not see today's sales (${seen})`);
+      ctx.expect(debt, `second phone does not see Abebe's debt (${seen})`);
+      ctx.expect(count === exp.salesCount, `second phone does not see all of today's sales (${seen})`);
       return seen;
     });
 
     // 4. Stock Out 5 sugar on the second phone (reason "Damaged" so the sales count stays put);
     //    the first phone's live listener shows it within ~15 s without a reload.
     await ctx.step('stock out on second phone shows live on first phone', async () => {
-      const form = await openAdjust(p2);
+      const form = await openAdjust(p2, shared.staff);
       const before = await qtyIn(form, SUGAR);
       ctx.expect(before != null && before >= 5, `second phone shows ${before} "${SUGAR}", cannot take out 5`);
       const pick = form.locator('select').filter({ has: p2.locator('option', { hasText: 'Current On Hand' }) });

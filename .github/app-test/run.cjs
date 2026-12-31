@@ -12,7 +12,7 @@ const users = {
 const order = ['owner', 'cashier', 'sync', 'signout'];
 
 (async () => {
-  const device = kind === 'windows' ? await openWindows(process.argv[3]) : await openAndroid();
+  const device = kind === 'windows' ? await openWindows(process.argv[3] || process.env.TERIT_EXE) : await openAndroid();
   const extra = [];
   const openSecond = async () => {
     const d = await openWeb(WEB_URL);

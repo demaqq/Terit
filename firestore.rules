@@ -355,5 +355,84 @@ service cloud.firestore {
         && (!('createdAt' in existing()) || incoming().createdAt == existing().createdAt);
       allow delete: if isVerifiedUser() && isValidId(warehouseId) && existing().userId == request.auth.uid;
     }
+
+    // ---- Records that used to live on one device only (src/lib/cloudRecords.ts) ----
+    // One document per record: { userId, businessType, recordId, data, updatedAt }. The document
+    // id starts with the owner's uid, so two shops can never share one.
+    function isValidCloudRecord(docId, data) {
+      return data.keys().hasAll(['userId', 'businessType', 'recordId', 'data', 'updatedAt'])
+        && data.keys().hasOnly(['userId', 'businessType', 'recordId', 'data', 'updatedAt'])
+        && data.userId == request.auth.uid
+        && docId.matches('^' + request.auth.uid + '_.*')
+        && data.businessType in ['shop', 'building', 'minimarket', 'pharmacy', 'supermarket', 'store', 'other']
+        && data.recordId is string && data.recordId.size() > 0 && data.recordId.size() <= 128
+        && data.data is map
+        && data.updatedAt is string && data.updatedAt.size() <= 40;
+    }
+
+    function sameRecordIdentity(data, before) {
+      return data.userId == before.userId
+        && data.businessType == before.businessType
+        && data.recordId == before.recordId;
+    }
+
+    function isMoney(v) {
+      return v is number && v >= 0 && v < 1000000000000;
+    }
+
+    // Quick Sale history: written once, never changed or deleted (the record of who sold what).
+    match /sales_records/{docId} {
+      allow get: if isSignedIn() && isValidId(docId) && existing().userId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isVerifiedUser() && isValidId(docId) && isValidCloudRecord(docId, incoming())
+        && isMoney(incoming().data.total)
+        && incoming().data.lines is list && incoming().data.lines.size() <= 500;
+      allow update: if isVerifiedUser() && isValidId(docId) && existing().userId == request.auth.uid
+        && isValidCloudRecord(docId, incoming()) && sameRecordIdentity(incoming(), existing())
+        && incoming().data == existing().data;
+      allow delete: if false;
+    }
+
+    // Customer debts (credit ledger): payments change a record; a debt is never deleted.
+    match /credit_records/{docId} {
+      allow get: if isSignedIn() && isValidId(docId) && existing().userId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isVerifiedUser() && isValidId(docId) && isValidCloudRecord(docId, incoming())
+        && isMoney(incoming().data.totalAmount)
+        && isMoney(incoming().data.paidAmount)
+        && isMoney(incoming().data.remainingAmount);
+      allow update: if isVerifiedUser() && isValidId(docId) && existing().userId == request.auth.uid
+        && isValidCloudRecord(docId, incoming()) && sameRecordIdentity(incoming(), existing())
+        && isMoney(incoming().data.paidAmount)
+        && isMoney(incoming().data.remainingAmount)
+        && incoming().data.totalAmount == existing().data.totalAmount
+        && incoming().data.get('createdAt', null) == existing().data.get('createdAt', null);
+      allow delete: if false;
+    }
+
+    // Expenses: the owner can correct or delete them.
+    match /expenses/{docId} {
+      allow get: if isSignedIn() && isValidId(docId) && existing().userId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isVerifiedUser() && isValidId(docId) && isValidCloudRecord(docId, incoming())
+        && isMoney(incoming().data.amount);
+      allow update: if isVerifiedUser() && isValidId(docId) && existing().userId == request.auth.uid
+        && isValidCloudRecord(docId, incoming()) && sameRecordIdentity(incoming(), existing())
+        && isMoney(incoming().data.amount);
+      allow delete: if isVerifiedUser() && isValidId(docId) && existing().userId == request.auth.uid;
+    }
+
+    // Staff roster, with PIN hashes so a cashier's PIN works on every device of the shop. Only the
+    // owner's account can read it: a 4-digit PIN's hash is easy to guess by trying them all.
+    match /staff_members/{docId} {
+      allow get: if isSignedIn() && isValidId(docId) && existing().userId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isVerifiedUser() && isValidId(docId) && isValidCloudRecord(docId, incoming())
+        && incoming().data.name is string && incoming().data.name.size() <= 128;
+      allow update: if isVerifiedUser() && isValidId(docId) && existing().userId == request.auth.uid
+        && isValidCloudRecord(docId, incoming()) && sameRecordIdentity(incoming(), existing())
+        && incoming().data.name is string && incoming().data.name.size() <= 128;
+      allow delete: if isVerifiedUser() && isValidId(docId) && existing().userId == request.auth.uid;
+    }
   }
 }

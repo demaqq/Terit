@@ -57,6 +57,7 @@ import {
 } from '../data/businessPresets';
 import { useToast } from '../components/Toast';
 import { offlineSync } from '../lib/offlineSync';
+import { startCloudRecordSync } from '../lib/cloudRecords';
 import { appPlatform, signInWithGoogleOnThisDevice } from '../lib/nativeAuth';
 import { fmt } from '../i18n/fmt';
 import { isCompanyProfileComplete } from '../lib/validation';
@@ -1230,6 +1231,9 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
           unsubSuppliers,
           unsubLedger,
           unsubPOs,
+          // Sales, customer debts, expenses and staff: kept on this device and mirrored to the
+          // cloud, so every device signed in to this account shows them (src/lib/cloudRecords.ts).
+          startCloudRecordSync(userId, (error, path) => handleFirestoreError(error, OperationType.WRITE, path)),
         ];
         setAuthLoading(false);
       } else {

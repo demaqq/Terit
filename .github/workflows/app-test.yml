@@ -5,7 +5,7 @@ name: Test builds of the apps (Windows and Android)
 # The live-Firebase test builds are put on a draft pre-release for downloading.
 on:
   push:
-    branches: ['claude/terit-apps-*']
+    branches: ['claude/terit-apps-*', 'claude/terit-cloud-*']
   workflow_dispatch:
 
 concurrency:
@@ -31,6 +31,7 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: npm run lint
+      - run: npm test
       - name: Live build
         run: npx vite build --outDir dist-real
       - name: Emulator build (Android and second device; Firebase on localhost)
@@ -45,6 +46,22 @@ jobs:
           grep -l "demo-terit" dist-emu-local/assets/*.js
       - uses: actions/upload-artifact@v4
         with: { name: dists, path: 'dist-*', if-no-files-found: error }
+
+  rules:
+    name: Firestore rules tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: npm ci
+      - run: npm i --no-save @firebase/rules-unit-testing@5
+      - name: Rules tests against the emulator
+        run: |
+          cp .github/app-test/firebase.json firebase.json
+          npx -y firebase-tools@14 emulators:exec --only firestore --project demo-terit "node --test .github/app-test/rules/cloud-records.test.mjs"
 
   android:
     name: Android build and tests
@@ -150,16 +167,16 @@ jobs:
           Start-Process release-emu/Terit-emu-Setup.exe -ArgumentList '/S' -Wait
           Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Filter Terit.exe -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName | Out-File -Encoding ascii exe.txt
           Get-Content exe.txt
-      - name: Test tools and Firebase emulator
+      - name: Test tools
         run: |
           (cd .github/app-test && npm init -y >/dev/null && npm i playwright-core@1.56)
           mkdir -p test-out
           cp .github/app-test/firebase.json firebase.json  # only on the test machine; the repo has no firebase.json
-          nohup npx -y firebase-tools@14 emulators:start --only auth,firestore --project demo-terit > test-out/emulator.log 2>&1 &
           nohup node .github/app-test/serve.cjs dist-emu-127 4173 > test-out/serve.log 2>&1 &
-          up=0; for i in $(seq 1 90); do curl -s 127.0.0.1:8080 >/dev/null && curl -s 127.0.0.1:9099 >/dev/null && up=1 && break; sleep 2; done; tail -8 test-out/emulator.log; test $up = 1
-      - name: Persona tests
-        run: node .github/app-test/run.cjs windows "$(head -1 exe.txt | tr -d '\r')"
+      - name: Persona tests (the Firebase emulator runs for exactly as long as the tests)
+        run: |
+          export TERIT_EXE="$(head -1 exe.txt | tr -d '\r')"
+          npx -y firebase-tools@14 emulators:exec --only auth,firestore --project demo-terit "node .github/app-test/run.cjs windows"
         env: { TEST_OUT: test-out, WEB_URL: 'http://127.0.0.1:4173/' }
       - if: always()
         uses: actions/upload-artifact@v4
@@ -168,7 +185,8 @@ jobs:
   release:
     name: Draft pre-release with the test builds
     needs: [android, windows]
-    if: always() && needs.android.result != 'cancelled' && needs.windows.result != 'cancelled'
+    # Only when both builds exist (a test step may fail, but the builds must have been made).
+    if: always() && needs.android.result != 'cancelled' && needs.windows.result != 'cancelled' && needs.android.result != 'skipped' && needs.windows.result != 'skipped'
     runs-on: ubuntu-latest
     permissions:
       contents: write
